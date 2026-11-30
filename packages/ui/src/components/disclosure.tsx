@@ -5,7 +5,7 @@ import { cn } from "../lib/cn.js";
 import { dataProps } from "../lib/data-props.js";
 import { Icon } from "./icon.js";
 import type { IconGlyph } from "./icons.js";
-import { CaretRight } from "./icons.js";
+import { CaretDown, CaretRight } from "./icons.js";
 
 /**
  * Açılıp kapanan bölümler.
@@ -24,6 +24,7 @@ export function Collapsible({
   note,
   unmountOnClose = false,
   printOpen = false,
+  caret = "side",
   className,
   children,
   ...rest
@@ -36,6 +37,14 @@ export function Collapsible({
    * blok öğe konmaz. Erişilebilir ad `title` ve `meta` birlikte.
    */
   title: ReactNode;
+  /**
+   * Which way the arrow points while closed. `side` (›, turning down) for a section of a page;
+   * `down` (⌄, turning up) for a row in a long list, where the arrow says "more below this
+   * row", the way a report's audit rows read. TR: Kapalıyken okun yönü. `side` (›, aşağı döner)
+   * sayfanın bir bölümü için; `down` (⌄, yukarı döner) uzun bir listenin satırı için, ok "bu
+   * satırın altında daha fazlası var" diyor, bir raporun denetim satırları gibi.
+   */
+  caret?: "side" | "down";
   /**
    * The glyph at the head of the row, in the accent. It says what KIND of section this is before
    * the words are read. TR: Satırın başındaki glif, vurgu renginde. Sözcükler okunmadan önce bu
@@ -124,11 +133,11 @@ export function Collapsible({
         {/* Ok DÖNÜYOR, değişmiyor: iki ayrı ikon (sağ/aşağı) kullanmak geçişi
             bir takas yapardı; döndürmek onu bir hareket yapıyor. */}
         <Icon
-          icon={CaretRight}
+          icon={caret === "down" ? CaretDown : CaretRight}
           size="xs"
           weight="bold"
           className="tamga-collapsible-caret shrink-0"
-          style={{ transform: acik ? "rotate(90deg)" : undefined }}
+          style={{ transform: acik ? (caret === "down" ? "rotate(180deg)" : "rotate(90deg)") : undefined }}
         />
       </button>
       {note ? (

@@ -37,6 +37,15 @@ const T = {
         bir nesnenin taklidi olurdu ve bu kit taklit çizmiyor.
       </>
     ),
+    look: "Görünüm",
+    lookWhy: (
+      <>
+        <code>raised</code> kitin halkası: kenarlı, gölgeli bir disk, tek başına duran bir okuma.{" "}
+        <code>thin</code> ince bir yay ve tonun açık rengine boyanmış bir delik; kenar ve gölge
+        yok. Bir kartın içinde yan yana duran halkalar için: beş kabarık disk beş düğme gibi
+        okunuyor.
+      </>
+    ),
     size: "Boyut",
     sizeWhy: (
       <>
@@ -84,6 +93,14 @@ const T = {
         needle</strong>: the arc says how much is full at a glance and the number sits in the
         middle. A needle would be an imitation of an object, and this kit does not draw
         imitations.
+      </>
+    ),
+    look: "Look",
+    lookWhy: (
+      <>
+        <code>raised</code> is the kit&apos;s ring: an edged, shadowed disc, a reading that stands
+        alone. <code>thin</code> is a fine arc round a hole tinted in the tone, with no edge and no
+        shadow. For rings set side by side inside a card: five raised discs read as five buttons.
       </>
     ),
     size: "Size",
@@ -159,6 +176,18 @@ export default async function Page({ params }: { params: Promise<{ lang: Locale 
         <ScoreRing value={87} size={168} label={t.score(87)} bandLabel={t.good} />
       </Demo>
       <P>{t.sizeWhy}</P>
+
+      <H2>{t.look}</H2>
+      <Demo
+        labels={dict.demo}
+        code={`<ScoreRing value={93} size={72} look="raised" label="…" showLabel={false} />
+<ScoreRing value={93} size={72} look="thin"   label="…" showLabel={false} />`}
+      >
+        <ScoreRing value={93} size={72} look="raised" label={t.score(93)} showLabel={false} />
+        <ScoreRing value={93} size={72} look="thin" label={t.score(93)} showLabel={false} />
+        <ScoreRing value={52} size={72} look="thin" label={t.score(52)} showLabel={false} />
+      </Demo>
+      <P>{t.lookWhy}</P>
 
       <H2>{t.bands}</H2>
       <pre className="docs-code my-4">{`>= 90   positive

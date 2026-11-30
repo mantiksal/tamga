@@ -5,6 +5,21 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
 
 > 🇹🇷 Türkçe için [tamga.org.tr/tr](https://tamga.org.tr/tr).
 
+## 0.26.0
+
+> A collapsible row's arrow can point down; a score ring can be thin, for a row of rings inside a card.
+
+### Added
+
+- **`Collapsible` `caret`** · which way the arrow points while closed. `side` (›, turning down
+  when open) for a section of a page, the default and unchanged. `down` (⌄, turning up) for a
+  row in a long list, where the arrow says "more below this row", the way a report's audit rows
+  read. One glyph per direction; the arrow still turns, it does not swap.
+- **`ScoreRing` `look`** · `raised` is the kit's ring, an edged and shadowed disc, the default and
+  unchanged. `thin` is a fine arc round a hole tinted in the tone, with no edge and no shadow,
+  for rings set side by side inside a card (a report's category scores): five raised discs read
+  as five buttons.
+
 ## 0.25.0
 
 > A dialog can carry the product's band above its title; a detail page's title can be drawn as the product marks it.

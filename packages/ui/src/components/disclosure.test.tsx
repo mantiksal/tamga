@@ -134,3 +134,35 @@ describe("Accordion · açık hâl ve liste görünümü", () => {
     expect(css).toMatch(/\.tamga-accordion-list > \.tamga-collapsible \+ \.tamga-collapsible\s*\{\s*border-top:\s*1px solid var\(--color-line\)/);
   });
 });
+
+/* OKUN YÖNÜ: `side` sayfanın bölümü (›, açılınca aşağı), `down` listenin satırı (⌄, açılınca
+   yukarı). Varsayılan `side`: eski çağrı yerleri aynı oku görmeye devam ediyor. */
+describe("Collapsible · caret", () => {
+  const okDonusu = (ui: React.ReactElement) => {
+    const { container } = render(ui);
+    const ok = container.querySelector<HTMLElement>(".tamga-collapsible-caret")!;
+    return { ok, ac: () => fireEvent.click(container.querySelector("button")!) };
+  };
+  it("varsayılan yan ok, açılınca 90 derece", () => {
+    const { ok, ac } = okDonusu(<Collapsible title="Bölüm">gövde</Collapsible>);
+    expect(ok.style.transform).toBe("");
+    ac();
+    expect(ok.style.transform).toBe("rotate(90deg)");
+  });
+  it("down: aşağı ok, açılınca 180 derece", () => {
+    const { ok, ac } = okDonusu(
+      <Collapsible title="Satır" caret="down">
+        gövde
+      </Collapsible>,
+    );
+    const kapaliYol = ok.innerHTML;
+    ac();
+    expect(ok.style.transform).toBe("rotate(180deg)");
+    expect(ok.innerHTML).toBe(kapaliYol);
+  });
+  it("iki yön iki ayrı glif", () => {
+    const yan = okDonusu(<Collapsible title="A">g</Collapsible>).ok.innerHTML;
+    const asagi = okDonusu(<Collapsible title="B" caret="down">g</Collapsible>).ok.innerHTML;
+    expect(yan).not.toBe(asagi);
+  });
+});

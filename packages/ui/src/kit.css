@@ -4149,6 +4149,22 @@
     justify-content: center;
     width: 58%;
   }
+  /* İNCE HALKA · kartın içindeki halka sırası için: kenar ve gölge yok, yay ince,
+     delik tonun açık rengine boyanıyor ve sayı tonun koyusuyla yazılıyor. Kabarık
+     disk tek başına bir okuma; yan yana beşi beş düğme gibi duruyordu. */
+  .tamga-ring-thin {
+    border: 0;
+    box-shadow: none;
+    background: conic-gradient(var(--ring-renk) var(--ring-yay), var(--color-line) 0);
+  }
+  .tamga-ring-thin .tamga-ring-ic {
+    width: 82%;
+    height: 82%;
+    border: 0;
+    background: color-mix(in oklab, var(--ring-renk) 14%, var(--color-shell));
+    color: color-mix(in oklab, var(--ring-renk) 50%, var(--color-ink));
+    font-weight: 900;
+  }
   .tamga-ring-etiket {
     font-size: var(--text-small);
     font-weight: var(--weight-strong);

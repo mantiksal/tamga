@@ -79,8 +79,24 @@ const listed = new Set(
 
 const slugs = readdirSync(pagesDir).filter((d) => existsSync(join(pagesDir, d, "page.tsx")));
 
-for (const slug of slugs) {
-  const src = readFileSync(join(pagesDir, slug, "page.tsx"), "utf8");
+/* SİTE BÖLÜMÜ AYRI AĞAÇTA (`app/[lang]/site`), iç slug'ı `site/<ad>`. Aynı kurala tabi: bu
+   kapı yalnız `docs/`a baksaydı site sayfası çevirisiz kalabilir ve kimse fark etmezdi. */
+const siteDir = join(docs, "src", "app", "[lang]", "site");
+const siteSayfalari = existsSync(siteDir)
+  ? [
+      ...(existsSync(join(siteDir, "page.tsx")) ? [["site", join(siteDir, "page.tsx")]] : []),
+      ...readdirSync(siteDir)
+        .filter((d) => existsSync(join(siteDir, d, "page.tsx")))
+        .map((d) => [`site/${d}`, join(siteDir, d, "page.tsx")]),
+    ]
+  : (() => {
+      /* Klasör yoksa kapı sessizce geçerdi: ad değişince (`brand` → `site`) bir kez az kalsın oluyordu. */
+      console.error(`✗ Site bölümünün klasörü yok: ${siteDir}`);
+      process.exit(1);
+    })();
+
+for (const [slug, dosya] of [...slugs.map((s) => [s, join(pagesDir, s, "page.tsx")]), ...siteSayfalari]) {
+  const src = readFileSync(dosya, "utf8");
   const claimsTranslated = listed.has(slug);
 
   /* Gövde metni iki dilli mi? `T` bloğunda hem tr hem en anahtarı olmalı. */
@@ -126,7 +142,7 @@ for (const other of rest) {
 
 /* Slug kümesi: nav'daki her bileşen ve kavram sayfası. */
 const navSrc = readFileSync(join(docs, "src", "content", "nav.ts"), "utf8");
-const slugSeti = new Set([...navSrc.matchAll(/\b[ck]\(\s*\n?\s*"([a-z0-9-]+)"/g)].map((m) => m[1]));
+const slugSeti = new Set([...navSrc.matchAll(/\b[ck]\(\s*\n?\s*"([a-z0-9/-]+)"/g)].map((m) => m[1]));
 /* ---- Yerelleştirilmiş yol haritası ----
  *
  * Her sayfanın her dilde bir genel segmenti olmalı, ve iki sayfa aynı segmenti
@@ -170,9 +186,9 @@ if (errors.length) {
   process.exit(1);
 }
 
-const pending = slugs.filter((s) => !listed.has(s));
+const pending = [...slugs, ...siteSayfalari.map(([s]) => s)].filter((s) => !listed.has(s));
 console.log(
   `✓ Doküman dili tutarlı — ${Object.keys(dicts).length} sözlük paritede, ` +
-    `${listed.size}/${slugs.length} sayfa çevrildi, ${slugSeti.size} slug'a giden bağlantılar sağlam` +
+    `${listed.size}/${slugs.length + siteSayfalari.length} sayfa çevrildi, ${slugSeti.size} slug'a giden bağlantılar sağlam` +
     (pending.length ? `, ${pending.length} sayfa uyarısını gösteriyor: ${pending.join(" · ")}` : ""),
 );

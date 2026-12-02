@@ -70,13 +70,25 @@ function componentOf(slug) {
 
 const errors = [];
 const slugs = readdirSync(pagesDir).filter((d) => existsSync(join(pagesDir, d, "page.tsx")));
+/* Site bölümü ayrı ağaçta (`app/[lang]/site`); sayfa adı bileşen adına aynı kuralla dönüyor
+   (`mark-tabs` → `MarkTabs`). Klasör yoksa kapı durur: ad `brand`dan `site`a dönünce bir süre
+   boş bir listeyi tarayıp sessizce geçiyordu. */
+const brandDir = join(root, "apps", "docs", "src", "app", "[lang]", "site");
+if (!existsSync(brandDir)) {
+  console.error(`✗ Site bölümünün klasörü yok: ${brandDir}`);
+  process.exit(1);
+}
+const brandSlugs = readdirSync(brandDir).filter((d) => existsSync(join(brandDir, d, "page.tsx")));
 
-for (const slug of slugs) {
-  const src = readFileSync(join(pagesDir, slug, "page.tsx"), "utf8");
+for (const [slug, dosya] of [
+  ...slugs.map((s) => [s, join(pagesDir, s, "page.tsx")]),
+  ...brandSlugs.map((s) => [`site/${s}`, join(brandDir, s, "page.tsx")]),
+]) {
+  const src = readFileSync(dosya, "utf8");
   /* Sayfanın `Props of="X"` ile hangi bileşenleri gösterdiği — bir sayfa
      birden çok bileşen taşıyabilir (Card + CardHead). */
   const shown = [...src.matchAll(/<Props of="([A-Za-z]+)"/g)].map((m) => m[1]);
-  const names = shown.length ? shown : [componentOf(slug)];
+  const names = shown.length ? shown : [componentOf(slug.replace(/^brand\//, ""))];
 
   for (const name of names) {
     for (const p of props[name] ?? []) {

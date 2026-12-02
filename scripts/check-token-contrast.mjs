@@ -103,6 +103,10 @@ const CIFTLER = [
      bir süre `--color-page` idi ve koyu temada 2.96'ya düşüyordu. Çift burada
      durmazsa aynı dönüş ikinci kez sessizce yapılabilir. */
   ["--color-inverse-ink", "--color-critical-mark"],
+  /* SİTE KATMANININ İŞARET DOLGUSU (ADR-0005): seçili sekme, çip ve sayaç bu zeminde, üstündeki
+     yazı `--color-mark-ink`. Çift ölçülmüyordu; koyu temada yazı dolguyla aynı renk yapıldığında
+     (1:1) kapı yine geçiyordu. */
+  ["--color-mark-ink", "--color-mark"],
 ];
 
 const { kitAcik, kitKoyu } = bloklar();

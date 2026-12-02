@@ -24,14 +24,16 @@
  * bileşenin kendi hesapladığı erişilebilir adı sessizce ezer. Erişilebilirlik açık
  * bir prop olarak istenir.
  *
- * NE BAKIYOR: `src/components` altında sunan bir eleman (`div`, `button`, `section`…)
+ * NE BAKIYOR: `src/components` ve `src/site` altında sunan bir eleman (`div`, `button`, `section`…)
  * çizen her dışa aktarılmış bileşen, `...rest` alıp `dataProps` ile yayıyor mu.
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const KOK = new URL("..", import.meta.url).pathname;
-const DIZIN = join(KOK, "packages/ui/src/components");
+/* Site katmanı da burada: ADR-0005 onun bileşenlerine de aynı kancayı şart koşuyor, ve kapı bir
+   süre yalnız `components/`a bakıyordu. */
+const DIZINLER = ["components", "site"].map((d) => join(KOK, "packages/ui/src", d));
 const HOST = /<(div|span|button|a|section|table|ul|li|td|th|p|h[1-6]|aside|nav|header|footer|form|ol)[\s>]/;
 
 /* Sunan eleman çizip de `data-*` ALMAYAN tek bileşen, ve sebebi yazılı:
@@ -45,8 +47,9 @@ const HOST = /<(div|span|button|a|section|table|ul|li|td|th|p|h[1-6]|aside|nav|h
 const MUAF = new Map([["Segmented", "kanca seçeneğin kendisine iniyor (`options[].data-*`)"]]);
 
 const hatalar = [];
-for (const dosya of readdirSync(DIZIN).filter((f) => f.endsWith(".tsx") && !f.includes(".test."))) {
-  const yol = join(DIZIN, dosya);
+for (const yol of DIZINLER.flatMap((d) =>
+  readdirSync(d).filter((f) => f.endsWith(".tsx") && !f.includes(".test.")).map((f) => join(d, f)),
+)) {
   const src = readFileSync(yol, "utf8");
   let satir = 1;
   for (const parca of src.split(/(?=\nexport function )/)) {

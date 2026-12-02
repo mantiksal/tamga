@@ -74,8 +74,34 @@ const nav = oku("apps", "docs", "src", "content", "nav.ts");
 const sayfalar =
   (nav.match(/^\s*c\(/gm) ?? []).length + (nav.match(/^\s*k\(/gm) ?? []).length;
 
+/* İKİ ALAN AYRI SAYILIYOR. Props tablosu iki girişi birlikte tutuyor (`tamga-ui` ve
+   `tamga-ui/site`); toplamı "bileşen" diye basmak Web Siteleri'nin 22 bileşenini Ürün
+   Arayüzleri'ne sayıyordu. Ayıran şey site girişinin dışa verdikleri; adlar iki alanda çakışmıyor
+   (`extract-props` kapısı). */
+const siteGirisi = oku("packages", "ui", "src", "site", "index.ts").replace(/\/\*[\s\S]*?\*\//g, "");
+const siteAdlari = new Set(
+  [...siteGirisi.matchAll(/export\s*\{([^}]*)\}/g)]
+    .flatMap((m) => m[1].split(","))
+    .map((x) => x.replace(/\btype\b/, "").split(/\bas\b/).pop().trim())
+    .filter(Boolean),
+);
+const siteBilesenleri = Object.keys(props).filter((ad) => siteAdlari.has(ad));
+
+/* Menüdeki site bileşeni sayfaları bileşenlerle bire bir: biri eksik kalırsa ana sayfadaki sayı
+   ile menü ayrışırdı. */
+const siteSayfalari = (nav.match(/^\s*c\("site\//gm) ?? []).length;
+if (siteSayfalari !== siteBilesenleri.length) {
+  console.error(
+    `✗ Web Siteleri: ${siteBilesenleri.length} bileşen var, menüde ${siteSayfalari} bileşen sayfası var.`,
+  );
+  process.exit(1);
+}
+
 const sayilar = {
-  bilesen: Object.keys(props).length,
+  /* Ürün Arayüzleri'nin bileşenleri: `tamga-ui` ve alt girişleri, site girişi hariç. */
+  bilesen: Object.keys(props).length - siteBilesenleri.length,
+  /* Web Siteleri'nin bileşenleri: `tamga-ui/site`. */
+  siteBilesen: siteBilesenleri.length,
   prop: Object.values(props).reduce((n, p) => n + p.length, 0),
   sinif: siniflar.size,
   token: tokens.length,
@@ -118,19 +144,26 @@ const eksik = demo.senaryolar.filter((d) => d.kapi && !kontroller.includes(d.kap
 /* HER KONTROLÜN İKİ DİLDE BİR ADI VAR. Şeritteki kareler `check:token-parity`
    değil "İki tema eksiksiz" diye okunuyor; adı olmayan bir kontrol karenin
    ipucunda çıplak slug bırakır, ve bunu kimse görmez. */
-const adsiz = kontroller.filter((k) => !demo.adlar?.[k]?.tr || !demo.adlar?.[k]?.en);
-if (eksik.length || adsiz.length) {
+/* ZİNCİRİN TAMAMI: derleme adımlarının da adı var (listede satır olarak duruyorlar) ve her adımın bir
+   AİLESİ (ürün, site, ortak, doküman, derleme): ana sayfa aileleri sayıp lejant olarak basıyor. */
+const adsiz = zincir.filter((k) => !demo.adlar?.[k]?.tr || !demo.adlar?.[k]?.en);
+const AILELER = ["urun", "site", "ortak", "dokuman", "derleme"];
+const ailesiz = zincir.filter((k) => !AILELER.includes(demo.kategori?.[k]));
+const fazlaAile = Object.keys(demo.kategori ?? {}).filter((k) => !zincir.includes(k));
+if (eksik.length || adsiz.length || ailesiz.length || fazlaAile.length) {
   console.error(
     "✗ Kapı demosu zincirle uyuşmuyor:\n" +
       eksik.map((d) => `  "${d.id}" senaryosu ${d.kapi} diyor, zincirde böyle bir adım yok.`).join("\n") +
-      adsiz.map((k) => `  ${k} için iki dilli ad yok (kapi-demo.json · adlar).`).join("\n"),
+      adsiz.map((k) => `  ${k} için iki dilli ad yok (kapi-demo.json · adlar).`).join("\n") +
+      ailesiz.map((k) => `  ${k} için aile yok ya da tanımsız (kapi-demo.json · kategori).`).join("\n") +
+      fazlaAile.map((k) => `  ${k} ailesi var, zincirde böyle bir adım yok.`).join("\n"),
   );
   process.exit(1);
 }
 
 writeFileSync(out, JSON.stringify(sayilar, null, 2) + "\n");
 console.log(
-  `✓ Sayılar sayıldı — ${sayilar.bilesen} bileşen · ${sayilar.sinif} sınıf · ` +
+  `✓ Sayılar sayıldı — ${sayilar.bilesen} ürün + ${sayilar.siteBilesen} site bileşeni · ${sayilar.sinif} sınıf · ` +
     `${sayilar.token} token · ${sayilar.ikon} ikon · ${sayilar.kapi} kapı (${sayilar.kontrol} kontrol) · ` +
     `${sayilar.sayfa} sayfa · v${sayilar.surum}.`,
 );

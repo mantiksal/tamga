@@ -1,0 +1,4 @@
+#!/bin/sh
+# Commit mesajına ürün adı sızmasın: sözlük `check:names` ile aynı. Kanca `pnpm install`
+# sonrası `prepare` ile bağlanır (`git config core.hooksPath .githooks`).
+exec node "$(dirname "$0")/../scripts/check-commit-msg.mjs" "$1"

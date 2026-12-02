@@ -7,9 +7,11 @@
     "node": ">=20"
   },
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "check:names": "node scripts/check-no-product-names.mjs",
+    "check:commit-msg": "node scripts/check-commit-msg.mjs",
     "verify": "pnpm run props && pnpm run check:names && pnpm run check:scale && pnpm run check:docs-i18n && pnpm run check:prop-coverage && pnpm run check:no-emdash && pnpm run check:yorum && pnpm run check:css && pnpm run check:physics && pnpm run check:durum-hover && pnpm run check:yuvarlak && pnpm run check:olcu-hizasi && pnpm run check:data-props && pnpm run check:item-hooks && pnpm run check:kit-class && pnpm run check:token-parity && pnpm run check:token-contrast && pnpm run check:tema-cifti && pnpm run typecheck && pnpm --filter tamga-ui build && pnpm run check:palette && pnpm run test && BUILD_DIR=.next-verify pnpm run build",
     "release": "pnpm build && changeset publish",
     "check:docs-i18n": "node scripts/check-docs-i18n.mjs",

@@ -5,6 +5,18 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
 
 > 🇹🇷 Türkçe için [tamga.org.tr/tr](https://tamga.org.tr/tr).
 
+## 0.29.1
+
+> A site's own section rhythm wins: the `--site-sec-*` defaults moved to the root.
+
+### Fixed
+
+- **`--site-sec-sm`, `--site-sec-md`, `--site-sec-lg` can be overridden from `:root`.** 0.29.0
+  declared the defaults on `.tamga-site-section` itself, so a site's `:root` value lost to the
+  element's own declaration and the documented override did nothing. The defaults now sit on
+  `:where(:root)`, at zero specificity inside the kit's layer; the component only reads them, and
+  the site's `:root` wins in every setup. A gate test holds the tokens off the element.
+
 ## 0.29.0
 
 > A section's padding is fluid and set per side; it can be linked to and named; its divider can run below or on both sides.

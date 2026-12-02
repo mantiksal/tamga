@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { Section } from "./section.js";
 
 /* BÖLÜM: zemin, üst ve alt pay ve çizgi veride; iç sütun sitenin genişliğinde; kimlik ve ad geçiyor. */
@@ -35,5 +37,14 @@ describe("Section", () => {
     expect(container.querySelector(".tamga-site-section")!.getAttribute("data-divider")).toBe("top");
     rerender(<Section divider="bottom">x</Section>);
     expect(container.querySelector(".tamga-site-section")!.getAttribute("data-divider")).toBe("bottom");
+  });
+
+  it("pay token'ları kökte, sıfır özgüllükte; bileşen yalnız okur (sitenin :root'u kazanır)", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/site.css"), "utf8");
+    const kok = css.match(/:where\(:root\)\s*\{([^}]*)\}/)?.[1] ?? "";
+    for (const t of ["--site-sec-sm", "--site-sec-md", "--site-sec-lg"]) {
+      expect(kok).toContain(`${t}:`);
+      expect(css.match(new RegExp(`\\.tamga-site-section[^{]*\\{[^}]*${t}:`))).toBeNull();
+    }
   });
 });

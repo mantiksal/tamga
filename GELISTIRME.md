@@ -89,9 +89,9 @@ Depo ve paket public. Bir sürüm şu sırayla çıkar; biri atlanırsa sürüm 
 3. **Sürüm numarası** semver: hata düzeltmesi patch, yeni API minor; `0.x`te kırıcı değişiklik minor'a girer ve yazılır. `packages/ui/package.json` tek kaynak; doküman sitesi oradan okur.
 4. **API yüzeyi dondurulur:** `node scripts/check-changelog.mjs --dondur`; `scripts/api-yuzeyi.json` commit'e girer.
 5. **Genel dosyalar:** `apps/docs/public/` altına giren her dosya `KAYNAK.md`de (`check:assets`).
-6. **PR ile main'e:** main'e doğrudan push yok; CI yeşil, gözle iki dilde doküman sitesi (`BUILD_DIR=.next-verify` build'i) ve ana sayfa. Dal merge'den sonra silinir; adı tarihte yalnız merge commit'inde kalır.
+6. **main'e:** düzeltme ve küçük ekleme doğrudan main'de, `verify` yeşilken; yeni bir katman ya da kırıcı değişiklik gibi büyük iş dalda, PR ile. Dal merge'den sonra silinir; adı tarihte yalnız merge commit'inde kalır. İki yolda da CI main'de koşar ve gözle iki dilde doküman sitesi (`BUILD_DIR=.next-verify` build'i) ve ana sayfa.
 7. **Etiket ve yayın:** `git tag v0.28.0` biçiminde etiket, `packages/ui` içinde `pnpm publish` (prepublishOnly `verify`yi koşar; 2FA tarayıcıdan), GitHub Release notu CHANGELOG bloğunun kendisi.
-8. **Tüketiciler:** kitin yerel paketini (`.pack/*.tgz`) kullanan projeler npm sürümüne döner.
+8. **Tüketiciler:** kiti kullanan projeler `package.json`da yeni sürüme geçer ve kurar.
 
 ## Kararlar
 

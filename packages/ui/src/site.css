@@ -2595,11 +2595,15 @@
 
   /* ---- Section ----
      Tam genişlik zemin, iç sütun sitenin genişliğinde; kenar boşluğu kitin oluğu. Dikey pay üç
-     token'dan ve akışkan; site kendi ritmini `--site-sec-*` ile verir. Üst ve alt ayrı okunur. */
-  .tamga-site-section {
+     token'dan ve akışkan; site kendi ritmini `--site-sec-*` ile verir. Üst ve alt ayrı okunur.
+     Varsayılanlar kökte ve sıfır özgüllükte: sitenin `:root`u her koşulda kazanır. Bileşen
+     token'ı yalnız okur; elemanın üstünde tanımlansa sitenin değeri ona yenilirdi. */
+  :where(:root) {
     --site-sec-sm: 20px;
     --site-sec-md: clamp(48px, 5vw, 72px);
     --site-sec-lg: clamp(72px, 7vw, 112px);
+  }
+  .tamga-site-section {
     container-type: inline-size;
     color: var(--color-ink);
   }

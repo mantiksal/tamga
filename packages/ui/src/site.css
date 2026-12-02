@@ -1,0 +1,3015 @@
+/* tamga-ui/site.css · site katmanının sınıfları (ADR-0005). Kitin token'larını ve fiziğini
+   kullanır; tek fark Yasa 2'nin site hâli: seçim işaret rengiyle (--color-mark) dolar ve oturur.
+   Yalnız site bileşeni kullanan proje içe aktarır:
+     @import "tamga-ui/styles.css";
+     @import "tamga-ui/site.css"; */
+
+@layer components {
+  /* ---- MarkTabs ----
+     Seçili sekme oturur: gölgesi yok, işaret rengiyle dolu. Kap bir yüzey ve tabanı işaret
+     renginde: şeridin kendisi "burada bir seçim var" der. */
+  .tamga-site-tabs {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1.5px solid var(--color-edge-strong);
+    border-radius: var(--radius-panel);
+    background: var(--color-shell);
+    box-shadow: 3px 3px 0 var(--color-edge-strong);
+  }
+  .tamga-site-tabs > button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: var(--radius-ctl);
+    font-size: var(--text-control);
+    font-weight: var(--weight-label);
+    color: var(--color-ink-soft);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .tamga-site-tabs > button:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
+  .tamga-site-tabs > button:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 1px;
+  }
+  /* SEÇİLİ HOVER ALMIYOR: "buradasın" imleçle değişmiyor (ürün katmanının segmentiyle aynı). */
+  .tamga-site-tabs > button[aria-checked="true"],
+  .tamga-site-tabs > button[aria-checked="true"]:hover,
+  .tamga-site-tabs > button[aria-selected="true"],
+  .tamga-site-tabs > button[aria-selected="true"]:hover {
+    background: var(--color-mark);
+    color: var(--color-mark-ink);
+    font-weight: var(--weight-strong);
+  }
+  .tamga-site-tabs-sm {
+    padding: 2px;
+    border-radius: var(--radius-ctl);
+    box-shadow: 2px 2px 0 var(--color-edge-strong);
+  }
+  .tamga-site-tabs-sm > button {
+    padding: 4px 10px;
+    border-radius: var(--radius-chip);
+    font-size: var(--text-small);
+  }
+  /* Bitişik görünüm: hücreler mürekkep çizgiyle ayrılır, telefonda tam genişliğe yayılır. */
+  .tamga-site-tabs-bar {
+    display: flex;
+    width: 100%;
+    gap: 0;
+    padding: 0;
+    overflow: hidden;
+    border-width: 2.5px;
+    box-shadow: 5px 5px 0 var(--color-edge-strong);
+  }
+  .tamga-site-tabs-bar > button {
+    flex: 1;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px 6px;
+    border-radius: 0;
+    font-size: var(--text-control);
+    font-weight: var(--weight-strong);
+    color: var(--color-ink);
+  }
+  .tamga-site-tabs-bar > button + button {
+    border-left: 2.5px solid var(--color-edge-strong);
+  }
+  .tamga-site-tabs-bar > button:hover {
+    background: var(--color-accent-bg);
+  }
+  .tamga-site-tabs-bar > button:focus-visible {
+    outline-offset: -3px;
+  }
+  /* Geniş ekranda yazı gövde boyuna çıkar, hücre yanlardan açılır: bir bölümün başlığı gibi okunur. */
+  /* Geniş ekranda şerit içeriği kadar ve içinde durduğu ızgarada ortada. */
+  @media (min-width: 640px) {
+    .tamga-site-tabs-bar {
+      width: fit-content;
+      justify-self: center;
+    }
+    .tamga-site-tabs-bar > button {
+      flex: none;
+      justify-content: flex-start;
+      gap: 10px;
+      padding-inline: 18px;
+      font-size: var(--text-body);
+    }
+  }
+  @media (min-width: 1024px) {
+    .tamga-site-tabs-bar > button {
+      padding-inline: 32px;
+    }
+  }
+  /* Dar ekranda kalkık şeridin hücreleri ikonsuz; bitişik şerit (bar) ikonunu tutar, çünkü orada
+     ikon seçeneğin kendisi (bir işletim sistemi). */
+  @media (max-width: 480px) {
+    .tamga-site-tabs:not(.tamga-site-tabs-bar) > button {
+      padding-inline: 9px;
+    }
+    .tamga-site-tabs:not(.tamga-site-tabs-sm):not(.tamga-site-tabs-bar) > button svg {
+      display: none;
+    }
+  }
+  @media (max-width: 379px) {
+    .tamga-site-tabs-bar > button {
+      font-size: var(--text-caption);
+    }
+  }
+
+  /* ---- MarkChip ---- */
+  .tamga-site-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    border: 1.5px solid var(--color-edge-strong);
+    border-radius: var(--radius-btn);
+    background: var(--color-shell);
+    color: var(--color-ink);
+    font-size: var(--text-small);
+    font-weight: var(--weight-label);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform var(--duration-press) var(--ease-standard), box-shadow var(--duration-press) var(--ease-standard);
+  }
+  .tamga-site-chip:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--color-edge-strong);
+  }
+  .tamga-site-chip:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+  .tamga-site-chip[aria-pressed="true"],
+  .tamga-site-chip[aria-pressed="true"]:hover {
+    background: var(--color-mark);
+    color: var(--color-mark-ink);
+    transform: none;
+    box-shadow: none;
+  }
+  .tamga-site-chip-swatch {
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
+    border-radius: 2px;
+    border: 1.5px solid currentColor;
+    background: var(--swatch);
+  }
+  .tamga-site-chip-n {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    opacity: 0.75;
+  }
+
+  /* ---- CountToggle ----
+     Basılı hâl OTURUR (Kpi'nin `pressed`'i): gölge sıfır, accent yıkaması, kenar mürekkep.
+     Yasa 1: kenar ve gölge hep aynı renk; kutlama gölgeyi değil işareti boyar. */
+  .tamga-site-count {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 12px 7px 10px;
+    border: 1.5px solid var(--color-edge-strong);
+    border-radius: var(--radius-btn);
+    background: var(--color-shell);
+    color: var(--color-ink);
+    box-shadow: 3px 3px 0 var(--color-edge-strong);
+    font-size: var(--text-control);
+    font-weight: var(--weight-strong);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform var(--duration-press) var(--ease-standard), box-shadow var(--duration-press) var(--ease-standard),
+      background var(--duration-press) var(--ease-standard);
+  }
+  .tamga-site-count:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--color-edge-strong);
+  }
+  .tamga-site-count:active,
+  .tamga-site-count[aria-pressed="true"],
+  .tamga-site-count[aria-pressed="true"]:hover {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--color-edge-strong);
+  }
+  .tamga-site-count[aria-pressed="true"] {
+    background: var(--color-accent-bg);
+  }
+  .tamga-site-count:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+  .tamga-site-count-n {
+    padding-left: 9px;
+    border-left: 1.5px solid var(--color-edge-strong);
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    font-variant-numeric: tabular-nums;
+  }
+  .tamga-site-count-sm {
+    gap: 7px;
+    padding: 5px 10px 5px 8px;
+    font-size: var(--text-small);
+    box-shadow: 2px 2px 0 var(--color-edge-strong);
+  }
+  .tamga-site-count-icon {
+    display: inline-flex;
+    transform-origin: 50% 60%;
+  }
+  .tamga-site-count[data-celebrate] .tamga-site-count-icon {
+    animation: tamga-site-pop 520ms var(--ease-standard);
+  }
+  .tamga-site-burst {
+    position: absolute;
+    left: 21px;
+    top: 50%;
+    pointer-events: none;
+  }
+  .tamga-site-burst i {
+    position: absolute;
+    left: -3px;
+    top: -3px;
+    width: 6px;
+    height: 6px;
+    border: 1.5px solid var(--color-edge-strong);
+    background: var(--color-accent);
+    opacity: 0;
+  }
+  .tamga-site-burst i:nth-child(2n) {
+    background: var(--color-warn-mark);
+  }
+  .tamga-site-burst i:nth-child(3n) {
+    background: var(--color-mark);
+  }
+  .tamga-site-count[data-celebrate] .tamga-site-burst i {
+    animation: tamga-site-fly 640ms var(--ease-standard) forwards;
+  }
+  .tamga-site-burst i:nth-child(1) { --dx: -22px; --dy: -20px; }
+  .tamga-site-burst i:nth-child(2) { --dx: 0px; --dy: -28px; }
+  .tamga-site-burst i:nth-child(3) { --dx: 22px; --dy: -20px; }
+  .tamga-site-burst i:nth-child(4) { --dx: -26px; --dy: 4px; }
+  .tamga-site-burst i:nth-child(5) { --dx: 26px; --dy: 4px; }
+  .tamga-site-burst i:nth-child(6) { --dx: -12px; --dy: 22px; }
+  .tamga-site-burst i:nth-child(7) { --dx: 14px; --dy: 22px; }
+  .tamga-site-plus {
+    position: absolute;
+    right: 8px;
+    top: -4px;
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-strong);
+    color: var(--color-accent);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .tamga-site-count[data-celebrate] .tamga-site-plus {
+    animation: tamga-site-rise 800ms ease-out forwards;
+  }
+
+  /* ---- StageMeter ---- */
+  .tamga-site-stage {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: var(--text-caption);
+    font-weight: var(--weight-strong);
+    color: var(--stage-ink);
+  }
+  .tamga-site-stage-cells {
+    display: inline-flex;
+    gap: 3px;
+  }
+  .tamga-site-stage-cells i {
+    width: 15px;
+    height: 9px;
+    border-radius: 2px;
+    border: 1.5px solid var(--color-line);
+  }
+  .tamga-site-stage-cells i[data-on] {
+    background: var(--stage-fill);
+    border-color: var(--color-edge-strong);
+  }
+
+  /* ---- Panel ----
+     Kalın yüzey: kenar ve gölge aynı renk (Yasa 1). İşaret kenarı bir bilgi yüzeyi demek. */
+  .tamga-site-panel {
+    position: relative;
+    border: 2px solid var(--color-edge-strong);
+    border-radius: var(--radius-panel);
+    background: var(--color-shell);
+    box-shadow: 6px 6px 0 var(--color-edge-strong);
+  }
+  .tamga-site-panel-mark {
+    border-color: var(--color-mark);
+    box-shadow: 6px 6px 0 var(--color-mark);
+  }
+  /* Kuyruk: yüzeyle aynı zemin, iki kenarı çizili kare; konuşana bakar. Yeri yüzeyin boyuna
+     bağlı: kısa bir balonda tam ortada, uzun bir balonda başlık hizasında (74px'te durur). Sabit
+     74px kısa bir balonda kuyruğu alt kenara ve gölgeye düşürüyordu. Yüzeyin kenarını örtsün diye
+     onun üstünde (z-index). */
+  @media (min-width: 1024px) {
+    /* Kuyruğun taşması (16px) balonun payı: çağıranın boşluğu kuyruğun ucundan ölçülsün. Pay yokken
+       20px'lik bir boşlukta kuyruk konuşan maskota değiyordu. */
+    .tamga-site-panel-tail {
+      margin-inline-start: 16px;
+    }
+    .tamga-site-panel-tail::before {
+      content: "";
+      position: absolute;
+      z-index: 1;
+      left: -12px;
+      top: min(74px, 50%);
+      width: 20px;
+      height: 20px;
+      background: inherit;
+      border-left: 2px solid var(--color-edge-strong);
+      border-bottom: 2px solid var(--color-edge-strong);
+      transform: translateY(-50%) rotate(45deg);
+    }
+    .tamga-site-panel-mark.tamga-site-panel-tail::before {
+      border-color: var(--color-mark);
+    }
+  }
+
+  /* ---- Tile ----
+     Boy çağıranın (--tile-size), kenar ve gölge boya göre dört kalınlıkta. Seçili karo dik ve
+     gölgesi iki piksel derin. */
+  .tamga-site-tile {
+    display: inline-grid;
+    flex: none;
+    width: var(--tile-size);
+    place-items: center;
+    aspect-ratio: 1;
+    border: 2.5px solid var(--color-edge-strong);
+    border-radius: 26%;
+    background: var(--tile-bg);
+    color: var(--color-ink);
+    box-shadow: var(--tile-shadow) var(--tile-shadow) 0 var(--color-edge-strong);
+    rotate: var(--tile-tilt);
+    transition: rotate var(--duration-quick) var(--ease-standard);
+  }
+  .tamga-site-tile:hover,
+  :is(button, a):hover > .tamga-site-tile,
+  .tamga-site-tile[data-active] {
+    rotate: 0deg;
+  }
+  .tamga-site-tile[data-active] {
+    box-shadow: calc(var(--tile-shadow) + 2px) calc(var(--tile-shadow) + 2px) 0 var(--color-edge-strong);
+  }
+  .tamga-site-tile > svg {
+    width: 50%;
+    height: 50%;
+  }
+  .tamga-site-tile > img {
+    width: 100%;
+    height: 100%;
+    border-radius: 24%;
+    object-fit: contain;
+  }
+  .tamga-site-tile-sm {
+    --tile-shadow: 2px;
+    border-width: 2px;
+  }
+  .tamga-site-tile-md {
+    --tile-shadow: 4px;
+  }
+  .tamga-site-tile-lg {
+    --tile-shadow: 6px;
+  }
+  .tamga-site-tile-lg > svg {
+    width: 46%;
+    height: 46%;
+  }
+  .tamga-site-tile-fluid {
+    --tile-shadow: 3px;
+    border-width: 2px;
+  }
+  @media (min-width: 1024px) {
+    .tamga-site-tile-fluid {
+      --tile-shadow: 6px;
+      border-width: 2.5px;
+    }
+    .tamga-site-tile-fluid > svg {
+      width: 46%;
+      height: 46%;
+    }
+  }
+
+  /* ---- Sticker ----
+     Kesme kenar dört yönlü filtreyle: kenar görselin saydamlığını izler, kutuyu değil. */
+  .tamga-site-sticker {
+    --cut: 5px;
+    --cut-shadow: 8px;
+    /* Kabın tamamı, görselin kendisi gibi: ızgarada `justify-self` alan bir çıkartma yoksa içeriği
+       kadar daralıyor ve görsel kendi boyuna düşüyordu. Genişliği çağıran sınırlar (max-w, w-*). */
+    display: block;
+    width: 100%;
+    rotate: var(--sticker-tilt);
+    filter: drop-shadow(var(--cut) 0 0 var(--color-shell)) drop-shadow(calc(var(--cut) * -1) 0 0 var(--color-shell))
+      drop-shadow(0 var(--cut) 0 var(--color-shell)) drop-shadow(0 calc(var(--cut) * -1) 0 var(--color-shell))
+      drop-shadow(var(--cut-shadow) var(--cut-shadow) 0 var(--color-edge-strong));
+  }
+  .tamga-site-sticker-sm {
+    --cut: 4px;
+    --cut-shadow: 6px;
+  }
+  .tamga-site-sticker > img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* ---- LabelSticker ---- */
+  .tamga-site-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 8px;
+    border: 1.5px solid var(--color-edge-strong);
+    border-radius: var(--radius-btn);
+    box-shadow: 2px 2px 0 var(--color-edge-strong);
+    font-size: var(--text-caption);
+    font-weight: var(--weight-strong);
+    white-space: nowrap;
+    rotate: var(--label-tilt);
+  }
+  .tamga-site-label-accent {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .tamga-site-label-warn {
+    background: var(--color-warn-mark);
+    color: var(--color-ink);
+  }
+  .tamga-site-label-mark {
+    background: var(--color-mark);
+    color: var(--color-mark-ink);
+  }
+
+  /* ---- PromptBar ----
+     Tek çerçeve: ikon, yazı ve eylem aynı kutuda. Odakta gölge işaret rengine döner (bir sinyal,
+     yükseklik değil: Yasa 1'in adlandırılmış istisnası olan odak halkasıyla aynı mantık). */
+  .tamga-site-prompt {
+    border: 1.5px solid var(--color-edge-strong);
+    border-radius: var(--radius-panel);
+    background: var(--color-shell);
+    box-shadow: 4px 4px 0 var(--color-edge-strong);
+  }
+  .tamga-site-prompt:focus-within {
+    box-shadow: 5px 5px 0 var(--color-mark);
+  }
+  .tamga-site-prompt-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px 8px 18px;
+  }
+  .tamga-site-prompt-field {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    gap: 12px;
+    color: var(--color-ink);
+  }
+  .tamga-site-prompt-field > input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: var(--text-subhead);
+    color: var(--color-ink);
+    outline: none;
+  }
+  .tamga-site-prompt-field > input::placeholder {
+    color: var(--color-ink-faint);
+  }
+  .tamga-site-prompt-more {
+    border-top: 1.5px dashed var(--color-line);
+  }
+
+  /* ---- ChoiceList ---- */
+  .tamga-site-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .tamga-site-choices > button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px;
+    border-radius: var(--radius-ctl);
+    font-size: var(--text-control);
+    font-weight: var(--weight-label);
+    color: var(--color-ink);
+    text-align: left;
+    cursor: pointer;
+  }
+  .tamga-site-choices > button:hover {
+    background: var(--color-hover);
+  }
+  .tamga-site-choices > button:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 1px;
+  }
+  .tamga-site-choices > button[aria-pressed="true"],
+  .tamga-site-choices > button[aria-pressed="true"]:hover {
+    background: var(--color-mark);
+    color: var(--color-mark-ink);
+  }
+  .tamga-site-choices-label {
+    flex: 1;
+    min-width: 0;
+  }
+  .tamga-site-choices-n {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    opacity: 0.75;
+  }
+
+  /* ---- HeadingStop ---- */
+  .tamga-site-heading-stop {
+    display: inline-block;
+    width: max(0.18em, 9px);
+    height: max(0.18em, 9px);
+    margin-left: 0.07em;
+    border: 2px solid var(--color-edge-strong);
+    border-radius: 2px;
+    background: var(--color-accent);
+  }
+
+  /* ---- SiteHeader ----
+     Çizgi tam genişlikte, içerik sitenin sütununda: genişliği site verir (--site-wrap). */
+  .tamga-site-header {
+    position: relative;
+    border-bottom: 1.5px solid var(--color-edge-strong);
+    color: var(--color-ink);
+    transition: background-color var(--duration-quick), border-color var(--duration-quick);
+  }
+  /* Marka zemininde odak halkası eylemin yazı rengi: açık zeminde okunan halka (koyu mor, lacivert)
+     eylem renginin üstünde kayboluyordu (ölçüldü: koyu mor, mor üstünde 1.92:1). */
+  .tamga-site-header[data-tone="accent"] {
+    --color-ring: var(--color-accent-ink);
+    border-bottom-color: transparent;
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .tamga-site-header-row,
+  .tamga-site-header-nav-narrow {
+    max-width: var(--site-wrap, none);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .tamga-site-header-row {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    min-height: 72px;
+  }
+  .tamga-site-header-id {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
+  .tamga-site-header-aside {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+  }
+  /* Sayfalar şeride yaslıysa boşluğu kimlik iter: telefonda sayfalar gizlense de şerit sağda kalır. */
+  .tamga-site-header-row:has(.tamga-site-header-nav-end) .tamga-site-header-id {
+    margin-right: auto;
+  }
+  .tamga-site-header-row:has(.tamga-site-header-nav-end) .tamga-site-header-aside {
+    margin-left: 0;
+  }
+  .tamga-site-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  /* Menülü bir bağlantının paneli kutudan taşar: kaydırılabilir şerit onu keserdi. */
+  .tamga-site-header-nav .tamga-site-nav {
+    overflow: visible;
+  }
+  /* Alt boşluk çizgiye yer açar: şerit yana kayabildiği için kutu dışına taşan çizgi kesilirdi. */
+  .tamga-site-nav-link {
+    position: relative;
+    z-index: 0;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px 10px;
+    border-radius: var(--radius-ctl);
+    font-size: var(--text-control);
+    font-weight: var(--weight-label);
+    color: var(--color-ink-soft);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .tamga-site-header[data-tone="accent"] .tamga-site-nav-link,
+  .tamga-site-nav-highlight .tamga-site-nav-link {
+    color: inherit;
+  }
+  .tamga-site-nav-link:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 1px;
+  }
+  .tamga-site-nav:not(.tamga-site-nav-highlight) .tamga-site-nav-link:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
+  /* Yazı mürekkepte, işaret rengi yalnız çizgide: işaret rengi bir dolgu ya da çizgidir, yazı
+     rengi değil. Açık bir işaret rengi (turkuaz, sarı) açık zeminde yazı olarak okunmuyordu. */
+  .tamga-site-nav-link[aria-current="page"] {
+    color: var(--color-ink);
+    font-weight: var(--weight-strong);
+  }
+  .tamga-site-header[data-tone="accent"] .tamga-site-nav-link[aria-current="page"] {
+    color: inherit;
+  }
+  .tamga-site-nav-link[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 0;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--color-mark);
+  }
+  /* İşaretleyici bandı: üstüne gelince soldan dolar, adım adım (piksel dili). */
+  .tamga-site-nav-highlight {
+    gap: 4px;
+  }
+  .tamga-site-nav-highlight .tamga-site-nav-link {
+    min-height: var(--control);
+    padding-block: 0;
+    font-size: var(--text-body);
+  }
+  .tamga-site-nav-highlight .tamga-site-nav-link::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 8px 5px;
+    background: var(--color-mark);
+    transform: rotate(-1.5deg) scaleX(0);
+    transform-origin: left center;
+  }
+  /* Yazı bandın üstünde: işaret renginin ölçülmüş yazısı. Mürekkep, koyu bir işarette (lacivert) kayboluyordu. */
+  .tamga-site-nav-highlight .tamga-site-nav-link:hover {
+    color: var(--color-mark-ink);
+  }
+  .tamga-site-nav-highlight .tamga-site-nav-link:hover::before {
+    transform: rotate(-1.5deg) scaleX(1);
+    transition: transform var(--duration-quick) steps(4, end);
+  }
+  .tamga-site-header-nav-narrow {
+    display: none;
+  }
+  @media (max-width: 767px) {
+    .tamga-site-header:not([data-mobile-menu]) .tamga-site-header-nav {
+      display: none;
+    }
+    .tamga-site-header:not([data-mobile-menu]) .tamga-site-header-nav-narrow {
+      display: block;
+      padding-bottom: 6px;
+    }
+  }
+
+  /* Telefon menüsü: 1024'ün altında sayfalar düğmeye, düğme tam ekran panele. */
+  .tamga-site-menu-button {
+    display: none;
+    width: var(--control);
+    height: var(--control);
+    place-items: center;
+    border: 1.5px solid var(--color-edge-strong);
+    border-radius: var(--radius-btn);
+    background: var(--color-shell);
+    color: var(--color-ink);
+    box-shadow: 4px 4px 0 var(--color-edge-strong);
+    cursor: pointer;
+  }
+  .tamga-site-menu-button svg {
+    width: 22px;
+    height: 22px;
+  }
+  .tamga-site-menu-button:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+  .tamga-site-menu-panel {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: calc(100dvh - 100%);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: inherit;
+    color: inherit;
+  }
+  .tamga-site-header[data-tone="surface"] .tamga-site-menu-panel {
+    background: var(--color-page);
+  }
+  @media (max-width: 1023px) {
+    .tamga-site-header[data-mobile-menu] .tamga-site-header-nav {
+      display: none;
+    }
+    .tamga-site-header[data-mobile-menu] .tamga-site-menu-button {
+      display: inline-grid;
+    }
+  }
+  @media (min-width: 1024px) {
+    .tamga-site-menu-panel {
+      display: none;
+    }
+  }
+
+  /* ---- HoverMenu ----
+     Açılış CSS'te: üstüne gelince ve odak içindeyken. Köprü, tetikleyiciden panele inerken kapanmasın. */
+  .tamga-site-hovermenu {
+    position: relative;
+  }
+  /* Panel gezinme şeridine hizalıysa kap konumsuz kalır, panel şeride göre yerleşir. */
+  .tamga-site-hovermenu-bar {
+    position: static;
+  }
+  .tamga-site-header-nav .tamga-site-nav {
+    position: relative;
+  }
+  /* Köprü tetikleyicide: kaba konsaydı şerit hizalı kipte bütün satıra yayılır, yandaki
+     bağlantının altına gelen fare de menüyü açardı. */
+  .tamga-site-hovermenu > [aria-haspopup] {
+    position: relative;
+  }
+  .tamga-site-hovermenu > [aria-haspopup]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: 14px;
+  }
+  .tamga-site-hovermenu-caret {
+    display: inline-block;
+    font-size: 12px;
+    transition: transform var(--duration-quick) var(--ease-standard);
+  }
+  .tamga-site-hovermenu-panel {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    z-index: 30;
+    min-width: 176px;
+    padding: 6px;
+    border: 2.5px solid var(--color-edge-strong);
+    border-radius: var(--radius-panel);
+    background: var(--color-shell);
+    color: var(--color-ink);
+    box-shadow: 10px 10px 0 var(--color-edge-strong);
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 -4px;
+    transition: opacity var(--duration-press), translate var(--duration-press) var(--ease-standard),
+      visibility 0s linear var(--duration-press);
+  }
+  .tamga-site-hovermenu-start {
+    right: auto;
+    left: 0;
+  }
+  .tamga-site-hovermenu:not(.tamga-site-hovermenu-shut):is(:hover, :focus-within) > .tamga-site-hovermenu-panel {
+    visibility: visible;
+    opacity: 1;
+    translate: 0 0;
+    transition-delay: 0s;
+  }
+  .tamga-site-hovermenu:not(.tamga-site-hovermenu-shut):is(:hover, :focus-within) .tamga-site-hovermenu-caret {
+    transform: rotate(180deg);
+  }
+
+  /* ---- Highlight ----
+     Bant degradenin sert duraklarıyla çiziliyor, renk geçişi yok: satıra bölünen bir vurguda bant
+     her satıra ayrı düşsün diye (dönen bir kutu satıra bölünemez). */
+  /* Yazı bandın üstünde okunur: başlık açık mürekkepli bir zeminde olsa da bant kendi mürekkebini taşır. */
+  .tamga-site-highlight {
+    padding: 0 6px;
+    color: var(--mark-band-ink, var(--color-mark-ink));
+    background: linear-gradient(
+      calc(180deg + var(--mark-tilt, -1deg)),
+      transparent 16%,
+      var(--mark-band, var(--color-mark)) 16% 90%,
+      transparent 90%
+    );
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .tamga-site-highlight-nowrap {
+    white-space: nowrap;
+  }
+
+  /* ---- Ortak: marka zemininde site sütunu ---- */
+  .tamga-site-hero-inner,
+  .tamga-site-cta-inner,
+  .tamga-site-footer-cols,
+  .tamga-site-footer-bottom {
+    width: 100%;
+    max-width: var(--site-wrap, none);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  /* Başlıklar sitenin görüntü yüzüyle; boyları site verir (--text-hero, --text-section), verilmezse
+     akışkan bir varsayılan. */
+  .tamga-site-hero-title,
+  .tamga-site-cta-title,
+  .tamga-site-intro-title {
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  /* ---- Hero ---- */
+  /* Sayfa bölümleri (Hero, CTA, altbilgi) kendi genişliklerine göre dizilir, ekranınkine göre değil:
+     dar bir sütunda iki sütuna geçip başlığı çizimin altına taşıyordu. `cqi` bir kap yoksa ekrana
+     düşer; tam genişlikteki bir bölümde ikisi aynı. */
+  .tamga-site-hero {
+    container-type: inline-size;
+    border-bottom: 2.5px solid var(--color-edge-strong);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .tamga-site-hero-continues {
+    border-bottom: 0;
+  }
+  .tamga-site-hero-inner {
+    display: grid;
+    padding-top: 44px;
+    padding-bottom: 52px;
+  }
+  .tamga-site-hero-continues .tamga-site-hero-inner {
+    padding-bottom: 20px;
+  }
+  .tamga-site-hero[data-layout="center"] .tamga-site-hero-inner {
+    justify-items: center;
+    gap: 28px;
+  }
+  .tamga-site-hero[data-layout="split"] .tamga-site-hero-inner {
+    align-items: center;
+    gap: 24px;
+  }
+  .tamga-site-hero-copy {
+    display: grid;
+    gap: 16px;
+    justify-items: start;
+  }
+  .tamga-site-hero[data-layout="center"] .tamga-site-hero-copy {
+    justify-items: center;
+    text-align: center;
+  }
+  /* Üst satır işaret renginde ve eşaralıklı: marka zemininde okunan hâli (`mark-on-accent`), palet ölçüyor. */
+  .tamga-site-hero-eyebrow {
+    color: var(--color-mark-on-accent, var(--color-accent-ink));
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+  .tamga-site-hero-title {
+    max-width: var(--hero-measure, 18ch);
+    font-size: var(--text-hero, clamp(36px, calc(19.42px + 4.251cqi), 88px));
+    line-height: 1;
+    color: inherit;
+  }
+  .tamga-site-hero-lead {
+    max-width: 56ch;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--color-accent-ink-soft, var(--color-accent-ink));
+    text-wrap: pretty;
+  }
+  .tamga-site-hero-art {
+    justify-self: center;
+    width: min(40%, 170px);
+  }
+  @container (min-width: 768px) {
+    .tamga-site-hero[data-layout="split"] .tamga-site-hero-inner {
+      grid-template-columns: minmax(0, 1fr) clamp(200px, 22cqi, 320px);
+    }
+    .tamga-site-hero-art {
+      justify-self: stretch;
+      width: auto;
+    }
+  }
+  @container (min-width: 1024px) {
+    .tamga-site-hero-inner {
+      padding-top: 72px;
+      padding-bottom: 80px;
+    }
+    .tamga-site-hero-continues .tamga-site-hero-inner {
+      padding-bottom: 32px;
+    }
+    .tamga-site-hero[data-layout="center"] .tamga-site-hero-inner {
+      gap: 44px;
+    }
+    .tamga-site-hero[data-layout="split"] .tamga-site-hero-inner {
+      gap: 58px;
+    }
+    .tamga-site-hero-lead {
+      font-size: 22px;
+    }
+  }
+
+  /* ---- SectionIntro ---- */
+  .tamga-site-intro {
+    display: grid;
+    gap: 14px;
+  }
+  .tamga-site-intro-center {
+    justify-items: center;
+    text-align: center;
+  }
+  .tamga-site-intro-title {
+    font-size: var(--text-section, clamp(28px, calc(19.09px + 2.286cqi), 52px));
+    line-height: 1.06;
+    color: var(--color-ink);
+  }
+  .tamga-site-intro-lead {
+    max-width: 60ch;
+    font-size: clamp(17px, calc(15.89px + 0.286cqi), 20px);
+    line-height: 1.55;
+    color: var(--color-ink-soft);
+    text-wrap: pretty;
+  }
+  .tamga-site-intro-lead-md {
+    font-size: inherit;
+    line-height: inherit;
+  }
+  .tamga-site-intro-center > .tamga-site-intro-title {
+    max-width: 24ch;
+  }
+  .tamga-site-intro-center > .tamga-site-intro-lead {
+    max-width: 54ch;
+  }
+
+  /* ---- CTABanner ---- */
+  .tamga-site-cta {
+    container-type: inline-size;
+    overflow: hidden;
+    border-top: 2.5px solid var(--color-edge-strong);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .tamga-site-cta-inner {
+    display: grid;
+    align-items: center;
+    gap: 32px;
+    padding-top: 64px;
+    padding-bottom: 32px;
+  }
+  .tamga-site-cta-copy {
+    display: grid;
+    gap: 22px;
+  }
+  .tamga-site-cta-title {
+    max-width: 20ch;
+    font-size: var(--text-hero, clamp(36px, calc(19.42px + 4.251cqi), 88px));
+    line-height: 1;
+    color: inherit;
+  }
+  .tamga-site-cta[data-layout="square"] .tamga-site-cta-title {
+    max-width: none;
+    font-size: var(--text-hero-sm, clamp(32px, calc(19.28px + 3.261cqi), 72px));
+    line-height: 1.04;
+    text-wrap: pretty;
+  }
+  .tamga-site-cta-text {
+    max-width: 44ch;
+    font-size: clamp(17px, calc(15.89px + 0.286cqi), 20px);
+    line-height: 1.55;
+    color: var(--color-accent-ink-soft, var(--color-accent-ink));
+    text-wrap: pretty;
+  }
+  .tamga-site-cta[data-layout="square"] .tamga-site-cta-text {
+    max-width: 60ch;
+  }
+  .tamga-site-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .tamga-site-cta-art {
+    position: relative;
+    justify-self: start;
+    width: min(62%, 250px);
+    rotate: 2.5deg;
+    transition: rotate var(--duration-quick) var(--ease-standard);
+  }
+  .tamga-site-cta-art:hover {
+    rotate: 0deg;
+  }
+  .tamga-site-cta[data-layout="square"] .tamga-site-cta-art {
+    width: min(45%, 180px);
+  }
+  .tamga-site-cta-badge {
+    position: absolute;
+    bottom: 2%;
+    left: 2%;
+    display: inline-flex;
+    padding: 7px 12px;
+    border: 1.5px solid var(--color-edge-strong);
+    border-radius: var(--radius-chip);
+    background: var(--color-mark);
+    color: var(--color-mark-ink);
+    box-shadow: 3px 3px 0 var(--color-edge-strong);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    line-height: 1.4;
+    white-space: nowrap;
+    rotate: -3deg;
+  }
+  @container (min-width: 1024px) {
+    .tamga-site-cta-inner {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 56px;
+      padding-top: 100px;
+      padding-bottom: 56px;
+    }
+    .tamga-site-cta[data-layout="square"] .tamga-site-cta-inner {
+      grid-template-columns: minmax(0, 1fr) clamp(220px, 24cqi, 380px);
+    }
+    .tamga-site-cta-art {
+      justify-self: center;
+      width: min(100%, 560px);
+    }
+    .tamga-site-cta[data-layout="square"] .tamga-site-cta-art {
+      justify-self: end;
+      width: 100%;
+    }
+  }
+
+  /* ---- SiteFooter ---- */
+  .tamga-site-footer {
+    container-type: inline-size;
+    overflow: hidden;
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .tamga-site-footer-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+    padding-top: 40px;
+    border-top: 1.5px solid color-mix(in srgb, var(--color-accent-ink) 25%, transparent);
+  }
+  .tamga-site-footer-col {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+  }
+  .tamga-site-footer-wide {
+    grid-column: span 2;
+  }
+  .tamga-site-footer-head {
+    margin-bottom: 4px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    line-height: 1.4;
+    color: var(--color-mark-on-accent, var(--color-accent-ink));
+  }
+  /* İşaretleyici bandı başlıktaki bağlantılarla aynı: soldan dolar, adım adım. */
+  .tamga-site-footer-link {
+    position: relative;
+    isolation: isolate;
+    width: fit-content;
+    font-weight: var(--weight-label);
+    color: inherit;
+    text-decoration: none;
+  }
+  .tamga-site-footer-link::before {
+    content: "";
+    position: absolute;
+    inset: -2px -6px;
+    z-index: -1;
+    background: var(--color-mark);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-quick) steps(4, end);
+  }
+  .tamga-site-footer-link:hover {
+    color: var(--color-mark-ink);
+  }
+  .tamga-site-footer-link:hover::before {
+    transform: scaleX(1);
+  }
+  .tamga-site-footer-link:focus-visible {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 3px;
+  }
+  .tamga-site-footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px 24px;
+    padding-block: 40px;
+    font-size: 14.5px;
+    font-weight: var(--weight-label);
+    line-height: 1.2;
+    color: var(--color-accent-ink-soft, var(--color-accent-ink));
+  }
+  @container (min-width: 768px) {
+    .tamga-site-footer-cols {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .tamga-site-footer-wide {
+      grid-column: span 1;
+    }
+  }
+  @container (min-width: 1024px) {
+    .tamga-site-footer-cols {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      padding-top: 56px;
+    }
+    .tamga-site-footer-bottom {
+      padding-block: 56px;
+    }
+  }
+
+  /* ---- Eyebrow ---- */
+  .tamga-site-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    line-height: 1.4;
+  }
+  .tamga-site-eyebrow-sm {
+    font-size: 11px;
+  }
+  .tamga-site-eyebrow[data-tone="faint"] {
+    color: var(--color-ink-faint);
+  }
+  .tamga-site-eyebrow[data-tone="accent"] {
+    color: var(--color-accent-line);
+  }
+  .tamga-site-eyebrow[data-tone="on-accent"] {
+    color: var(--color-mark-on-accent, var(--color-accent-ink));
+  }
+
+  /* ---- MarkThumb ----
+     Seçili olan işaret renginde bir halka alır ve oturur: bir görselin üstü dolamaz, seçim çerçevede. */
+  .tamga-site-thumb {
+    aspect-ratio: 1;
+    overflow: hidden;
+    padding: 0;
+    border: 1.5px solid var(--color-edge);
+    border-radius: var(--radius-ctl);
+    background: var(--color-shell);
+    cursor: pointer;
+    transition: box-shadow var(--duration-press), border-color var(--duration-quick);
+  }
+  .tamga-site-thumb > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .tamga-site-thumb:hover {
+    border-color: var(--color-edge-strong);
+  }
+  .tamga-site-thumb[aria-pressed="true"] {
+    border-color: var(--color-edge-strong);
+    box-shadow: 0 0 0 3px var(--color-mark);
+  }
+  .tamga-site-thumb:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 4px;
+  }
+
+  /* ---- River ----
+     Görsel ve metin yan yana; taraf `data-align` ile, DOM sırası hep görsel-metin. Bölüm kendi
+     genişliğine göre dizilir (`cqi`), telefonda alt alta. */
+  .tamga-site-river {
+    container-type: inline-size;
+    color: var(--color-ink);
+  }
+  .tamga-site-river[data-ground="wash"] {
+    background: var(--color-accent-bg);
+    border-block: 2.5px solid var(--color-edge-strong);
+  }
+  .tamga-site-river-inner {
+    display: grid;
+    align-items: center;
+    gap: 28px;
+    width: 100%;
+    max-width: var(--site-wrap, none);
+    margin-inline: auto;
+    padding: 40px var(--gutter);
+  }
+  .tamga-site-river-media {
+    min-width: 0;
+  }
+  .tamga-site-river-media > img,
+  .tamga-site-river-media > video {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* Çerçeve: kenar ve aynı renkte sert gölge, kartın köşesi. Çıkartma için kapalı. */
+  .tamga-site-river-frame {
+    overflow: hidden;
+    border: 2.5px solid var(--color-edge-strong);
+    border-radius: var(--radius-card);
+    box-shadow: 8px 8px 0 var(--color-edge-strong);
+  }
+  .tamga-site-river-copy {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+  }
+  .tamga-site-river-eyebrow {
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+  .tamga-site-river-title {
+    max-width: 22ch;
+    font-family: var(--font-display);
+    font-size: var(--text-section, clamp(28px, calc(19.09px + 2.286cqi), 52px));
+    font-weight: var(--weight-display);
+    letter-spacing: -0.015em;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+  .tamga-site-river-text {
+    max-width: 52ch;
+    font-size: clamp(17px, calc(15.89px + 0.286cqi), 20px);
+    line-height: 1.55;
+    color: var(--color-ink-soft);
+    text-wrap: pretty;
+  }
+  .tamga-site-river-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding-top: 4px;
+  }
+  /* 560: bir doküman sütununda da (ölçüldü, 596px) yan yana dizilsin; görsel 260 pikselde hâlâ okunuyor. */
+  @container (min-width: 560px) {
+    .tamga-site-river-inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 48px;
+      padding-block: 56px;
+    }
+    .tamga-site-river[data-ratio="wide"] .tamga-site-river-inner {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    }
+    /* Sağdaki görsel: sütun sırası değişiyor, DOM sırası değil. */
+    .tamga-site-river[data-align="end"] .tamga-site-river-media {
+      order: 2;
+    }
+    .tamga-site-river[data-align="end"][data-ratio="wide"] .tamga-site-river-inner {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    }
+  }
+
+  /* ---- Pillar ----
+     Bir özelliğin kısa kartı; üçlü dörtlü dizilir, ızgara çağıranın. İkon başlığın üstünde,
+     çerçeveli hâli kenar ve aynı renkte sert gölge taşır. */
+  .tamga-site-pillar {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    justify-items: start;
+    min-width: 0;
+    color: var(--color-ink);
+  }
+  .tamga-site-pillar[data-align="center"] {
+    justify-items: center;
+    text-align: center;
+  }
+  .tamga-site-pillar-frame {
+    padding: 28px 26px 30px;
+    border: 2.5px solid var(--color-edge-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-shell);
+    box-shadow: 6px 6px 0 var(--color-edge-strong);
+  }
+  /* İkon kutusu: çıplak bir glif gelirse vurgu renginde ve 32 piksel; bir Tile kendi ölçüsünü taşır. */
+  .tamga-site-pillar-icon {
+    display: inline-flex;
+    margin-bottom: 4px;
+    color: var(--color-accent);
+  }
+  .tamga-site-pillar-icon > svg {
+    width: 32px;
+    height: 32px;
+  }
+  .tamga-site-pillar-title {
+    max-width: 24ch;
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: var(--weight-display);
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .tamga-site-pillar-text {
+    max-width: 40ch;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--color-ink-soft);
+    text-wrap: pretty;
+  }
+  .tamga-site-pillar-action {
+    padding-top: 2px;
+    font-weight: var(--weight-strong);
+  }
+
+  /* ---- FAQ ----
+     Sohbet gibi: solda numaralı kartlar (sekme listesi), sağda pencere. Seçili kart vurgu
+     zemininde ve 4px gölgeli, numarası dolu; ötekiler sayfanın yüzeyinde, üstüne gelince bir
+     piksel kalkıyor. Pencere kalın kenarlı, 10px sert gölgeli; şeridi ters yüzey. Dar ekranda
+     pencere yok, kartlar akordeon. */
+  .tamga-site-faq {
+    container-type: inline-size;
+    display: grid;
+    gap: 36px;
+    color: var(--color-ink);
+  }
+  .tamga-site-faq-head {
+    display: grid;
+    gap: 12px;
+    justify-items: center;
+    text-align: center;
+  }
+  .tamga-site-faq-title {
+    max-width: 22ch;
+    font-family: var(--font-display);
+    font-size: var(--text-section, clamp(28px, calc(19.09px + 2.286cqi), 52px));
+    font-weight: var(--weight-display);
+    letter-spacing: -0.015em;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+  .tamga-site-faq-lead {
+    max-width: 52ch;
+    font-size: clamp(17px, calc(15.89px + 0.286cqi), 20px);
+    line-height: 1.55;
+    color: var(--color-ink-soft);
+    text-wrap: pretty;
+  }
+  .tamga-site-faq-masa {
+    display: none;
+  }
+  .tamga-site-faq-yigin,
+  .tamga-site-faq-liste {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+  }
+  .tamga-site-faq-satir {
+    display: grid;
+    gap: 12px;
+  }
+  .tamga-site-faq-satir > div:not([hidden]) {
+    padding: 0 0 8px 4px;
+  }
+  /* Kart: numara + soru. Seçili olan oturur, dolu zemin ve derin gölge; hover almaz. */
+  .tamga-site-faq-kart {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid var(--color-edge-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-shell);
+    color: var(--color-ink);
+    font-size: var(--text-control);
+    font-weight: var(--weight-strong);
+    line-height: 1.4;
+    text-align: start;
+    cursor: pointer;
+    transition:
+      background var(--duration-quick) var(--ease-standard),
+      box-shadow var(--duration-press) var(--ease-standard),
+      translate var(--duration-press) var(--ease-standard);
+  }
+  .tamga-site-faq-kart:hover {
+    translate: -1px -1px;
+    box-shadow: 3px 3px 0 var(--color-edge-strong);
+  }
+  .tamga-site-faq-kart:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+  .tamga-site-faq-kart[aria-current="true"],
+  .tamga-site-faq-kart[aria-current="true"]:hover {
+    translate: none;
+    background: var(--color-accent-bg);
+    box-shadow: 4px 4px 0 var(--color-edge-strong);
+  }
+  .tamga-site-faq-no {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--color-edge-strong);
+    border-radius: var(--radius-ctl);
+    background: var(--color-shell);
+    box-shadow: 2px 2px 0 var(--color-edge-strong);
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: var(--weight-display);
+    line-height: 1;
+  }
+  .tamga-site-faq-kart[aria-current="true"] .tamga-site-faq-no {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  /* Pencere: kalın kenar, derin gölge, ters yüzeyli şerit. */
+  .tamga-site-faq-pencere {
+    overflow: hidden;
+    border: 2px solid var(--color-edge-strong);
+    border-radius: var(--radius-panel);
+    background: var(--color-shell);
+    box-shadow: 10px 10px 0 var(--color-edge-strong);
+  }
+  .tamga-site-faq-serit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    background: var(--color-inverse);
+    color: var(--color-inverse-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+  .tamga-site-faq-durum {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tamga-site-faq-durum > i {
+    width: 8px;
+    height: 8px;
+    background: var(--color-mark);
+  }
+  .tamga-site-faq-sohbet {
+    display: grid;
+    align-content: start;
+    gap: 18px;
+    min-height: 300px;
+    padding: 24px;
+  }
+  /* Balonlar: ince kenar, 4px gölge; sorununki vurgu dolgulu ve sağa yaslı, köşesi konuşana bakar. */
+  .tamga-site-faq-balon {
+    padding: 12px 16px;
+    border: 1.5px solid var(--color-edge-strong);
+    border-radius: var(--radius-panel);
+    box-shadow: 4px 4px 0 var(--color-edge-strong);
+    font-size: var(--text-control);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .tamga-site-faq-balon-soru {
+    max-width: 80%;
+    justify-self: end;
+    border-end-end-radius: 0;
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    font-weight: var(--weight-strong);
+  }
+  .tamga-site-faq-cevap {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    gap: 14px;
+  }
+  .tamga-site-faq-balon-cevap {
+    border-end-start-radius: 0;
+    background: var(--color-band);
+    color: var(--color-ink);
+    font-weight: 500;
+  }
+  .tamga-site-faq-cevap > .tamga-site-faq-balon-cevap:first-child {
+    grid-column: 1 / -1;
+  }
+  /* Konuşanın karosu: eğik, vurgu zemininde; görseli taşırmadan kırpar. */
+  .tamga-site-faq-avatar {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    width: 48px;
+    aspect-ratio: 1;
+    border: 2px solid var(--color-edge-strong);
+    border-radius: 26%;
+    background: var(--color-accent-bg);
+    box-shadow: 4px 4px 0 var(--color-edge-strong);
+    rotate: -3deg;
+  }
+  .tamga-site-faq-avatar > img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    scale: 1.1;
+  }
+  /* İmleç: yazarken duran bir çubuk; yanıp sönmez (kendiliğinden hareket yok, Karar 4). */
+  .tamga-site-faq-imlec {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    margin-left: 2px;
+    vertical-align: -0.15em;
+    background: currentColor;
+  }
+  /* 760: altında iki sütun sıkışıyor (600'de ölçüldü, soru kartı üç satıra düşüyor); tablet ve
+     telefon akordeonda kalır. 900'de pay ve boşluk büyür. */
+  @container (min-width: 760px) {
+    .tamga-site-faq-masa {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      align-items: start;
+      gap: 24px;
+    }
+    .tamga-site-faq-yigin {
+      display: none;
+    }
+    .tamga-site-faq-avatar {
+      width: 64px;
+    }
+  }
+  @container (min-width: 900px) {
+    .tamga-site-faq-masa {
+      gap: 44px;
+    }
+    .tamga-site-faq-sohbet {
+      min-height: 340px;
+    }
+  }
+
+  /* ---- PricingOptions ----
+     Plan kartları alt hizada (`items: end`): öne çıkan kart yukarı kalkıyor, ötekiler tabana
+     basıyor. Kart 2px kenar, 4px gölge; öne çıkan vurgu zemininde, 10px gölgeli ve 10px yukarıda.
+     Rozet kartın sağ üst köşesinde, kenarın üstüne biner. */
+  .tamga-site-pricing {
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    align-items: end;
+    gap: 32px;
+    color: var(--color-ink);
+  }
+  .tamga-site-plan-dis {
+    position: relative;
+    display: grid;
+  }
+  .tamga-site-plan-dis[data-featured] {
+    translate: 0 -10px;
+  }
+  .tamga-site-plan {
+    display: grid;
+    gap: 16px;
+    padding: 24px;
+    border: 2px solid var(--color-edge-strong);
+    border-radius: var(--radius-panel);
+    background: var(--color-shell);
+    box-shadow: 4px 4px 0 var(--color-edge-strong);
+  }
+  .tamga-site-plan-dis[data-featured] > .tamga-site-plan {
+    background: var(--color-accent-bg);
+    box-shadow: 10px 10px 0 var(--color-edge-strong);
+  }
+  .tamga-site-plan-bas {
+    display: grid;
+    gap: 4px;
+  }
+  .tamga-site-plan-ad {
+    font-family: var(--font-display);
+    font-size: clamp(28px, calc(24px + 1cqi), 36px);
+    font-weight: var(--weight-display);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--color-accent);
+  }
+  .tamga-site-plan-not {
+    font-size: var(--text-subhead);
+    font-weight: 600;
+  }
+  /* Görsel kutusu: ince kenar, sayfanın zemini; görsel içine paylı oturur. Dar kartta yatay, geniş kartta kare. */
+  .tamga-site-plan-art {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    padding: 6%;
+    border: 1.5px solid var(--color-edge-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-band);
+  }
+  .tamga-site-plan-art > img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .tamga-site-plan-fiyat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .tamga-site-plan-tutar {
+    font-family: var(--font-display);
+    font-size: clamp(32px, calc(28px + 1cqi), 40px);
+    font-weight: var(--weight-display);
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .tamga-site-plan-donem {
+    font-size: var(--text-subhead);
+    font-weight: 600;
+    color: var(--color-ink-soft);
+  }
+  .tamga-site-plan-liste {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-control);
+    font-weight: 600;
+  }
+  .tamga-site-plan-liste > li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  /* Tik: vurgu dolgulu küçük kare, kenar ve 2px gölge; süs, satırı metin anlatıyor. */
+  .tamga-site-plan-tik {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--color-edge-strong);
+    border-radius: var(--radius-chip);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    box-shadow: 2px 2px 0 var(--color-edge-strong);
+    font-size: var(--text-small);
+    font-weight: 800;
+    line-height: 1;
+  }
+  .tamga-site-plan-eylem {
+    display: grid;
+    padding-top: 4px;
+  }
+  .tamga-site-plan-eylem > * {
+    width: 100%;
+    justify-content: center;
+  }
+  .tamga-site-plan-rozet {
+    position: absolute;
+    top: -14px;
+    right: -10px;
+    z-index: 1;
+    font-family: var(--font-mono);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+  @container (min-width: 640px) {
+    .tamga-site-plan-art {
+      aspect-ratio: 1;
+    }
+  }
+
+  /* ---- Testimonial ----
+     Büyük açılış tırnağı vurgu renginde, alıntı başlık yüzüyle, altında kim: eğik karoda avatar,
+     ad ve unvan, sonda logo. Kart 2px kenar ve 6px sert gölge; `lg` tek başına bir bölüm. */
+  .tamga-site-quote {
+    container-type: inline-size;
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    margin: 0;
+    color: var(--color-ink);
+  }
+  .tamga-site-quote-frame {
+    padding: 26px 26px 24px;
+    border: 2px solid var(--color-edge-strong);
+    border-radius: var(--radius-panel);
+    background: var(--color-shell);
+    box-shadow: 6px 6px 0 var(--color-edge-strong);
+  }
+  .tamga-site-quote[data-align="center"] {
+    justify-items: center;
+    text-align: center;
+  }
+  .tamga-site-quote-mark {
+    height: 0.55em;
+    font-family: var(--font-display);
+    font-size: 64px;
+    font-weight: var(--weight-display);
+    line-height: 1;
+    color: var(--color-accent);
+  }
+  .tamga-site-quote-text {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(18px, calc(16px + 0.8cqi), 22px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+  .tamga-site-quote[data-size="lg"] .tamga-site-quote-mark {
+    font-size: 96px;
+  }
+  .tamga-site-quote[data-size="lg"] .tamga-site-quote-text {
+    max-width: 30ch;
+    font-size: clamp(24px, calc(18px + 2cqi), 40px);
+    font-weight: var(--weight-display);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+  .tamga-site-quote-who {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    padding-top: 6px;
+  }
+  .tamga-site-quote[data-align="center"] .tamga-site-quote-who {
+    justify-content: center;
+  }
+  /* Kişinin karosu: eğik, vurgu zemininde, FAQ'ın cevaplayanıyla aynı dil. */
+  .tamga-site-quote-avatar {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    flex: none;
+    width: 48px;
+    aspect-ratio: 1;
+    border: 2px solid var(--color-edge-strong);
+    border-radius: 26%;
+    background: var(--color-accent-bg);
+    box-shadow: 3px 3px 0 var(--color-edge-strong);
+    rotate: -3deg;
+  }
+  .tamga-site-quote-avatar > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .tamga-site-quote-adlar {
+    display: grid;
+    gap: 1px;
+    text-align: start;
+  }
+  .tamga-site-quote-name {
+    font-size: var(--text-control);
+    font-weight: var(--weight-strong);
+  }
+  .tamga-site-quote-role {
+    font-size: var(--text-small);
+    color: var(--color-ink-soft);
+  }
+  .tamga-site-quote-logo {
+    display: inline-flex;
+    align-items: center;
+    margin-inline-start: auto;
+    height: 28px;
+  }
+  .tamga-site-quote-logo > img,
+  .tamga-site-quote-logo > svg {
+    height: 100%;
+    width: auto;
+  }
+  .tamga-site-quote[data-align="center"] .tamga-site-quote-logo {
+    margin-inline-start: 0;
+  }
+
+  /* ---- Statistic ----
+     Sayı başlık yüzünde ve tablo rakamlarıyla; altında etiket, küçük bir not. `frame` kart. */
+  .tamga-site-stat {
+    container-type: inline-size;
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    justify-items: start;
+    min-width: 0;
+    color: var(--color-ink);
+  }
+  .tamga-site-stat[data-align="center"] {
+    justify-items: center;
+    text-align: center;
+  }
+  .tamga-site-stat-frame {
+    padding: 22px 24px 20px;
+    border: 2px solid var(--color-edge-strong);
+    border-radius: var(--radius-panel);
+    background: var(--color-shell);
+    box-shadow: 6px 6px 0 var(--color-edge-strong);
+  }
+  .tamga-site-stat-value {
+    font-family: var(--font-display);
+    font-size: clamp(36px, calc(28px + 3cqi), 56px);
+    font-weight: var(--weight-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .tamga-site-stat[data-tone="accent"] .tamga-site-stat-value {
+    color: var(--color-accent);
+  }
+  .tamga-site-stat[data-size="lg"] .tamga-site-stat-value {
+    font-size: clamp(56px, calc(40px + 5cqi), 96px);
+  }
+  .tamga-site-stat-label {
+    font-size: var(--text-subhead);
+    font-weight: var(--weight-strong);
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .tamga-site-stat[data-size="lg"] .tamga-site-stat-label {
+    font-size: clamp(17px, calc(15.89px + 0.286cqi), 20px);
+  }
+  .tamga-site-stat-note {
+    font-size: var(--text-small);
+    line-height: 1.4;
+    color: var(--color-ink-soft);
+  }
+
+  /* ---- LogoSuite ----
+     Bir sıra logo, aynı yükseklikte; gri ve yarı saydam, üstüne gelince renkli. `data-flow` ile
+     şerit sağdan sola akar: Karar 4'ün tek istisnası, üstüne gelince durur, hareketi azaltanda
+     hiç akmaz. */
+  .tamga-site-logos {
+    container-type: inline-size;
+    display: grid;
+    gap: 18px;
+    color: var(--color-ink);
+  }
+  .tamga-site-logos-divider {
+    padding-block: 28px;
+    border-block: 1.5px solid var(--color-edge-strong);
+  }
+  .tamga-site-logos-title {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+  .tamga-site-logos[data-align="center"] {
+    justify-items: center;
+    text-align: center;
+  }
+  .tamga-site-logos-track {
+    display: flex;
+    max-width: 100%;
+  }
+  .tamga-site-logos-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 20px 40px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Akış: iki sıra yan yana, şerit ilk sıranın genişliği kadar kayıp başa döner; kenarlar soluyor. */
+  .tamga-site-logos[data-flow] .tamga-site-logos-track {
+    --logos-gap: 40px;
+    overflow: hidden;
+    gap: var(--logos-gap);
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  }
+  .tamga-site-logos[data-flow] .tamga-site-logos-row {
+    flex: none;
+    flex-wrap: nowrap;
+    animation: tamga-site-logos-flow 28s linear infinite;
+  }
+  .tamga-site-logos[data-flow] .tamga-site-logos-track:hover .tamga-site-logos-row {
+    animation-play-state: paused;
+  }
+  .tamga-site-logos[data-align="center"] .tamga-site-logos-row {
+    justify-content: center;
+  }
+  /* Hücre: aynı yükseklik; gri ve yarı saydam, renk üstüne gelince. Geçiş kitin hızında,
+     hareketi azaltanda anında. */
+  .tamga-site-logos-cell {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    filter: grayscale(1);
+    opacity: 0.7;
+    transition:
+      filter var(--duration-quick) var(--ease-standard),
+      opacity var(--duration-quick) var(--ease-standard);
+  }
+  .tamga-site-logos[data-size="lg"] .tamga-site-logos-cell {
+    height: 40px;
+  }
+  .tamga-site-logos[data-size="lg"] .tamga-site-logos-row {
+    gap: 24px 56px;
+  }
+  .tamga-site-logos[data-size="lg"][data-flow] .tamga-site-logos-track {
+    --logos-gap: 56px;
+  }
+  .tamga-site-logos-cell > img,
+  .tamga-site-logos-cell > svg {
+    height: 100%;
+    width: auto;
+  }
+  .tamga-site-logos-cell:hover {
+    filter: none;
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tamga-site-logos-cell {
+      transition: none;
+    }
+    /* Akan sıra durur ve sarar: hareketi istemeyen için bu bir sıra logo, bir şerit değil. */
+    .tamga-site-logos[data-flow] .tamga-site-logos-row {
+      animation: none !important;
+      flex-wrap: wrap;
+    }
+    .tamga-site-logos[data-flow] .tamga-site-logos-row[aria-hidden] {
+      display: none;
+    }
+    .tamga-site-logos[data-flow] .tamga-site-logos-track {
+      mask-image: none;
+    }
+  }
+
+  /* ---- Bento ----
+     Altı sütun; kutu `data-span` kadar sütun, `data-rows` kadar satır alır. Kutu kalın kenarlı
+     ve sert gölgeli, zemini veride. Dar ekranda tek sütun. */
+  .tamga-site-bento {
+    container-type: inline-size;
+    color: var(--color-ink);
+  }
+  .tamga-site-bento-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  /* Kutu içeriği kadar; sıradaki kutular ızgarada eşitlenir, kalan pay görselin altına değil
+     üstüne düşer (görsel dipte, metne yakın değil kutunun dibine yakın). */
+  .tamga-site-bento-box {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 18px;
+    overflow: hidden;
+    padding: 24px;
+    border: 2px solid var(--color-edge-strong);
+    border-radius: var(--radius-panel);
+    background: var(--color-shell);
+    box-shadow: 6px 6px 0 var(--color-edge-strong);
+  }
+  .tamga-site-bento-box[data-ground="wash"] {
+    background: var(--color-accent-bg);
+  }
+  .tamga-site-bento-box[data-ground="accent"] {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .tamga-site-bento-box[data-ground="ink"] {
+    background: var(--color-inverse);
+    color: var(--color-inverse-ink);
+  }
+  .tamga-site-bento-copy {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  /* `color: inherit`: zemin kutudan geliyor, başlık sayfanın genel başlık rengine dönmesin. */
+  .tamga-site-bento-title {
+    max-width: 22ch;
+    color: inherit;
+    font-family: var(--font-display);
+    font-size: clamp(20px, calc(17px + 0.8cqi), 26px);
+    font-weight: var(--weight-display);
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .tamga-site-bento-text {
+    max-width: 44ch;
+    font-size: var(--text-control);
+    line-height: 1.5;
+    opacity: 0.82;
+    text-wrap: pretty;
+  }
+  .tamga-site-bento-action {
+    padding-top: 4px;
+    font-weight: var(--weight-strong);
+  }
+  /* Görsel kutunun dibinde, ortada; kutunun payı içinde kalır ki gölgesi kırpılmasın. Bir ekran
+     görüntüsü kenarlı ve köşeli gelir, bir karo olduğu gibi. */
+  .tamga-site-bento-visual {
+    display: grid;
+    align-items: end;
+    justify-items: start;
+    min-height: 0;
+    padding: 0 6px 6px 0;
+  }
+  .tamga-site-bento-visual > img,
+  .tamga-site-bento-visual > video {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 2px solid var(--color-edge-strong);
+    border-radius: var(--radius-card);
+    box-shadow: 4px 4px 0 var(--color-edge-strong);
+  }
+  @container (min-width: 720px) {
+    .tamga-site-bento-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 24px;
+    }
+    .tamga-site-bento-box[data-span="2"] {
+      grid-column: span 2;
+    }
+    .tamga-site-bento-box[data-span="3"] {
+      grid-column: span 3;
+    }
+    .tamga-site-bento-box[data-span="4"] {
+      grid-column: span 4;
+    }
+    .tamga-site-bento-box[data-span="6"] {
+      grid-column: span 6;
+    }
+    .tamga-site-bento-box[data-rows="2"] {
+      grid-row: span 2;
+    }
+    /* Yan düzen: metin solda, görsel sağda; görsel kutunun sağ alt köşesine yaslı. */
+    .tamga-site-bento-box[data-layout="side"] {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: none;
+      align-items: center;
+    }
+    .tamga-site-bento-box[data-layout="side"] > .tamga-site-bento-visual {
+      align-items: center;
+      justify-items: end;
+      padding: 0 8px 6px 0;
+    }
+  }
+
+  /* ---- ComparisonTable ----
+     Gerçek bir tablo, kalın kenarlı kutuda; satırlar ince çizgiyle, öne çıkan sütun vurgu
+     zemininde. Dar ekranda kutu kendi içinde yatay kayar. */
+  .tamga-site-compare {
+    overflow-x: auto;
+    border: 2px solid var(--color-edge-strong);
+    border-radius: var(--radius-panel);
+    background: var(--color-shell);
+    box-shadow: 6px 6px 0 var(--color-edge-strong);
+    color: var(--color-ink);
+  }
+  .tamga-site-compare-table {
+    width: 100%;
+    min-width: 520px;
+    border-collapse: collapse;
+    font-size: var(--text-control);
+  }
+  .tamga-site-compare-caption {
+    padding: 18px 20px 0;
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    font-weight: var(--weight-display);
+    text-align: start;
+    caption-side: top;
+  }
+  .tamga-site-compare-table th,
+  .tamga-site-compare-table td {
+    padding: 14px 20px;
+    border-bottom: 1.5px solid var(--color-edge);
+    text-align: center;
+    vertical-align: middle;
+  }
+  .tamga-site-compare-table thead th {
+    padding-top: 20px;
+    border-bottom: 2px solid var(--color-edge-strong);
+  }
+  .tamga-site-compare-table tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+  .tamga-site-compare-table tfoot td {
+    padding: 18px 20px 20px;
+    border-top: 2px solid var(--color-edge-strong);
+    border-bottom: 0;
+  }
+  /* Seçici tabloyla: genel hücre kuralı (`th, td`) sonra geliyordu ve ortalamayı geri alıyordu. */
+  .tamga-site-compare-table .tamga-site-compare-feature {
+    width: 38%;
+    min-width: 180px;
+    font-weight: 600;
+    text-align: start;
+  }
+  .tamga-site-compare-table thead .tamga-site-compare-feature {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+  .tamga-site-compare-plan {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--text-title);
+    font-weight: var(--weight-display);
+    letter-spacing: -0.02em;
+    color: var(--color-accent);
+  }
+  .tamga-site-compare-note {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--text-small);
+    font-weight: 500;
+    color: var(--color-ink-soft);
+  }
+  .tamga-site-compare-table [data-featured] {
+    background: var(--color-accent-bg);
+  }
+  /* Tik: vurgu dolgulu küçük kare, 2px gölge; çizgi soluk. */
+  .tamga-site-compare-yes {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--color-edge-strong);
+    border-radius: var(--radius-chip);
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+    box-shadow: 2px 2px 0 var(--color-edge-strong);
+    font-size: var(--text-small);
+    font-weight: 800;
+    line-height: 1;
+  }
+  .tamga-site-compare-no {
+    color: var(--color-ink-faint);
+    font-weight: 700;
+  }
+  .tamga-site-compare-action {
+    display: grid;
+  }
+  .tamga-site-compare-action > * {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* ---- CTAForm ----
+     Girdi kalın kenarlı ve sert gölgeli, odaklanınca gölgesi işaret rengine döner (PromptBar
+     ile aynı fizik). Sıra telefonda alt alta. Sonuç satırı boşken yer tutmaz. */
+  .tamga-site-ctaform {
+    container-type: inline-size;
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    width: 100%;
+    max-width: 560px;
+    color: var(--color-ink);
+  }
+  .tamga-site-ctaform[data-align="center"] {
+    justify-items: center;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .tamga-site-ctaform-label {
+    font-size: var(--text-subhead);
+    font-weight: var(--weight-strong);
+  }
+  .tamga-site-ctaform-row {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+  }
+  .tamga-site-ctaform-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 2px solid var(--color-edge-strong);
+    border-radius: var(--radius-ctl);
+    background: var(--color-shell);
+    color: var(--color-ink);
+    box-shadow: 3px 3px 0 var(--color-edge-strong);
+    font-size: var(--text-control);
+    transition: box-shadow var(--duration-quick) var(--ease-standard);
+  }
+  .tamga-site-ctaform-input::placeholder {
+    color: var(--color-ink-faint);
+  }
+  .tamga-site-ctaform-input:focus-visible {
+    outline: none;
+    box-shadow: 3px 3px 0 var(--color-mark);
+  }
+  .tamga-site-ctaform-input[aria-invalid="true"] {
+    border-color: var(--color-critical);
+    box-shadow: 3px 3px 0 var(--color-critical);
+  }
+  .tamga-site-ctaform-note {
+    margin: 0;
+    font-size: var(--text-small);
+    line-height: 1.5;
+    color: var(--color-ink-soft);
+  }
+  .tamga-site-ctaform-status {
+    margin: 0;
+    font-size: var(--text-small);
+    font-weight: var(--weight-strong);
+  }
+  .tamga-site-ctaform-status:empty {
+    display: none;
+  }
+  .tamga-site-ctaform-status[data-tone="positive"] {
+    color: var(--color-success);
+  }
+  .tamga-site-ctaform-status[data-tone="negative"] {
+    color: var(--color-critical);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tamga-site-ctaform-input {
+      transition: none;
+    }
+  }
+  @container (min-width: 480px) {
+    .tamga-site-ctaform-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: stretch;
+    }
+  }
+
+  /* ---- BreakoutBanner ----
+     Tam genişlik bant, üstte ve altta mürekkep çizgi; yıkama ya da sayfa zemini. Metin solda,
+     görsel sağda; telefonda alt alta. CTABanner'dan hafif: vurgu dolgusu yok. */
+  .tamga-site-breakout {
+    container-type: inline-size;
+    border-block: 2.5px solid var(--color-edge-strong);
+    color: var(--color-ink);
+  }
+  .tamga-site-breakout[data-ground="wash"] {
+    background: var(--color-accent-bg);
+  }
+  .tamga-site-breakout-inner {
+    display: grid;
+    align-items: center;
+    gap: 28px;
+    width: 100%;
+    max-width: var(--site-wrap, none);
+    margin-inline: auto;
+    padding: 36px var(--gutter);
+  }
+  .tamga-site-breakout-copy {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+  .tamga-site-breakout[data-align="center"] .tamga-site-breakout-copy {
+    justify-items: center;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .tamga-site-breakout-eyebrow {
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+  .tamga-site-breakout-title {
+    max-width: 26ch;
+    font-family: var(--font-display);
+    font-size: clamp(24px, calc(18px + 1.6cqi), 36px);
+    font-weight: var(--weight-display);
+    letter-spacing: -0.015em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  .tamga-site-breakout-text {
+    max-width: 52ch;
+    font-size: clamp(16px, calc(15px + 0.3cqi), 18px);
+    line-height: 1.55;
+    color: var(--color-ink-soft);
+    text-wrap: pretty;
+  }
+  .tamga-site-breakout-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding-top: 6px;
+  }
+  .tamga-site-breakout-art {
+    display: grid;
+    justify-items: center;
+  }
+  .tamga-site-breakout-art > img {
+    max-width: 100%;
+    height: auto;
+  }
+  @container (min-width: 640px) {
+    .tamga-site-breakout[data-align="start"] .tamga-site-breakout-inner:has(.tamga-site-breakout-art) {
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 40px;
+    }
+    .tamga-site-breakout-art {
+      justify-items: end;
+    }
+  }
+
+  /* ---- Timeline ----
+     Dikey çizgi ince mürekkep; işaret kare (daire yok), `current` işaret rengiyle dolu ve gölgeli,
+     `todo` soluk. Çizgi ilk işaretten son işarete; dışına taşmaz. */
+  .tamga-site-timeline {
+    --timeline-mark: 16px;
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-ink);
+  }
+  .tamga-site-timeline-stop {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--timeline-mark) minmax(0, 1fr);
+    column-gap: 20px;
+    padding-bottom: 32px;
+  }
+  .tamga-site-timeline-stop:last-child {
+    padding-bottom: 0;
+  }
+  /* Çizgi işaretin altından başlar (işaret 3px aşağıda ve 3px gölgeli): işaretle çakışmaz. */
+  .tamga-site-timeline-stop::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--timeline-mark) + 10px);
+    bottom: 4px;
+    left: calc(var(--timeline-mark) / 2 - 1px);
+    width: 2px;
+    background: var(--color-edge-strong);
+  }
+  .tamga-site-timeline-stop:last-child::before {
+    display: none;
+  }
+  .tamga-site-timeline-stop[data-state="todo"]::before,
+  .tamga-site-timeline-stop[data-state="current"]::before {
+    background: var(--color-edge);
+  }
+  .tamga-site-timeline-mark {
+    position: relative;
+    z-index: 1;
+    width: var(--timeline-mark);
+    height: var(--timeline-mark);
+    margin-top: 3px;
+    border: 2px solid var(--color-edge-strong);
+    border-radius: var(--radius-chip);
+    background: var(--color-shell);
+  }
+  .tamga-site-timeline-stop[data-state="done"] .tamga-site-timeline-mark {
+    background: var(--color-edge-strong);
+  }
+  .tamga-site-timeline-stop[data-state="current"] .tamga-site-timeline-mark {
+    background: var(--color-mark);
+    box-shadow: 3px 3px 0 var(--color-edge-strong);
+  }
+  .tamga-site-timeline-stop[data-state="todo"] .tamga-site-timeline-mark {
+    border-color: var(--color-edge);
+  }
+  .tamga-site-timeline-body {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  .tamga-site-timeline-stop[data-state="todo"] .tamga-site-timeline-body {
+    color: var(--color-ink-soft);
+  }
+  .tamga-site-timeline-date {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--color-ink-soft);
+  }
+  .tamga-site-timeline-stop[data-state="current"] .tamga-site-timeline-date {
+    color: var(--color-accent);
+  }
+  .tamga-site-timeline-title {
+    color: inherit;
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: var(--weight-display);
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .tamga-site-timeline-text {
+    max-width: 56ch;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--color-ink-soft);
+    text-wrap: pretty;
+  }
+  .tamga-site-timeline-media {
+    margin-top: 8px;
+    max-width: 520px;
+  }
+  .tamga-site-timeline-media > img,
+  .tamga-site-timeline-media > video {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 2px solid var(--color-edge-strong);
+    border-radius: var(--radius-card);
+    box-shadow: 4px 4px 0 var(--color-edge-strong);
+  }
+
+  /* ---- AnchorNav ----
+     Yapışkan şerit: sayfanın yüzeyi, altta mürekkep çizgi. Görünen bölümün bağlantısı işaret
+     rengiyle dolu ve oturur (hover almaz); ötekiler üstüne gelince zemin alır. Dar ekranda liste
+     yatay kayar. */
+  .tamga-site-anchors {
+    z-index: 20;
+    border-bottom: 1.5px solid var(--color-edge-strong);
+    background: var(--color-shell);
+    color: var(--color-ink);
+  }
+  .tamga-site-anchors[data-sticky] {
+    position: sticky;
+  }
+  .tamga-site-anchors-inner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    max-width: var(--site-wrap, none);
+    min-height: 52px;
+    margin-inline: auto;
+    padding: 6px var(--gutter);
+  }
+  .tamga-site-anchors-title {
+    flex: none;
+    font-family: var(--font-display);
+    font-size: var(--text-subhead);
+    font-weight: var(--weight-display);
+  }
+  .tamga-site-anchors-list {
+    display: flex;
+    flex: 1;
+    gap: 4px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+  }
+  .tamga-site-anchors-list::-webkit-scrollbar {
+    display: none;
+  }
+  .tamga-site-anchors-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: var(--radius-ctl);
+    font-size: var(--text-control);
+    font-weight: var(--weight-label);
+    color: var(--color-ink-soft);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .tamga-site-anchors-link:hover {
+    background: var(--color-hover);
+    color: var(--color-ink);
+  }
+  .tamga-site-anchors-link:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 1px;
+  }
+  .tamga-site-anchors-link[aria-current="true"],
+  .tamga-site-anchors-link[aria-current="true"]:hover {
+    background: var(--color-mark);
+    color: var(--color-mark-ink);
+    font-weight: var(--weight-strong);
+  }
+  .tamga-site-anchors-action {
+    flex: none;
+    margin-inline-start: auto;
+  }
+
+  /* ---- Footnotes ----
+     İnce çizginin altında küçük, numaralı notlar; geri bağlantısı notun sonunda. */
+  .tamga-site-footnotes {
+    display: grid;
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1.5px solid var(--color-edge);
+    color: var(--color-ink-soft);
+  }
+  .tamga-site-footnotes-title {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+  /* `list-style` açıkça: doküman siteleri ve sıfırlayıcılar `ol`un numarasını siliyor. */
+  .tamga-site-footnotes-list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding-inline-start: 1.6em;
+    list-style: decimal;
+    font-size: var(--text-small);
+    line-height: 1.5;
+  }
+  .tamga-site-footnotes-list > li {
+    display: list-item;
+  }
+  .tamga-site-footnotes-list > li::marker {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+  .tamga-site-footnotes-list > li:target {
+    color: var(--color-ink);
+  }
+  /* Geri oku metin olarak (emoji değil): eşaralıklı yüz, varyasyon seçicisi bileşende. */
+  .tamga-site-footnotes-back {
+    margin-inline-start: 6px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+  .tamga-site-footnotes-back:focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+  /* Metindeki işaret, çağıranın yazdığı bağlantı: küçük, üstte, vurgu renginde. */
+  .tamga-site-footnote-ref {
+    font-family: var(--font-mono);
+    font-size: 0.7em;
+    font-weight: 700;
+    vertical-align: super;
+    line-height: 0;
+    color: var(--color-accent);
+    text-decoration: none;
+  }
+
+  /* ---- Section ----
+     Tam genişlik zemin, iç sütun sitenin genişliğinde; kenar boşluğu kitin oluğu. */
+  .tamga-site-section {
+    container-type: inline-size;
+    color: var(--color-ink);
+  }
+  .tamga-site-section[data-ground="wash"] {
+    background: var(--color-accent-bg);
+  }
+  /* Koyu zeminde mürekkep ters döner: içine konan Section intro, Statistic, Prose kendi mürekkep
+     token'ını okuyor; token burada yeniden tanımlanmazsa koyu üstüne koyu yazıyorlardı. */
+  .tamga-site-section[data-ground="accent"] {
+    --color-ink: var(--color-accent-ink);
+    --color-ink-soft: var(--color-accent-ink-soft, var(--color-accent-ink));
+    --color-ink-faint: var(--color-accent-ink-soft, var(--color-accent-ink));
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .tamga-site-section[data-ground="ink"] {
+    --color-ink: var(--color-inverse-ink);
+    --color-ink-soft: color-mix(in oklab, var(--color-inverse-ink) 78%, transparent);
+    --color-ink-faint: color-mix(in oklab, var(--color-inverse-ink) 60%, transparent);
+    background: var(--color-inverse);
+    color: var(--color-inverse-ink);
+  }
+  .tamga-site-section-divider {
+    border-top: 2.5px solid var(--color-edge-strong);
+  }
+  .tamga-site-section-inner {
+    width: 100%;
+    margin-inline: auto;
+    padding: 48px var(--gutter);
+  }
+  .tamga-site-section[data-pad="sm"] > .tamga-site-section-inner {
+    padding-block: 20px;
+  }
+  .tamga-site-section[data-pad="lg"] > .tamga-site-section-inner {
+    padding-block: 80px;
+  }
+  @container (min-width: 760px) {
+    .tamga-site-section[data-pad="md"] > .tamga-site-section-inner {
+      padding-block: 72px;
+    }
+    .tamga-site-section[data-pad="lg"] > .tamga-site-section-inner {
+      padding-block: 112px;
+    }
+  }
+
+  /* ---- Prose ----
+     Yazılmış metin: kitin ölçüsü, kare madde imi, vurgu renginde bağlantı. Seçiciler yalnız
+     gövdenin kendi çocukları; içine konan bir bileşenin başlığına dokunmaz. */
+  .tamga-site-prose {
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--color-ink);
+    text-wrap: pretty;
+  }
+  .tamga-site-prose[data-size="lg"] {
+    font-size: clamp(17px, calc(15.89px + 0.286cqi), 19px);
+    line-height: 1.7;
+  }
+  .tamga-site-prose > * + * {
+    margin-top: 1em;
+  }
+  .tamga-site-prose > :is(h2, h3, h4) {
+    font-family: var(--font-display);
+    font-weight: var(--weight-display);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .tamga-site-prose > h2 {
+    margin-top: 2em;
+    font-size: 1.6em;
+  }
+  .tamga-site-prose > h3 {
+    margin-top: 1.6em;
+    font-size: 1.25em;
+  }
+  .tamga-site-prose > h4 {
+    margin-top: 1.4em;
+    font-size: 1.05em;
+  }
+  .tamga-site-prose > :is(h2, h3, h4):first-child {
+    margin-top: 0;
+  }
+  .tamga-site-prose > :is(ul, ol) {
+    display: grid;
+    gap: 0.4em;
+    padding-inline-start: 1.4em;
+  }
+  .tamga-site-prose > ul {
+    list-style: none;
+  }
+  .tamga-site-prose > ul > li {
+    position: relative;
+  }
+  /* Madde imi kare: daire yalnız üç yerde. */
+  .tamga-site-prose > ul > li::before {
+    content: "";
+    position: absolute;
+    top: 0.62em;
+    left: -1.1em;
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--color-edge-strong);
+    border-radius: 1px;
+    background: var(--color-accent);
+  }
+  .tamga-site-prose > ol {
+    list-style: decimal;
+  }
+  .tamga-site-prose > ol > li::marker {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--color-accent);
+  }
+  .tamga-site-prose strong {
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+  .tamga-site-prose a {
+    color: var(--color-accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+  }
+  .tamga-site-prose a:hover {
+    text-decoration-thickness: 2.5px;
+  }
+  .tamga-site-prose > blockquote {
+    margin-inline: 0;
+    padding: 4px 0 4px 18px;
+    border-left: 3px solid var(--color-accent);
+    color: var(--color-ink-soft);
+    font-style: normal;
+  }
+  .tamga-site-prose code {
+    padding: 1px 5px;
+    border: 1px solid var(--color-edge);
+    border-radius: var(--radius-chip);
+    background: var(--color-hover);
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+  }
+  .tamga-site-prose > pre {
+    overflow-x: auto;
+    padding: 14px 16px;
+    border: 1.5px solid var(--color-edge-strong);
+    border-radius: var(--radius-card);
+    background: var(--color-inverse);
+    color: var(--color-inverse-ink);
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    line-height: 1.55;
+  }
+  .tamga-site-prose > pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+  }
+  .tamga-site-prose > hr {
+    margin-block: 2em;
+    border: 0;
+    border-top: 1.5px solid var(--color-edge);
+  }
+  .tamga-site-prose > img,
+  .tamga-site-prose > figure > img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 2px solid var(--color-edge-strong);
+    border-radius: var(--radius-card);
+    box-shadow: 4px 4px 0 var(--color-edge-strong);
+  }
+  .tamga-site-prose > figure {
+    margin: 1.4em 0;
+  }
+  .tamga-site-prose > figure > figcaption {
+    margin-top: 10px;
+    font-size: var(--text-small);
+    color: var(--color-ink-soft);
+  }
+
+  /* ---- ColorLabel ----
+     Rengi veriden: zemin rengin açık tonu, yazı ve kenar mürekkeple koyulaştırılmış hâli; açık
+     bir sarı da okunur. Türetme `color-mix`, renk tek değişkenden. */
+  .tamga-site-colorlabel {
+    --label-ink: color-mix(in oklab, var(--label-color) 45%, var(--color-edge-strong));
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px 3px 8px;
+    border: 1.5px solid var(--label-ink);
+    border-radius: var(--radius-chip);
+    background: color-mix(in oklab, var(--label-color) 22%, var(--color-shell));
+    color: var(--label-ink);
+    font-size: var(--text-small);
+    font-weight: var(--weight-strong);
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .tamga-site-colorlabel[data-size="sm"] {
+    gap: 4px;
+    padding: 1px 7px 1px 5px;
+    font-size: var(--text-caption);
+  }
+  .tamga-site-colorlabel-icon {
+    display: inline-flex;
+    flex: none;
+  }
+  .tamga-site-colorlabel-icon > svg {
+    width: 14px;
+    height: 14px;
+  }
+  .tamga-site-colorlabel[data-size="sm"] .tamga-site-colorlabel-icon > svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  /* ---- BeforeAfter ---- */
+  .tamga-site-ba {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-sunk);
+  }
+  .tamga-site-ba-layer,
+  .tamga-site-ba-layer > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .tamga-site-ba-layer > img {
+    object-fit: cover;
+  }
+  .tamga-site-ba[data-fit="contain"] .tamga-site-ba-layer > img {
+    object-fit: contain;
+  }
+  .tamga-site-ba-before {
+    clip-path: inset(0 calc(100% - var(--ba-split, 50%)) 0 0);
+  }
+  .tamga-site-ba-rule {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--ba-split, 50%);
+    width: 2.5px;
+    margin-left: -1.25px;
+    background: var(--color-edge-strong);
+    pointer-events: none;
+  }
+  .tamga-site-ba-knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin: -24px 0 0 -24px;
+    border: 2.5px solid var(--color-edge-strong);
+    border-radius: 999px;
+    background: var(--color-mark);
+    color: var(--color-mark-ink);
+    box-shadow: 4px 4px 0 var(--color-edge-strong);
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 1;
+  }
+  .tamga-site-ba-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+  /* Girdi görünmez; klavye odağı tutamakta görünür. */
+  .tamga-site-ba:has(.tamga-site-ba-input:focus-visible) .tamga-site-ba-knob {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+  .tamga-site-ba-tag {
+    position: absolute;
+    top: 12px;
+    display: inline-flex;
+    align-items: center;
+    max-width: calc(50% - 1.25rem);
+    padding: 5px 9px;
+    border: 1.5px solid var(--color-edge-strong);
+    border-radius: var(--radius-chip);
+    box-shadow: 2px 2px 0 var(--color-edge-strong);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    line-height: 1.2;
+    pointer-events: none;
+    transition: opacity var(--duration-quick);
+  }
+  .tamga-site-ba-tag[data-side="before"] {
+    left: 12px;
+    background: var(--color-shell);
+    color: var(--color-ink);
+  }
+  .tamga-site-ba-tag[data-side="after"] {
+    right: 12px;
+    background: var(--color-ink);
+    color: var(--color-shell);
+  }
+  .tamga-site-ba-tag[data-hidden] {
+    opacity: 0;
+  }
+
+  /* ---- StageTrack ----
+     Hücreler bitişik, ortak kenar tek çizgi (-2px). Ulaşılmamış hücre taralı: "henüz değil" rengi
+     olmadan da okunsun. Dar ekranda ad kesilir, tamamı `title`da ve ekran okuyucuda. */
+  .tamga-site-track {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .tamga-site-track > li {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tamga-site-track > li + li {
+    margin-left: -2px;
+  }
+  .tamga-site-track-cell {
+    display: block;
+    overflow: hidden;
+    height: 38px;
+    padding: 0 10px;
+    border: 2px solid var(--color-edge-strong);
+    background: repeating-linear-gradient(135deg, var(--color-shell) 0 6px, var(--color-sunk) 6px 8px);
+    color: var(--color-ink-faint);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 34px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .tamga-site-track > li:first-child .tamga-site-track-cell {
+    border-radius: var(--radius-ctl) 0 0 var(--radius-ctl);
+  }
+  .tamga-site-track > li:last-child .tamga-site-track-cell {
+    border-radius: 0 var(--radius-ctl) var(--radius-ctl) 0;
+  }
+  .tamga-site-track > li[data-reached] .tamga-site-track-cell {
+    background: var(--track-fill);
+    color: var(--track-ink);
+  }
+  .tamga-site-track-foot {
+    min-height: 20px;
+    color: var(--color-ink-faint);
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .tamga-site-track-here {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: var(--radius-chip);
+    background: var(--color-ink);
+    color: var(--color-shell);
+    font-family: var(--font-sans);
+    font-weight: var(--weight-strong);
+    white-space: nowrap;
+  }
+}
+
+/* İki sıra, gap kadar payla; ilk sıra + bir gap kaydığında ikinci sıra ilkinin yerini alır. */
+@keyframes tamga-site-logos-flow {
+  from {
+    translate: 0;
+  }
+  to {
+    translate: calc(-100% - var(--logos-gap, 40px));
+  }
+}
+@keyframes tamga-site-pop {
+  0% { transform: scale(0.6) rotate(-12deg); }
+  55% { transform: scale(1.4) rotate(6deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes tamga-site-fly {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4) rotate(45deg); }
+}
+@keyframes tamga-site-rise {
+  0% { opacity: 0; transform: translateY(4px); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-26px); }
+}
+/* Kutlama süs değil cevap; yine de hareketi istemeyen için hiç oynamaz (ADR-0005, madde 4). */
+@media (prefers-reduced-motion: reduce) {
+  .tamga-site-count-icon,
+  .tamga-site-burst i,
+  .tamga-site-plus {
+    animation: none !important;
+  }
+  .tamga-site-nav-highlight .tamga-site-nav-link:hover::before {
+    transition: none;
+  }
+  .tamga-site-footer-link::before,
+  .tamga-site-cta-art {
+    transition: none;
+  }
+}

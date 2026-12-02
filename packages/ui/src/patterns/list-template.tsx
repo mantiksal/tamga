@@ -72,12 +72,13 @@ export function ListTemplate({
 
       {/* FİLTRELER VE LİSTE BİRER YÜZEYDE: çıplak iki satır tek bir şerit gibi
           okunuyordu. `tamga-card-open` şart, yoksa kart açılır listeleri ve
-          satır menülerini kenarında kesiyor.
+          satır menülerini kenarında kesiyor. Çocuklar kartı aşamaz: telefonda
+          sekmeler süzgeç kutusunu kartın dışına itiyordu.
           Gerekçe: docs/gerekce/08-blok-ve-sablon.md */}
       {filters ? (
         <div className="tamga-gutter pb-4">
           <div
-            className="tamga-card tamga-card-open flex flex-wrap items-center gap-2 p-4"
+            className="tamga-card tamga-card-open flex flex-wrap items-center gap-2 p-4 [&>*]:max-w-full [&>*]:min-w-0"
             data-filters
           >
             {filters}

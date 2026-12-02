@@ -79,3 +79,45 @@ describe("SortableList · klavye", () => {
     expect(sira()).toEqual(["web", "api", "dns"]);
   });
 });
+
+// jsdom'da PointerEvent yok; MouseEvent `button` ve `clientY`'yi taşıyor, yeterli.
+if (!("PointerEvent" in window)) {
+  (window as unknown as { PointerEvent: typeof MouseEvent }).PointerEvent = class extends MouseEvent {};
+}
+
+describe("SortableList · işaretçi", () => {
+  /* Sıra değişince satır DOM'da taşınır ve tutamak yakalamayı kaybeder; hareket ve bırakma
+     pencereden dinlenmezse satır ilk adımda elde kalıyordu. Satır başına 40px'lik sahte yerleşim. */
+  const yerlestir = () =>
+    document.querySelectorAll<HTMLLIElement>("[data-key]").forEach((li) => {
+      li.getBoundingClientRect = () => {
+        const i = [...document.querySelectorAll("[data-key]")].indexOf(li);
+        return { top: i * 40, height: 40, bottom: i * 40 + 40, left: 0, right: 100, width: 100, x: 0, y: i * 40, toJSON: () => ({}) };
+      };
+    });
+  it("birden çok adım sürüklenir ve bırakınca onReorder bir kez", () => {
+    const onReorder = kur();
+    yerlestir();
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Web sitesi taşı" }), { button: 0, clientY: 20 });
+    fireEvent.pointerMove(window, { clientY: 70 });
+    yerlestir();
+    fireEvent.pointerMove(window, { clientY: 110 });
+    expect(sira()).toEqual(["api", "dns", "web"]);
+    fireEvent.pointerUp(window, { clientY: 110 });
+    expect(onReorder).toHaveBeenCalledTimes(1);
+    expect(onReorder).toHaveBeenCalledWith(["api", "dns", "web"]);
+    expect(document.querySelector("[data-dragging]")).toBeNull();
+  });
+  it("sürüklerken odak kaybı bırakmak sayılmaz; iptal sırayı geri getirir", () => {
+    const onReorder = kur();
+    yerlestir();
+    const tutamak = screen.getByRole("button", { name: "Web sitesi taşı" });
+    fireEvent.pointerDown(tutamak, { button: 0, clientY: 20 });
+    fireEvent.pointerMove(window, { clientY: 70 });
+    fireEvent.blur(screen.getByRole("button", { name: "Web sitesi taşı" }));
+    expect(document.querySelector("[data-key=web]")!.hasAttribute("data-dragging")).toBe(true);
+    fireEvent.pointerCancel(window);
+    expect(sira()).toEqual(["web", "api", "dns"]);
+    expect(onReorder).not.toHaveBeenCalled();
+  });
+});

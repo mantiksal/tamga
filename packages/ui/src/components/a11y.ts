@@ -23,12 +23,13 @@ const FOCUSABLE = [
  * Visibility is judged by `hidden` and `aria-hidden`, deliberately not by
  * `offsetParent`. offsetParent is null for anything inside a fixed-position
  * ancestor in some engines — and always null under jsdom — so a trap built on
- * it collapses to an empty list and silently stops trapping. The selector
- * already excludes disabled controls and tabindex="-1".
+ * it collapses to an empty list. `tabindex="-1"` is filtered here: a link taken
+ * out of the tab order still counted as the last item and Tab left the dialog.
  */
 function focusable(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-    (el) => !el.hasAttribute("hidden") && el.getAttribute("aria-hidden") !== "true",
+    (el) =>
+      !el.hasAttribute("hidden") && el.getAttribute("aria-hidden") !== "true" && el.getAttribute("tabindex") !== "-1",
   );
 }
 
@@ -78,11 +79,18 @@ export function useFocusTrap<T extends HTMLElement>(open: boolean) {
          inside it still disabled, and the old code would have thrown on the first Tab. */
       if (!first || !last) return;
 
+      /* ODAK LİSTEDE OLMAYAN BİR YERDE OLABİLİR: tarayıcı kaydırılabilir bir kabı kendiliğinden
+         odaklanabilir yapıyor. O zaman sınır DOM sırasından okunuyor; okunmazsa Tab kaptan
+         sonraki ilk elemana, diyaloğun dışına gidiyordu. */
+      const ici = root.contains(active) && active instanceof HTMLElement && !items.includes(active);
+      const sonrakiYok = ici && !items.some((el) => active.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+      const oncekiYok = ici && !items.some((el) => active.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING);
+
       /* wrap at both ends, and pull focus back if it escaped some other way */
-      if (e.shiftKey && (active === first || !root.contains(active))) {
+      if (e.shiftKey && (active === first || oncekiYok || !root.contains(active))) {
         e.preventDefault();
         last.focus();
-      } else if (!e.shiftKey && (active === last || !root.contains(active))) {
+      } else if (!e.shiftKey && (active === last || sonrakiYok || !root.contains(active))) {
         e.preventDefault();
         first.focus();
       }
@@ -181,6 +189,57 @@ export function useListKeys({
   }, [open, containerRef, onClose]);
 }
 
+/* ---- Esc yalnız en üstteki katmanı kapatır ---- */
+
+type Katman = { kapat: { current: () => void }; kutu: { current: HTMLElement | null } };
+const katmanlar: Katman[] = [];
+
+/* TEK DİNLEYİCİ, `document`ın kabarma evresinde. Her katmanın kendi dinleyicisi vardı ve hangisinin
+   önce çalışacağını kayıt sırası belirliyordu: kendiliğinden açık bir menü (`defaultOpen`) sonradan
+   açılan çekmecenin Esc'ini yutuyordu. Kabarma evresi, Esc'i kendisi tüketen bir yazı kutusuna
+   (combobox, bağlantı kutusu) önce söz veriyor. */
+function escDinle(e: KeyboardEvent) {
+  if (e.key !== "Escape" || e.defaultPrevented) return;
+  const ust = katmanlar[katmanlar.length - 1];
+  if (!ust) return;
+  e.preventDefault();
+  e.stopPropagation();
+  ust.kapat.current();
+}
+
+function ekle(k: Katman) {
+  /* İç içe katmanlar aynı anda açılınca (açık başlayan bir takvim, diyaloğun içinde) React içtekinin
+     etkisini önce çalıştırıyor, yani kayıt sırası ters. Üstte olan DOM'da içte olan. */
+  let i = katmanlar.length;
+  while (i > 0 && k.kutu.current && katmanlar[i - 1]!.kutu.current && k.kutu.current.contains(katmanlar[i - 1]!.kutu.current)) i--;
+  katmanlar.splice(i, 0, k);
+  if (katmanlar.length === 1) document.addEventListener("keydown", escDinle);
+}
+
+function cikar(k: Katman) {
+  const i = katmanlar.indexOf(k);
+  if (i >= 0) katmanlar.splice(i, 1);
+  if (katmanlar.length === 0) document.removeEventListener("keydown", escDinle);
+}
+
+/**
+ * Bir katmanı Esc yığınına kaydeder: açıkken en son açılan (ya da DOM'da en içte olan) katman Esc'i
+ * alır, altındakiler bir sonraki basışı bekler. `kutu` iç içeliği okumak için; verilmezse kayıt
+ * sırası geçerli. TR/EN: one stack, Escape closes only the top layer.
+ */
+export function useEscLayer(open: boolean, close: () => void, kutu?: { current: HTMLElement | null }) {
+  const kapat = useRef(close);
+  kapat.current = close;
+  const bos = useRef<HTMLElement | null>(null);
+  const kutuRef = kutu ?? bos;
+  useEffect(() => {
+    if (!open) return;
+    const k: Katman = { kapat, kutu: kutuRef };
+    ekle(k);
+    return () => cikar(k);
+  }, [open, kutuRef]);
+}
+
 /**
  * Closes a popup when the pointer goes down outside it, or on Escape.
  *
@@ -188,37 +247,19 @@ export function useListKeys({
  * `DatePicker` kept its own open state and had none of this. The returned ref
  * marks what counts as "inside", and that includes the trigger.
  *
- * ESC TÜKETİLİYOR: kutunun kendisinde, odak dışarıdaysa `document`ın yakalama
- * evresinde; yoksa diyaloğu da kapatıyordu. Gerekçe: docs/gerekce/09-kitaplik.md
+ * Esc katman yığınında (`useEscLayer`): kutu en üstteyse yalnız o kapanır,
+ * altındaki diyalog yerinde kalır. Gerekçe: docs/gerekce/09-kitaplik.md
  */
 export function useDismiss<T extends HTMLElement = HTMLDivElement>(open: boolean, close: () => void) {
   const box = useRef<T>(null);
+  useEscLayer(open, close, box);
   useEffect(() => {
     if (!open) return;
-    const el = box.current;
     const away = (e: MouseEvent) => {
       if (box.current && !box.current.contains(e.target as Node)) close();
     };
-    const tuket = (e: KeyboardEvent) => {
-      e.stopPropagation();
-      if (e.defaultPrevented) return;
-      e.preventDefault();
-      close();
-    };
-    const icerde = (e: KeyboardEvent) => e.key === "Escape" && tuket(e);
-    const disarda = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented) return;
-      if (el && e.target instanceof Node && el.contains(e.target)) return;
-      tuket(e);
-    };
     document.addEventListener("mousedown", away);
-    el?.addEventListener("keydown", icerde);
-    document.addEventListener("keydown", disarda, true);
-    return () => {
-      document.removeEventListener("mousedown", away);
-      el?.removeEventListener("keydown", icerde);
-      document.removeEventListener("keydown", disarda, true);
-    };
+    return () => document.removeEventListener("mousedown", away);
   }, [open, close]);
   return box;
 }

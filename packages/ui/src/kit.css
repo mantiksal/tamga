@@ -162,6 +162,10 @@
   /* Must out-chroma the neutral hover it sits next to. At the old C* 16.3 it
      fell UNDER hover's C* 22, so a selected row read duller than a hovered one. */
   --color-accent-bg: #0e2458;
+  /* İşaret rengi koyu sayfada açılıyor: lacivert koyu zeminde kaybolurdu. ADR-0005. */
+  --color-mark: #9bb0f0;
+  --color-mark-ink: #0b1322;
+  --color-mark-bg: #1a2a52;
   /* Marka lacivert KALKTI: bir taban hem üstündeki yüzü hem arkasındaki sayfayı
      geçmek zorunda. `#12245c` koyu temada yüzü 50 ile geçiyor ama sayfayı 10 ile,
      yani sayfaya gömülüyor. L* 30 sayfadan 24 alıyor, yüzden 36 bırakıyor.
@@ -1188,6 +1192,8 @@
 
   .tamga-icon-btn {
     border-radius: var(--radius-btn);
+    /* Kare kalır: dar bir şeritte esnek kutu düğmeyi 34×40'a sıkıştırıyordu. */
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -5302,6 +5308,80 @@
   .tamga-table tbody tr:hover {
     background: var(--color-hover);
   }
+  /* DAR KUTUDA TABLO LİSTE OLUR (`narrow="list"`). Yana kayan tabloda telefonda yalnız ilk sütun
+     görünüyordu; durum ve sayılar ekranın dışındaydı. Apple, Polaris `s-table` ve GitHub aynı
+     kalıbı kullanıyor: başlık ve durum bir satırda, gerisi altta gri bilgi satırı. Ölçü kutunun
+     genişliği (`@container`): aynı tablo dar bir sütunda da doğru davranır.
+     Gerekçe: docs/gerekce/10-kit-css.md */
+  .tamga-table-box {
+    container-type: inline-size;
+  }
+  @container (width < 37.5rem) {
+    .tamga-table-list thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .tamga-table-list tbody tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      /* Bilgiler boşlukla ayrılır, "·" ile değil: satır kırılınca nokta yeni satırın başına düşüyordu. */
+      column-gap: 12px;
+      row-gap: 4px;
+      height: auto;
+      padding: 12px var(--gutter);
+    }
+    /* Satır sonu: başlık ve durumdan sonra bilgi satırı yeni satırda başlar. */
+    .tamga-table-list tbody tr::after {
+      content: "";
+      order: 3;
+      flex-basis: 100%;
+    }
+    .tamga-table-list tbody td,
+    .tamga-table-list tbody td:first-child,
+    .tamga-table-list tbody td:last-child {
+      display: block;
+      padding: 0;
+      height: auto;
+      text-align: left;
+    }
+    .tamga-table-list tbody td[data-cell="primary"] {
+      order: 1;
+      flex: 1 1 0;
+      min-width: 0;
+      white-space: normal;
+    }
+    .tamga-table-list tbody td:is([data-cell="status"], [data-cell="action"]) {
+      order: 2;
+      flex: none;
+      overflow: visible;
+    }
+    .tamga-table-list tbody td:is(:not([data-cell]), [data-cell="meta"]) {
+      order: 4;
+      font-size: var(--text-small);
+      color: var(--color-ink-faint);
+    }
+    .tamga-table-list tbody td:is(:not([data-cell]), [data-cell="meta"]):empty {
+      display: none;
+    }
+    .tamga-table-list tbody td[data-unit]::after {
+      content: " " attr(data-unit);
+    }
+    .tamga-table-list tbody td[data-cell="hidden"] {
+      display: none;
+    }
+    /* Seçili satırın çizgisi satırın kenarında: ilk hücre listede satırın başı değil, ortaya düşüyordu. */
+    .tamga-table-list tbody tr[data-selected="true"] {
+      box-shadow: inset 2px 0 0 var(--color-accent-line);
+    }
+    .tamga-table-list tbody tr[data-selected="true"] td:first-child {
+      box-shadow: none;
+    }
+  }
+
   /* Satırın tamamı bir bağlantı (`LinkRow`): imleç her hücrede bunu söyler. */
   .tamga-table tbody tr[data-row-link] {
     cursor: pointer;
@@ -5699,6 +5779,27 @@
   .tamga-sortable-handle[aria-pressed="true"] {
     color: var(--color-ink);
     cursor: grabbing;
+  }
+  /* PANO: sütunlar dar ekranda alt alta, genişte yan yana. Liste boşken de bir yükseklik
+     tutuyor: boş sütun bırakılacak bir yer olarak kalmalı. */
+  .tamga-board {
+    display: grid;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (min-width: 64rem) {
+    .tamga-board {
+      grid-template-columns: repeat(var(--board-cols), minmax(0, 1fr));
+    }
+  }
+  .tamga-board-list {
+    min-height: 56px;
+    padding: 8px;
+  }
+  .tamga-board-empty {
+    padding: 12px 8px;
+    color: var(--color-ink-faint);
+    font-size: var(--text-small);
   }
 
   /* ALANIN KARESİ girdiyle aynı boyda: 44 px'lik bir seçim kutusu 40 px'lik kod
@@ -6502,7 +6603,9 @@
     max-width: 100%;
     margin-inline: auto;
     align-items: center;
-    gap: 10px;
+    /* Dar ekranda eylemler alt satıra iner: tek satırda seçim kutusu çubuğu kabın dışına itiyordu. */
+    flex-wrap: wrap;
+    gap: 8px 10px;
     padding: 8px 8px 8px 14px;
     border: 1.5px solid var(--color-accent);
     border-radius: var(--radius-card);

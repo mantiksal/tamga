@@ -190,6 +190,7 @@ export function AvatarStack({
   extra,
   size = 24,
   surface = "var(--color-shell)",
+  look = "solid",
   ...rest
 }: {
   /**
@@ -204,6 +205,13 @@ export function AvatarStack({
    * arkasındaki zeminin rengi; ayırıcı halka bu renkte çizilir.
    */
   surface?: string;
+  /**
+   * The tiles' fill, as on `Avatar`: `solid` the accent, `soft` its wash. `soft` for a quiet row
+   * of supporters next to a primary action, where solid tiles would compete with it. TR: Karoların
+   * dolgusu, `Avatar`daki gibi: `solid` vurgu, `soft` yıkaması. Birincil bir eylemin yanındaki
+   * sessiz destekçi satırı için `soft`; dolu karolar orada eylemle yarışırdı.
+   */
+  look?: "solid" | "soft";
   /** `data-*` hooks pass through. TR: `data-*` kancaları geçiyor. */
   [k: `data-${string}`]: unknown;
 }) {
@@ -225,7 +233,7 @@ export function AvatarStack({
           className="inline-flex"
           style={{ marginLeft: i === 0 ? 0 : -overlap, ...ring }}
         >
-          <Karo name={k.name} src={k.src} size={size} letters={1} taban={false} />
+          <Karo name={k.name} src={k.src} size={size} look={look} letters={1} taban={false} />
         </span>
       ))}
       {extra ? (

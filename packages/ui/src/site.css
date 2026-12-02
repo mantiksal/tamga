@@ -2594,8 +2594,12 @@
   }
 
   /* ---- Section ----
-     Tam genişlik zemin, iç sütun sitenin genişliğinde; kenar boşluğu kitin oluğu. */
+     Tam genişlik zemin, iç sütun sitenin genişliğinde; kenar boşluğu kitin oluğu. Dikey pay üç
+     token'dan ve akışkan; site kendi ritmini `--site-sec-*` ile verir. Üst ve alt ayrı okunur. */
   .tamga-site-section {
+    --site-sec-sm: 20px;
+    --site-sec-md: clamp(48px, 5vw, 72px);
+    --site-sec-lg: clamp(72px, 7vw, 112px);
     container-type: inline-size;
     color: var(--color-ink);
   }
@@ -2618,27 +2622,36 @@
     background: var(--color-inverse);
     color: var(--color-inverse-ink);
   }
-  .tamga-site-section-divider {
+  .tamga-site-section[data-divider="top"],
+  .tamga-site-section[data-divider="both"] {
     border-top: 2.5px solid var(--color-edge-strong);
+  }
+  .tamga-site-section[data-divider="bottom"],
+  .tamga-site-section[data-divider="both"] {
+    border-bottom: 2.5px solid var(--color-edge-strong);
   }
   .tamga-site-section-inner {
     width: 100%;
     margin-inline: auto;
-    padding: 48px var(--gutter);
+    padding: var(--site-sec-md) var(--gutter);
   }
-  .tamga-site-section[data-pad="sm"] > .tamga-site-section-inner {
-    padding-block: 20px;
+  .tamga-site-section[data-pad-top="none"] > .tamga-site-section-inner {
+    padding-top: 0;
   }
-  .tamga-site-section[data-pad="lg"] > .tamga-site-section-inner {
-    padding-block: 80px;
+  .tamga-site-section[data-pad-top="sm"] > .tamga-site-section-inner {
+    padding-top: var(--site-sec-sm);
   }
-  @container (min-width: 760px) {
-    .tamga-site-section[data-pad="md"] > .tamga-site-section-inner {
-      padding-block: 72px;
-    }
-    .tamga-site-section[data-pad="lg"] > .tamga-site-section-inner {
-      padding-block: 112px;
-    }
+  .tamga-site-section[data-pad-top="lg"] > .tamga-site-section-inner {
+    padding-top: var(--site-sec-lg);
+  }
+  .tamga-site-section[data-pad-bottom="none"] > .tamga-site-section-inner {
+    padding-bottom: 0;
+  }
+  .tamga-site-section[data-pad-bottom="sm"] > .tamga-site-section-inner {
+    padding-bottom: var(--site-sec-sm);
+  }
+  .tamga-site-section[data-pad-bottom="lg"] > .tamga-site-section-inner {
+    padding-bottom: var(--site-sec-lg);
   }
 
   /* ---- Prose ----

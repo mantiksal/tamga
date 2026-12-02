@@ -32,17 +32,26 @@ import {
   StatusChip,
   Switch,
   Table,
+  Tabs,
+  Tag,
   ThemeCards,
   Toast,
   BarChart,
+  LineChart,
+  PieChart,
+  Progress,
+  Steps,
   type RailChoice,
   type SwatchOption,
   type ThemeChoice,
   type Tone,
 } from "tamga-ui";
 import { AppShell, type NavEntry } from "tamga-ui/patterns";
-import { Delete, GridView, ListView, Plus, Search, Settings, SidebarSimple } from "tamga-ui/icons";
+import { Coins, Delete, Download, Globe, GridView, Layout, Lifebuoy, ListView, Plus, Search, Settings, SidebarSimple, UserPlus, Users } from "tamga-ui/icons";
 import { makePalette, paletteVars } from "tamga-ui/palette";
+import { makeBrandPalette } from "tamga-ui/site";
+import { isaretRengi } from "@/components/isaret-rengi";
+import { CanliSite, type SiteMetin } from "@/components/canli-site";
 import { useMarkaRengi, VARSAYILAN_RENK } from "@/components/marka-rengi";
 
 /**
@@ -88,7 +97,23 @@ export type CanliMetin = {
   ayarlar: string;
   yeniHesap: string;
   kaydet: string;
-  kpi: readonly (readonly [string, string, string])[];
+  kpi: readonly (readonly [string, string, string, number])[];
+  gelir: string;
+  gelirSeriler: readonly string[];
+  gelirGunler: readonly string[];
+  planDagilimi: string;
+  planlar: readonly string[];
+  hesapBirimi: string;
+  hedefler: string;
+  hedef: readonly (readonly [string, number])[];
+  kurulum: string;
+  adimlar: readonly string[];
+  sonSiparisler: string;
+  siparisler: readonly (readonly [string, string, string, string])[];
+  siparisNo: string;
+  musteri: string;
+  etiketler: readonly string[];
+  rapor: string;
   haftalik: string;
   gunler: readonly string[];
   sonHareketler: string;
@@ -153,6 +178,11 @@ export type CanliMetin = {
   hesapMenu: string;
   hesapAdi: string;
   hesapPosta: string;
+  sekme: string;
+  sekmePanel: string;
+  sekmeSite: string;
+  siteSekmesi: string;
+  site: SiteMetin;
 };
 
 type Hesap = { ad: string; plan: string; durum: 0 | 1 | 2; son: string; kayit: string };
@@ -187,11 +217,23 @@ const TR_ASCII: Record<string, string> = {
 };
 const ORNEK_LOGO = "/mantiksal-logo.svg";
 const ORNEK_LOGO_KOYU = "/mantiksal-logo-dark.svg";
+/* Marka zemininde logonun TAMAMEN beyaz sürümü: koyu tema sürümünün mavi amblemi renkli zeminde kayboluyordu. */
+const ORNEK_LOGO_BEYAZ = "/mantiksal-logo-white.svg";
 const ORNEK_AMBLEM = "/mantiksal-mark.svg";
 const HAFTA = [42, 58, 35, 71, 64, 28, 49];
+/* Genel bakışın örnek verisi: iki gelir eğrisi, plan payları, KPI glifleri ve tonları (sırayla). */
+const GELIR = [
+  [31, 34, 33, 38, 41, 44, 48],
+  [12, 9, 15, 11, 18, 14, 21],
+] as const;
+const PLAN_PAY = [612, 418, 254] as const;
+const KPI_GLIF = [Users, UserPlus, Coins, Lifebuoy] as const;
+const KPI_TON: readonly Tone[] = ["info", "positive", "caution", "danger"];
+const HEDEF_TON: readonly Tone[] = ["positive", "positive", "caution"];
 
 /** `#1e4fd8` → `1E4FD8`: kod kutusunda okunan hâl. */
 const buyuk = (hex: string) => hex.toUpperCase();
+
 
 export function CanliOnizleme({ labels: t }: { labels: CanliMetin }) {
   const [urun, setUrun] = useState(VARSAYILAN_AD);
@@ -204,9 +246,10 @@ export function CanliOnizleme({ labels: t }: { labels: CanliMetin }) {
      serbest ile geniş aynı görünüyordu · seçeneğin bir karşılığı yoktu. */
   const [dar, setDar] = useState(false);
   const rayDar = ray === "narrow" || (ray === "free" && dar);
-  /* Varsayılan ekran AYARLAR: panelin asıl numarası (renk, tema, ray) orada
-     görünüyor; ziyaretçi genel bakışa bir tıkla dönüyor. */
-  const [gorunum, setGorunum] = useState("/ayarlar");
+  /* Varsayılan ekran GENEL BAKIŞ: dolu bir panel ilk karede görünsün (dört KPI, iki grafik,
+     tablo). Rengi ve temayı değiştiren Ayarlar bir tık ötede; şeritteki kontroller de aynı işi
+     görüyor. Bir süre Ayarlar'dı ve ilk kare bir formdu. */
+  const [gorunum, setGorunum] = useState("/genel");
   const [ara, setAra] = useState("");
   const [suzgec, setSuzgec] = useState(0);
   const [secili, setSecili] = useState<Set<string>>(new Set());
@@ -223,6 +266,11 @@ export function CanliOnizleme({ labels: t }: { labels: CanliMetin }) {
 
   const palet = useMemo(() => makePalette(renk), [renk]);
   const p = palet[tema === "dark" ? "dark" : "light"];
+  /* İKİ YÜZ, TEK SEKME: panel ile site aynı şeridi okuyor; sekme yalnız hangisinin göründüğünü seçiyor. */
+  const [sekme, setSekme] = useState<"panel" | "site">("panel");
+  const sitePaleti = useMemo(() => makeBrandPalette({ action: renk, mark: isaretRengi(renk) }), [renk]);
+  const sp = sitePaleti[tema === "dark" ? "dark" : "light"];
+  const [siteSayfa, setSiteSayfa] = useState(0);
   /* ADRES TÜRKÇE HARFİ DÜŞÜRMÜYOR, ÇEVİRİYOR · "Mantıksal" önce
      "mant-ksal.app" oluyordu: `ı` ASCII olmadığı için tireye dönüyor ve adres
      kırık okunuyordu. Bir alan adı üretirken doğru davranış harfi karşılığına
@@ -268,7 +316,7 @@ export function CanliOnizleme({ labels: t }: { labels: CanliMetin }) {
   const nav: readonly NavEntry[] = [
     { key: "genel", href: "/genel", label: t.genelBakis, icon: GridView },
     { key: "hesaplar", href: "/hesaplar", label: t.hesaplar, icon: ListView },
-    { key: "ayarlar", href: "/ayarlar", label: t.ayarlar, icon: Settings },
+    { key: "ayarlar", href: "/ayarlar", label: t.ayarlar, icon: Settings, section: t.gorunum },
   ];
 
   /* Ray bağlantısı bir SAYFA değiştirmiyor, görünüm değiştiriyor: `AppShell`
@@ -311,17 +359,56 @@ export function CanliOnizleme({ labels: t }: { labels: CanliMetin }) {
     <div className="flex flex-col gap-5">
       {bant(
         t.genelBakis,
-        <Button variant="primary" size="sm" onClick={() => setBildirim(t.kaydedildi)}>
-          <Icon icon={Plus} size="xs" />
-          {t.yeniHesap}
-        </Button>,
+        <>
+          <Button size="sm" onClick={() => setBildirim(t.rapor)}>
+            <Icon icon={Download} size="xs" />
+            {t.rapor}
+          </Button>
+          <Button variant="primary" size="sm" onClick={() => setBildirim(t.kaydedildi)}>
+            <Icon icon={Plus} size="xs" />
+            {t.yeniHesap}
+          </Button>
+        </>,
       )}
+      {/* DÖRT KARO, DÖRT TON: ikon kutusu neyin sayıldığını, değişim çipi iyi mi kötü mü olduğunu
+          söylüyor; ilk karo bir de eğri taşıyor. Tek tonlu dört karo tek bir blok gibi okunuyordu. */}
       <KpiGrid>
-        {t.kpi.map(([ad, deger, not]) => (
-          <Kpi key={ad} label={ad} value={deger} note={not} />
+        {t.kpi.map(([ad, deger, not], i) => (
+          <Kpi
+            key={ad}
+            label={ad}
+            value={deger}
+            note={not}
+            icon={KPI_GLIF[i] ?? Users}
+            iconTone={KPI_TON[i] ?? "neutral"}
+          />
         ))}
       </KpiGrid>
-      <div className="canli-ikili">
+      <div className="canli-genel-ikili">
+        <Card>
+          <CardHead action={<Tag look="outline">{t.etiketler[1]}</Tag>}>{t.gelir}</CardHead>
+          <CardBody>
+            <LineChart
+              height={180}
+              labels={t.gelirGunler}
+              series={GELIR.map((v, i) => ({ name: t.gelirSeriler[i] ?? "", values: v }))}
+              formatValue={(v) => `${v}K`}
+            />
+          </CardBody>
+        </Card>
+        <Card>
+          <CardHead>{t.planDagilimi}</CardHead>
+          <CardBody>
+            <PieChart
+              size={168}
+              inner={0.62}
+              totalLabel={t.hesapBirimi}
+              slices={PLAN_PAY.map((v, i) => ({ label: t.planlar[i] ?? "", value: v }))}
+            />
+          </CardBody>
+        </Card>
+      </div>
+      <div className="canli-genel-ikili">
         <Card>
           <CardHead>{t.haftalik}</CardHead>
           <CardBody>
@@ -336,6 +423,55 @@ export function CanliOnizleme({ labels: t }: { labels: CanliMetin }) {
               }))}
             />
           </CardBody>
+        </Card>
+        <Card>
+          <CardHead>{t.hedefler}</CardHead>
+          <CardBody>
+            <div className="flex flex-col gap-4">
+              {t.hedef.map(([ad, v], i) => (
+                <Progress key={ad} value={v} label={ad} valueText={`%${v}`} tone={HEDEF_TON[i] ?? "neutral"} />
+              ))}
+              <div className="mt-2 flex flex-col gap-2">
+                <Label>{t.kurulum}</Label>
+                <Steps stretch current={2} steps={t.adimlar.map((a) => ({ key: a, label: a }))} />
+              </div>
+            </div>
+          </CardBody>
+        </Card>
+      </div>
+      <div className="canli-genel-ikili canli-genel-ikili-genis">
+        <Card>
+          <CardHead
+            action={
+              <span className="flex gap-1.5">
+                {t.etiketler.map((e) => (
+                  <Tag key={e}>{e}</Tag>
+                ))}
+              </span>
+            }
+          >
+            {t.sonSiparisler}
+          </CardHead>
+          <Table>
+            <thead>
+              <tr>
+                <th scope="col">{t.siparisNo}</th>
+                <th scope="col">{t.musteri}</th>
+                <th scope="col">{t.durum}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {t.siparisler.map(([no, kim, durum, ton]) => (
+                <tr key={no}>
+                  <td className="font-mono text-caption">{no}</td>
+                  <td className="font-semibold">{kim}</td>
+                  <td>
+                    <StatusChip label={durum} state={ton as Tone} dot />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
         </Card>
         <Card>
           <CardHead>{t.sonHareketler}</CardHead>
@@ -611,19 +747,45 @@ export function CanliOnizleme({ labels: t }: { labels: CanliMetin }) {
     </div>
   );
 
+  const ad = urun.trim() || "Marka";
+  /* Site katmanı bağlantıyı `Record<string, unknown>` ile istiyor: kanca sayfanın. */
+  const SiteBaglanti = ({ href, children, ...rest }: Record<string, unknown>) => (
+    <a
+      {...(rest as Record<string, unknown>)}
+      href={String(href)}
+      onClick={(e) => {
+        e.preventDefault();
+        const i = t.site.sayfalar.findIndex((x) => `#${x}` === href);
+        if (i >= 0) setSiteSayfa(i);
+      }}
+    >
+      {children as ReactNode}
+    </a>
+  );
+  /* Logo iki zeminde: marka zemininde açık sürüm (örnek logonun koyu dosyası), yüzeyde olağan. */
+  const siteLogo = (acikZemin: boolean) =>
+    logo && urun.trim() === VARSAYILAN_AD ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={logo === ORNEK_LOGO && !acikZemin ? ORNEK_LOGO_BEYAZ : logo} alt={ad} className="canli-site-logo" />
+    ) : (
+      <span className="canli-site-ad">{ad}</span>
+    );
+
   return (
-    <div className="canli-izgara">
-      {/* ---------------------------------------------------- kontrol masası */}
-      <aside className="canli-masa">
+    <div className="canli-duzen">
+      {/* ---------------------------------------------------- kontrol şeridi */}
+      <div className="canli-masa">
         <div className="canli-masa-bas">
           <span className="canli-nokta" aria-hidden />
           <strong>{t.masa}</strong>
           <span className="canli-etiket">{t.canli}</span>
         </div>
         <div className="canli-masa-govde">
-          <Field label={`1 · ${t.ad}`} description={t.adIpucu} htmlFor="canli-ad">
-            <Input id="canli-ad" full value={urun} onChange={(e) => setUrun(e.target.value)} />
-          </Field>
+          <div className="canli-serit-ad">
+            <Field label={`1 · ${t.ad}`} htmlFor="canli-ad">
+              <Input id="canli-ad" full value={urun} onChange={(e) => setUrun(e.target.value)} />
+            </Field>
+          </div>
 
           <div className="flex flex-col gap-2">
             <Label>{`2 · ${t.renk}`}</Label>
@@ -648,142 +810,185 @@ export function CanliOnizleme({ labels: t }: { labels: CanliMetin }) {
 
           <div className="flex flex-col gap-2">
             <Label>{`3 · ${t.temaMenu}`}</Label>
-            <Segmented
-              size="sm"
-              label={t.temaMenu}
-              value={tema === "dark" ? "dark" : "light"}
-              onChange={(v) => setTema(v as ThemeChoice)}
-              options={[
-                { value: "light", label: t.acik },
-                { value: "dark", label: t.koyu },
-              ]}
-            />
-            <Segmented
-              size="sm"
-              label={t.kenarMenusu}
-              value={ray}
-              onChange={(v) => setRay(v as RailChoice)}
-              options={[
-                { value: "narrow", label: t.dar },
-                { value: "wide", label: t.genis },
-              ]}
-            />
+            <span className="flex flex-wrap gap-2">
+              <Segmented
+                size="sm"
+                label={t.temaMenu}
+                value={tema === "dark" ? "dark" : "light"}
+                onChange={(v) => setTema(v as ThemeChoice)}
+                options={[
+                  { value: "light", label: t.acik },
+                  { value: "dark", label: t.koyu },
+                ]}
+              />
+              {/* Ray yalnız panelin: sitede kenar menüsü yok. */}
+              {sekme === "panel" ? (
+                <Segmented
+                  size="sm"
+                  label={t.kenarMenusu}
+                  value={ray}
+                  onChange={(v) => setRay(v as RailChoice)}
+                  options={[
+                    { value: "narrow", label: t.dar },
+                    { value: "wide", label: t.genis },
+                  ]}
+                />
+              ) : null}
+            </span>
           </div>
 
-          <div className="flex flex-col gap-2">
-            <Label>{t.tasi}</Label>
+          <div className="canli-serit-son">
             <code className="canli-kod">{`makePalette("${buyuk(renk)}")`}</code>
+            <Button size="sm" onClick={sifirla}>
+              {t.sifirla}
+            </Button>
           </div>
-
-          <Button size="sm" onClick={sifirla}>
-            {t.sifirla}
-          </Button>
         </div>
-      </aside>
+      </div>
 
-      {/* ------------------------------------------------------------- panel */}
+      {/* ---- SEKMELER: klasör sekmeleri pencerenin üst kenarına oturuyor, aktif olan pencereyle tek
+           gövde. İkon karosu marka renginde (aktifte dolu, ötekinde yıkama), üstte marka rengi şerit. */}
+      <div className="yuz-sekmeleri" style={{ "--sekme-renk": p.accent } as React.CSSProperties}>
+        <Tabs
+          look="folder"
+          label={t.sekme}
+          value={sekme}
+          onChange={(v) => setSekme(v as "panel" | "site")}
+          items={(
+            [
+              ["panel", Layout, t.sekmePanel, `${slug}.app`],
+              ["site", Globe, t.sekmeSite, `${slug}.com`],
+            ] as const
+          ).map(([deger, glif, isim, adres]) => ({
+            value: deger,
+            icon: (
+              <span className="canli-sekme-karo" style={sekme === deger ? { background: p.accent, color: p.accentInk } : { background: p.accentBg }}>
+                <Icon icon={glif} size="sm" weight="bold" />
+              </span>
+            ),
+            label: (
+              <span className="canli-sekme-etiket">
+                <strong>{isim}</strong>
+                <code>{adres}</code>
+              </span>
+            ),
+          }))}
+        />
+      </div>
+
       <div className="canli-pencere">
         <div className="canli-cubuk">
           <span className="canli-pencere-nokta" />
           <span className="canli-pencere-nokta" />
           <span className="canli-pencere-nokta" />
-          <code className="canli-adres">{`${slug}.app`}</code>
+          <code className="canli-adres">{sekme === "panel" ? `${slug}.app` : `${slug}.com`}</code>
         </div>
-        {/* Panelin token'ları BURADA bildiriliyor: içerideki her bileşen
-            sayfanın değil panelin paletini okuyor. */}
-        <div className="canli-panel" style={{ ...paletteVars(p), background: p.page, color: p.ink }}>
-          <AppShell
-            nav={nav}
-            activePath={gorunum}
-            rail={rayDar ? "narrow" : "wide"}
-            linkComponent={RayBaglanti}
-            labels={{ home: urun.trim() || "Marka", primaryNav: t.genelBakis }}
-            railFooter={
-              ray === "free" ? (
-                <RailLink label={dar ? t.genislet : t.daralt} showLabel={!dar} onClick={() => setDar((d) => !d)}>
-                  <Icon icon={SidebarSimple} size="md" />
-                </RailLink>
-              ) : undefined
-            }
-            brand={
-              /* DAR RAY AMBLEM, GENİŞ RAY LOGO · ikisi bir arada değil: logo
-                 zaten amblemi taşıyor, yan yana konduğunda işaret iki kez
-                 çiziliyordu. Ürün adı değiştiyse logo düşüyor, yerine amblem
-                 ve ad geliyor: logo artık o ürünün logosu değil. */
-              <span className="canli-marka">
-                {rayDar ? (
-                  amblem ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={amblem} alt={urun.trim() || "Marka"} className="canli-amblem-gorsel" />
-                  ) : (
-                    <span className="canli-amblem" style={{ background: p.accent, color: p.accentInk }}>
-                      {(urun.trim() || "M").slice(0, 1).toLocaleUpperCase("tr")}
-                    </span>
-                  )
-                ) : logo && urun.trim() === VARSAYILAN_AD ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={logo === ORNEK_LOGO && tema === "dark" ? ORNEK_LOGO_KOYU : logo}
-                    alt={urun.trim()}
-                    className="canli-logo-gorsel"
-                  />
-                ) : (
-                  <>
-                    {amblem ? (
+        {sekme === "panel" ? (
+            <div className="canli-panel" style={{ ...paletteVars(p), background: p.page, color: p.ink }}>
+              <AppShell
+                nav={nav}
+                activePath={gorunum}
+                rail={rayDar ? "narrow" : "wide"}
+                linkComponent={RayBaglanti}
+                labels={{ home: urun.trim() || "Marka", primaryNav: t.genelBakis }}
+                railFooter={
+                  ray === "free" ? (
+                    <RailLink label={dar ? t.genislet : t.daralt} showLabel={!dar} onClick={() => setDar((d) => !d)}>
+                      <Icon icon={SidebarSimple} size="md" />
+                    </RailLink>
+                  ) : undefined
+                }
+                brand={
+                  /* DAR RAY AMBLEM, GENİŞ RAY LOGO · ikisi bir arada değil: logo
+                     zaten amblemi taşıyor, yan yana konduğunda işaret iki kez
+                     çiziliyordu. Ürün adı değiştiyse logo düşüyor, yerine amblem
+                     ve ad geliyor: logo artık o ürünün logosu değil. */
+                  <span className="canli-marka">
+                    {rayDar ? (
+                      amblem ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={amblem} alt={urun.trim() || "Marka"} className="canli-amblem-gorsel" />
+                      ) : (
+                        <span className="canli-amblem" style={{ background: p.accent, color: p.accentInk }}>
+                          {(urun.trim() || "M").slice(0, 1).toLocaleUpperCase("tr")}
+                        </span>
+                      )
+                    ) : logo && urun.trim() === VARSAYILAN_AD ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={amblem} alt="" className="canli-amblem-gorsel" />
+                      <img
+                        src={logo === ORNEK_LOGO && tema === "dark" ? ORNEK_LOGO_KOYU : logo}
+                        alt={urun.trim()}
+                        className="canli-logo-gorsel"
+                      />
                     ) : (
-                      <span className="canli-amblem" style={{ background: p.accent, color: p.accentInk }}>
-                        {(urun.trim() || "M").slice(0, 1).toLocaleUpperCase("tr")}
-                      </span>
+                      <>
+                        {amblem ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={amblem} alt="" className="canli-amblem-gorsel" />
+                        ) : (
+                          <span className="canli-amblem" style={{ background: p.accent, color: p.accentInk }}>
+                            {(urun.trim() || "M").slice(0, 1).toLocaleUpperCase("tr")}
+                          </span>
+                        )}
+                        <span className="truncate">{urun.trim() || "Marka"}</span>
+                      </>
                     )}
-                    <span className="truncate">{urun.trim() || "Marka"}</span>
-                  </>
-                )}
-              </span>
-            }
-            topbar={
-              <div className="canli-topbar">
-                <span className="canli-arama">
-                  <Icon icon={Search} size="xs" aria-hidden />
-                  {t.ara}
-                  <Kbd>⌘K</Kbd>
-                </span>
-                {/* AYARLAR DÜĞMESİ YOK: rayda zaten bir "Ayarlar" satırı var,
-                    ve aynı yere iki kapı açmak menüyü değil kullanıcıyı
-                    bölüyor. Hesap düğmesi kitin `AccountButton`ı. */}
-                <span className="canli-hesap-kap">
-                  <DropdownMenu
-                    align="end"
-                    trigger={<AccountButton name={t.hesapAdi} label={t.hesapMenu} />}
-                    items={[
-                      { kind: "label", label: `${t.hesapAdi} · ${t.hesapPosta}@${slug}.app` },
-                      { label: t.profil },
-                      { label: t.gorunumAyarlari, onSelect: () => setGorunum("/ayarlar") },
-                      { kind: "separator" },
-                      { label: t.cikis, state: "danger" },
-                    ]}
-                  />
-                </span>
-              </div>
-            }
-          >
-            <div className="canli-sayfa">
-              {gorunum === "/hesaplar" ? hesaplar : gorunum === "/ayarlar" ? ayarlar : genel}
-            </div>
-          </AppShell>
+                  </span>
+                }
+                topbar={
+                  <div className="canli-topbar">
+                    <span className="canli-arama">
+                      <Icon icon={Search} size="xs" aria-hidden />
+                      {t.ara}
+                      <Kbd>⌘K</Kbd>
+                    </span>
+                    {/* AYARLAR DÜĞMESİ YOK: rayda zaten bir "Ayarlar" satırı var,
+                        ve aynı yere iki kapı açmak menüyü değil kullanıcıyı
+                        bölüyor. Hesap düğmesi kitin `AccountButton`ı. */}
+                    <span className="canli-hesap-kap">
+                      <DropdownMenu
+                        align="end"
+                        trigger={<AccountButton name={t.hesapAdi} label={t.hesapMenu} />}
+                        items={[
+                          { kind: "label", label: `${t.hesapAdi} · ${t.hesapPosta}@${slug}.app` },
+                          { label: t.profil },
+                          { label: t.gorunumAyarlari, onSelect: () => setGorunum("/ayarlar") },
+                          { kind: "separator" },
+                          { label: t.cikis, state: "danger" },
+                        ]}
+                      />
+                    </span>
+                  </div>
+                }
+              >
+                <div className="canli-sayfa">
+                  {gorunum === "/hesaplar" ? hesaplar : gorunum === "/ayarlar" ? ayarlar : genel}
+                </div>
+              </AppShell>
 
-          {bildirim ? (
-            <div className="canli-toast">
-              <Toast
-                tone="positive"
-                title={bildirim}
-                dismissLabel={t.kapat}
-                onDismiss={() => setBildirim(null)}
-              />
+              {bildirim ? (
+                <div className="canli-toast">
+                  <Toast
+                    tone="positive"
+                    title={bildirim}
+                    dismissLabel={t.kapat}
+                    onDismiss={() => setBildirim(null)}
+                  />
+                </div>
+              ) : null}
             </div>
-          ) : null}
-        </div>
+        ) : (
+          <CanliSite
+            t={t.site}
+            ad={ad}
+            amblem={amblem}
+            logo={siteLogo}
+            palet={sp}
+            sayfa={siteSayfa}
+            onSayfa={setSiteSayfa}
+            linkComponent={SiteBaglanti}
+          />
+        )}
       </div>
 
       <ConfirmDialog

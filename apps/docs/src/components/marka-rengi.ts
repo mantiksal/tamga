@@ -13,7 +13,8 @@ import { useSyncExternalStore } from "react";
  * veriyor.
  */
 
-const VARSAYILAN = "#1e4fd8";
+/* Mor: işaret rengi ondan turkuaza yakın türüyor, iki yüz de ilk karede canlı. */
+const VARSAYILAN = "#7c3aed";
 
 let renk = VARSAYILAN;
 const dinleyiciler = new Set<() => void>();

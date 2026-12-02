@@ -47,11 +47,11 @@ export async function generateMetadata({
      Design System" yazıyordu ve ne olduğunu söyleyen tek satır açıklamaya
      kalıyordu. Bu cümle sayfanın H1'iyle aynı şeyi söylüyor. */
   const baslik = tr
-    ? "Tamga · yönetim panelleri için açık kaynak tasarım sistemi"
-    : "Tamga · an open source design system for admin panels";
+    ? "Tamga · paneller ve siteler için açık kaynak tasarım sistemi"
+    : "Tamga · an open source design system for panels and sites";
   const aciklama = tr
-    ? "Tamga, yönetim panelleri için geliştirilmiş açık kaynak bir tasarım sistemidir. Hazır bileşenleri, ekranları ve temayı markanıza göre özelleştirebilirsiniz."
-    : "Tamga is an open source design system built for admin panels. Its components, ready made screens and theme can be tailored to your brand.";
+    ? "Tamga, paneller ve kamusal siteler için geliştirilmiş açık kaynak bir tasarım sistemidir. Bileşenleri, hazır ekranları ve temayı markanıza göre özelleştirebilirsiniz."
+    : "Tamga is an open source design system built for panels and public sites. Its components, ready made screens and theme can be tailored to your brand.";
   /* Adresler MUTLAK. Göreli `hreflang` ve kanonik yoktu: Google'a /tr ile /en'in
      aynı sayfanın iki dili olduğunu söyleyen bir şey kalmıyordu. */
   const diller = {
@@ -125,7 +125,7 @@ export default async function RootLayout({
         name: "tamga-ui",
         description: lang === "tr"
           ? "Yönetim panelleri için açık kaynak React bileşen kütüphanesi."
-          : "An open source React component library for admin panels.",
+          : "An open source React component library for panels and sites.",
         codeRepository: "https://github.com/mantiksal/tamga",
         programmingLanguage: "TypeScript",
         license: "https://opensource.org/licenses/MIT",

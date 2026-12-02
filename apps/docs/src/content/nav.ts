@@ -1,5 +1,6 @@
 import type { Locale } from "@/i18n/config";
 import counts from "@/content/counts.json";
+import { katmanOf, type Katman } from "@/content/yollar";
 
 /**
  * Sitenin haritası, veri olarak — ve iki dilli.
@@ -173,29 +174,27 @@ const bul = (slug: string) => {
   return p;
 };
 
+/**
+ * TEMELLER: iki katmanın ortak dili (Primer'ın "Shared foundations"ı). Kur, dilin yasalarını
+ * öğren, adlara bak. Panel ve site bunun üstünde iki ayrı yer (yollar.ts → katmanOf).
+ */
+export function temelGruplari(lang: Locale): NavGrubu[] {
+  void lang;
+  return [
+    grup("temel-baslangic", "Başlangıç", "Getting started", [bul("installation")]),
+    /* DİL: fizik neyin yasak olduğunu söylüyor, ötekiler neyin hangi ölçüde olduğunu. */
+    grup("dil", "Dil", "Language", [bul("physics"), bul("motion"), bul("measure"), bul("type")]),
+    /* REFERANS: bir kılavuz değil bir ENVANTER (Nord'un "Core"u). */
+    grup("referans", "Referans", "Reference", [bul("tokens"), bul("tailwind"), bul("icons")]),
+  ];
+}
+
 export function navGruplari(lang: Locale): NavGrubu[] {
   return [
-    /* BAŞLANGIÇ: okuma sırası, alfabe değil. Kur, markanı geçir, sonra dili
-       öğren. Son dördü aynı cinsten şey: dilin yasaları. Fizik neyin yasak
-       olduğunu söylüyor, ötekiler neyin hangi ölçüde olduğunu — o yüzden
-       envanterin (Çekirdek) değil, buranın parçası. */
-    grup("baslangic", "Başlangıç", "Getting started", [
-      bul("installation"),
-      bul("theme"),
-      bul("physics"),
-      bul("motion"),
-      bul("measure"),
-      bul("type"),
-    ]),
-    /* ÇEKİRDEK: sistemin kendisi. Nord'un "Core"u ile aynı ayrım, ve aynı
-       sebeple: bunlar bir kılavuz değil bir ENVANTER. */
-    grup("cekirdek", "Çekirdek", "Core", [
-      bul("tokens"),
-      bul("tailwind"),
-      bul("icons"),
-      bul("blocks"),
-      bul("templates"),
-    ]),
+    /* BAŞLANGIÇ: önce markanı geçir; kurulum ve dilin yasaları Temeller'de. */
+    grup("baslangic", "Başlangıç", "Getting started", [bul("theme")]),
+    /* ÇEKİRDEK: panelin parçaları bir ekranda nasıl birleşiyor. */
+    grup("cekirdek", "Çekirdek", "Core", [bul("blocks"), bul("templates")]),
     /* KILAVUZ: bir işi baştan sona anlatan sayfalar. */
     grup("kilavuz", "Kılavuz", "Guides", [bul("new-panel"), bul("appearance"), bul("list-screen")]),
     /* BİLEŞENLER: 78 satır, tek akordeonun içinde, alfabetik. */
@@ -212,20 +211,46 @@ export function navGruplari(lang: Locale): NavGrubu[] {
  *
  * Sayfanın kendi grubu da buradan çıkıyor (kırıntı yolu onu yazıyor).
  */
-export function okumaSirasi(lang: Locale): { sayfa: DocPage; grup: string }[] {
-  return navGruplari(lang).flatMap((g) => g.sayfalar.map((sayfa) => ({ sayfa, grup: g.baslik[lang] })));
+/**
+ * Bir katmanın menüsü: ray, çekmece ve okuma sırası bunu okur.
+ *
+ * TEMELLER İKİ ALANIN DA MENÜSÜNDE (Primer'ın ray düzeni): başlıkta kendi bağlantısı yok, yani
+ * menüde olmasa ulaşılamazdı. Kurulum alanın Başlangıç'ına, kalanı tek "Temeller" grubuna giriyor.
+ * Temeller'in kendi menüsü yalnız okuma sırası ve kırıntı yolu için (`temelGruplari`).
+ */
+export function gruplarOf(lang: Locale, katman: Katman): NavGrubu[] {
+  if (katman === "temeller") return temelGruplari(lang);
+  const [baslangic, ...kalan] = katman === "site" ? siteGruplari(lang) : navGruplari(lang);
+  const temel = temelGruplari(lang).flatMap((g) => g.sayfalar);
+  const [kurulum, ...ortak] = temel;
+  return [
+    { ...baslangic!, sayfalar: [kurulum!, ...baslangic!.sayfalar] },
+    grup(`${katman}-temeller`, "Temeller", "Foundations", ortak),
+    ...kalan,
+  ];
+}
+
+/** Üç katmanın bütün grupları, okuma sırasıyla: arama ve llms.txt bütün siteyi görsün. */
+export function tumGruplar(lang: Locale): NavGrubu[] {
+  return [...temelGruplari(lang), ...navGruplari(lang), ...siteGruplari(lang)];
+}
+
+export function okumaSirasi(lang: Locale, katman: Katman = "urun"): { sayfa: DocPage; grup: string }[] {
+  const gruplar = gruplarOf(lang, katman);
+  return gruplar.flatMap((g) => g.sayfalar.map((sayfa) => ({ sayfa, grup: g.baslik[lang] })));
 }
 
 /** Bir sayfanın komşuları. Listenin ucunda `undefined` döner: kart çizilmez. */
 export function komsular(lang: Locale, slug: string) {
-  const sira = okumaSirasi(lang);
+  /* Komşu kendi katmanından: panelin son bileşeni sitenin girişine "sonraki" demesin. */
+  const sira = okumaSirasi(lang, katmanOf(slug));
   const i = sira.findIndex((x) => x.sayfa.slug === slug);
   return { onceki: i > 0 ? sira[i - 1] : undefined, sonraki: i >= 0 ? sira[i + 1] : undefined };
 }
 
 /** Kırıntı yolunun ortasındaki grup adı. */
 export function grupAdi(lang: Locale, slug: string): string | undefined {
-  return okumaSirasi(lang).find((x) => x.sayfa.slug === slug)?.grup;
+  return okumaSirasi(lang, katmanOf(slug)).find((x) => x.sayfa.slug === slug)?.grup;
 }
 
 /**
@@ -301,6 +326,7 @@ const PAGES: DocPage[] = [
   c("separator", "Separator", "Gruplama; dekorasyon değil", "Grouping; not decoration"),
   c("sheet", "Sheet", "Yandan girer, bilgi verir", "It enters from the side and informs"),
   c("skeleton", "Skeleton", "Ne geleceğini söyler", "It says what is coming"),
+  c("sortable-board", "Sortable board", "Sütunlar arasında da taşı", "Move between columns too"),
   c("sortable-list", "Sortable list", "Sürükle, ya da klavyeyle taşı", "Drag it, or move it by keyboard"),
   c("sort-header", "Sort header", "Yön oku yalnız sıralı sütunda", "The arrow only on the sorted column"),
   c("sparkline", "Sparkline", "Eksensiz; tek soru: yön ne", "No axes; one question: which way"),
@@ -363,7 +389,82 @@ export function navFor(lang: Locale): DocPage[] {
   return [...PAGES].sort((a, b) => a.title[lang].localeCompare(b.title[lang], lang));
 }
 
-export const ALL_PAGES = [...START, ...PAGES];
+/**
+ * SİTE KATMANI: kamuya açık yüzeylerin bileşenleri (`tamga-ui/site`, ADR-0005). Ayrı bir
+ * ağaçta ve ayrı bir menüde, Primer'ın Product UI / Brand UI ayrımı gibi: panel katmanının
+ * 78 bileşenine karışsalardı panel kuran biri site bileşenini panel bileşeni sanırdı, ve bir
+ * panel site bileşeni kullanmaz.
+ */
+const SITE_START: DocPage = k(
+  "site",
+  ["Giriş", "Siteler, portallar ve durum sayfaları için"],
+  ["Overview", "The layer for sites and portals"],
+);
+
+const SITE_PAGES: DocPage[] = [
+  c("site/anchor-nav", "Anchor nav", "Uzun sayfanın bölümlerine atlayan şerit", "A strip that jumps to a long page's sections"),
+  c("site/bento", "Bento", "Farklı boyda kutuların ızgarası", "A grid of boxes of different sizes"),
+  c("site/before-after", "Before after", "Önce ve sonra, bir kaydırıcıyla", "Before and after, with a slider"),
+  c("site/cta-banner", "CTA banner", "Sayfanın kapanışı", "The page's closing band"),
+  c("site/cta-form", "CTA form", "Tek satırlık form: girdi ve düğme", "A one-line form: an input and a button"),
+  c("site/eyebrow", "Eyebrow", "Küçük eşaralıklı etiket", "A small monospaced label"),
+  c("site/hero", "Hero", "Sayfanın açılışı", "The page's opening"),
+  c("site/river", "River", "Görsel ve metin yan yana, dönüşümlü", "Picture and text side by side, alternating"),
+  c("site/faq", "FAQ", "Sık sorulan sorular, bir sohbet gibi", "Frequently asked questions, as a chat"),
+  c("site/pricing-options", "Pricing options", "Yan yana plan kartları, biri öne çıkan", "Plan cards side by side, one of them featured"),
+  c("site/statistic", "Statistic", "Büyük bir sayı ve neyi saydığı", "A big figure and what it counts"),
+  c("site/testimonial", "Testimonial", "Bir kişinin sözü, adıyla", "Someone's words, with their name"),
+  c("site/pillar", "Pillar", "Bir özelliğin kısa kartı: ikon, başlık, cümle", "A feature's short card: icon, heading, sentence"),
+  c("site/logo-suite", "Logo suite", "Bir sıra logo: bu ekipler kullanıyor", "A row of logos: these teams use it"),
+  c("site/mark-thumb", "Mark thumb", "Küçük resimlerden birini seçmek", "Picking one of several thumbnails"),
+  c("site/section-intro", "Section intro", "Bölümün başlığı ve açıklaması", "A section's heading and lead"),
+  c("site/section", "Section", "Sayfanın bir bölümü: zemin ve sütun", "A page section: ground and column"),
+  c("site/prose", "Prose", "Yazılmış metnin gövdesi", "The body of written text"),
+  c("site/site-footer", "Site footer", "Sitenin altlığı", "The site's footer"),
+  c("site/breakout-banner", "Breakout banner", "İki bölüm arasında bir cümle ve bir eylem", "A sentence and an action between two sections"),
+  c("site/choice-list", "Choice list", "İkonlu dikey seçim", "A vertical choice with icons"),
+  c("site/color-label", "Color label", "Rengi veriden gelen etiket", "A label whose colour comes from data"),
+  c("site/comparison-table", "Comparison table", "Planların yan yana özellik tablosu", "The plans' features side by side"),
+  c("site/count-toggle", "Count toggle", "Sayısı olan, kutlayan buton", "A button with a count that celebrates"),
+  c("site/footnotes", "Footnotes", "Sayfanın dibindeki dipnotlar", "The notes at the page's foot"),
+  c("site/heading-stop", "Heading stop", "Başlık sonundaki kare nokta", "The square stop at a heading's end"),
+  c("site/highlight", "Highlight", "Başlıkta işaretleyici bandı", "A highlighter band in a heading"),
+  c("site/hover-menu", "Hover menu", "Üstüne gelince açılan panel", "A panel that opens on hover"),
+  c("site/label-sticker", "Label sticker", "Eğik etiket", "A tilted label"),
+  c("site/mark-chip", "Mark chip", "Seçilince dolan süzgeç çipi", "A filter chip that fills when picked"),
+  c("site/mark-tabs", "Mark tabs", "Seçilince dolan sekme ya da segment", "Tabs or a segment that fill when picked"),
+  c("site/panel", "Panel", "Kalın yüzey, konuşma kuyruğu", "A heavy surface, a speech tail"),
+  c("site/prompt-bar", "Prompt bar", "İçinde eylem olan tek kutu", "One box with its action inside"),
+  c("site/site-header", "Site header", "Sitenin başlığı, mega menü, telefon menüsü", "The site's header, mega menu, phone menu"),
+  c("site/stage-meter", "Stage meter", "Hangi aşamada", "Which stage it is at"),
+  c("site/stage-track", "Stage track", "Aşamaların geniş hâli, tarihleriyle", "The stages in full, with dates"),
+  c("site/sticker", "Sticker", "Maskot çıkartması", "A mascot sticker"),
+  c("site/timeline", "Timeline", "Dikey zaman çizgisi: yol haritası, neler oldu", "A vertical timeline: roadmap, what happened"),
+  c("site/tile", "Tile", "Eğik ikon karosu", "A tilted icon tile"),
+];
+
+/* Palet girişten hemen sonra: bir siteyi kurarken ilk iş renkleri girmek. */
+const SITE_PALET: DocPage = k(
+  "site/palette",
+  ["Palet", "Birkaç renkten bütün tema"],
+  ["Palette", "A whole theme from a few colours"],
+);
+
+export function siteGruplari(lang: Locale): NavGrubu[] {
+  return [
+    grup("site-baslangic", "Başlangıç", "Getting started", [SITE_START, SITE_PALET]),
+    grup(
+      "site-bilesenler",
+      "Bileşenler",
+      "Components",
+      [...SITE_PAGES].sort((a, b) => a.title[lang].localeCompare(b.title[lang], lang)),
+      true,
+    ),
+  ];
+}
+
+export const ALL_PAGES = [...START, ...PAGES, SITE_START, SITE_PALET, ...SITE_PAGES];
+
 
 export function findPage(slug: string): DocPage | undefined {
   return ALL_PAGES.find((x) => x.slug === slug);

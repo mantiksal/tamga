@@ -43,8 +43,30 @@ export function genelSegment(lang: Locale, slug: string): string {
 
 /** Bir doküman sayfasının adresi. Yol biçimi TEK yerde. */
 export function yol(lang: Locale, slug?: string): string {
-  return slug ? `/${lang}/docs/${genelSegment(lang, slug)}` : `/${lang}`;
+  if (!slug) return `/${lang}`;
+  /* Site bölümü kendi kökünde (`/tr/site/panel`): panel katmanının menüsüne karışmasın diye
+     ayrı bir ağaç. Adları çevrilmiyor, hepsi bileşen ya da tek bir giriş sayfası. */
+  if (katmanOf(slug) === "site") return `/${lang}/${slug}`;
+  return `/${lang}/docs/${genelSegment(lang, slug)}`;
 }
+
+export type Katman = "temeller" | "urun" | "site";
+
+/**
+ * İki katmanın ortak dili ve kurulumu. Adresleri `/docs/` altında kalıyor (verilmiş bağlantılar
+ * kırılmasın); ayrı olan menüleri ve başlıktaki yerleri. Tema bu listede değil: ürün paletini
+ * markalıyor, site katmanının kendi Paleti var.
+ */
+const TEMEL = new Set(["installation", "physics", "motion", "measure", "type", "tokens", "tailwind", "icons"]);
+
+/** Bir sayfanın katmanı: `site` ile başlıyorsa site, ortak dildeyse temeller, değilse panel. */
+export function katmanOf(slug: string): Katman {
+  if (slug === "site" || slug.startsWith("site/")) return "site";
+  return TEMEL.has(slug) ? "temeller" : "urun";
+}
+
+/** Her katmanın kapısı: başlıktaki bağlantının ve kırıntı yolunun kökünün gittiği sayfa. */
+export const KATMAN_GIRIS: Record<Katman, string> = { temeller: "installation", urun: "theme", site: "site" };
 
 /* Ters yön middleware'in ihtiyacı: gelen segment hangi iç sayfa. Harita küçük
    ve build sırasında sabit, o yüzden bir kez kurulup saklanıyor. */

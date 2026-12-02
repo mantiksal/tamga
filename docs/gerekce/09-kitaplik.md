@@ -146,17 +146,24 @@ diyalog da kapanıyordu ve kullanıcının yazdığı form gidiyordu. Diyalogdak
 Select'te de aynısı. Sebep, her katmanın Esc'i `document`ta dinlemesi: tuş
 oraya kadar çıkıyor ve onu duyan herkes kapanıyordu.
 
-Sözleşme artık şu: Esc'i karşılayan katman onu TÜKETİR (`preventDefault` +
-`stopPropagation`), ve `Dialog`/`Sheet` tüketilmiş bir Esc'e
-(`defaultPrevented`) kapanmaz. `useListKeys`, `useDismiss`, `Combobox`,
-`MultiSelect` ve zengin metnin bağlantı kutusu buna uyuyor.
+Sözleşmenin ilk yarısı: Esc'i kendi içinde karşılayan bir kontrol onu TÜKETİR
+(`preventDefault` + `stopPropagation`). `useListKeys`, `Combobox`, `MultiSelect` ve
+zengin metnin bağlantı kutusu buna uyuyor.
 
-`useDismiss` İKİ YERDE DİNLİYOR. Odak kutunun içindeyse kutunun kendisinde: içteki
-bir Select önce davranıyor, tükettiyse takvim açık kalıyor (Esc saat listesini
-kapatır, takvimi değil). Odak dışarıdaysa (Safari bir düğmeye tıklayınca odağı
-`body`ye bırakıyor) `document`ın yakalama evresinde, yani diyaloğun
-dinleyicisinden önce. Aynı düğümdeki iki dinleyicinin sırası kayıt sırasıdır ve
-diyalog hep önce kaydoluyor; `stopPropagation` bunu çözmezdi.
+İkinci yarısı KATMAN YIĞINI (`useEscLayer`, 2026-11-24). `Dialog`, `Sheet`, `useDismiss`'i
+kullanan her açılır katman (menü, popover, takvim, liste), `Tooltip` ve site başlığının telefon
+menüsü açılınca tek bir yığına kaydoluyor; `document`ta tek bir dinleyici var ve Esc yalnız en
+üstteki katmanı kapatıyor. Önceden her katman kendi dinleyicisini kuruyordu ve kimin önce
+çalışacağını kayıt sırası belirliyordu: doküman sitesinin ana sayfasında açık başlayan bir menü
+(`defaultOpen`) `document`ın yakalama evresinde dinlediği için, klavyeyle açılan çekmecenin Esc'ini
+yutuyordu ve çekmece kapanmıyordu. Fareyle açınca dışarı tıklama menüyü önce kapattığı için hata
+yalnız klavyede görünüyordu.
+
+"En üstteki" iki şeyden okunuyor: SONRA AÇILAN üstte, ve aynı anda açılanlarda DOM'da İÇTE olan
+üstte. İkincisi gerekli, çünkü React içtekinin etkisini önce çalıştırıyor: diyaloğun içinde açık
+başlayan bir menüde kayıt sırası ters. Dinleyici kabarma evresinde, yani Esc'i tüketen bir yazı
+kutusu ona hâlâ önce söz alıyor. Sınanması `esc-katman.test.tsx`te: menü, diyalog, popover ve
+çekmecenin birbirinin üstünde ve içinde açıldığı dokuz durum.
 
 `Combobox` kapalı ve boşken Esc'i bırakıyor: tüketecek bir şey kalmadığında tuş
 diyaloğun.

@@ -32,6 +32,17 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: Loc
  */
 const T = {
   tr: {
+    narrowH: "Dar kutuda liste",
+    narrowP: (
+      <>
+        <code>narrow=&quot;list&quot;</code> verilen tablo 600px&apos;ten dar bir kutuda liste satırına
+        döner: <code>data-cell=&quot;primary&quot;</code> hücre önde, <code>status</code> ve{" "}
+        <code>action</code> yanında, öteki hücreler altta gri bir satırda, <code>hidden</code>{" "}
+        düşer. Çıplak sayı orada bir şey demez; birimi <code>data-unit</code> taşır. Ölçü ekran değil
+        kutu (<code>@container</code>): aynı tablo dar bir sütunda da liste olur. Sütunlar arasında
+        karşılaştırılan sayılar için varsayılan <code>scroll</code> kalır.
+      </>
+    ),
     product: "Ürün",
     state: "Durum",
     stock: "Stok",
@@ -132,6 +143,17 @@ const T = {
     ),
   },
   en: {
+    narrowH: "A list in a narrow box",
+    narrowP: (
+      <>
+        Given <code>narrow=&quot;list&quot;</code>, a table in a box narrower than 600px turns into
+        list rows: the <code>data-cell=&quot;primary&quot;</code> cell leads, <code>status</code> and{" "}
+        <code>action</code> sit beside it, every other cell goes on a grey line below, and <code>hidden</code> drops. A bare number means nothing there, so{" "}
+        <code>data-unit</code> carries its unit. The measure is the box, not the screen
+        (<code>@container</code>): the same table becomes a list in a narrow column too. For numbers
+        compared across columns the default stays <code>scroll</code>.
+      </>
+    ),
     product: "Product",
     state: "Status",
     stock: "Stock",
@@ -283,6 +305,53 @@ export default async function Page({ params }: { params: Promise<{ lang: Locale 
         </div>
       </Demo>
       <P>{t.overflow}</P>
+
+      <H2>{t.narrowH}</H2>
+      <Demo labels={dict.demo} align="start" code={`<Table narrow="list">
+  <thead>…</thead>
+  <tbody>
+    <tr>
+      <td data-cell="primary">Blue Train · LP</td>
+      <td data-cell="status"><StatusChip label="${t.inStock}" state="positive" /></td>
+      <td data-unit="${t.stock.toLowerCase()}">12</td>
+    </tr>
+  </tbody>
+</Table>`}>
+        <div className="w-full max-w-sm">
+          <Card>
+            <Table narrow="list">
+              <thead>
+                <tr>
+                  <th>{t.product}</th>
+                  <th>{t.state}</th>
+                  <th className="text-right">{t.stock}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(
+                  [
+                    ["Blue Train · LP", "positive", "12", t.inStock],
+                    ["Kind of Blue · LP", "caution", "2", t.low],
+                  ] as const
+                ).map(([name, tone, stock, label]) => (
+                  <tr key={name}>
+                    <td data-cell="primary">
+                      <span className="font-mono text-body text-ink">{name}</span>
+                    </td>
+                    <td data-cell="status">
+                      <StatusChip label={label} state={tone} />
+                    </td>
+                    <td className="text-right font-mono tabular-nums" data-unit={t.stock.toLowerCase()}>
+                      {stock}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </Card>
+        </div>
+      </Demo>
+      <P>{t.narrowP}</P>
 
       <H2>{t.rules}</H2>
       <Note>{t.noEngine}</Note>

@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Dialog, Icon, Kbd } from "tamga-ui";
 import { Search } from "tamga-ui/icons";
-import { ALL_PAGES, navGruplari } from "@/content/nav";
+import { ALL_PAGES, tumGruplar } from "@/content/nav";
 import { yol } from "@/content/yollar";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
@@ -29,12 +29,14 @@ export function DocsSearch({ lang, dict }: { lang: Locale; dict: Dictionary }) {
   const [vurgu, setVurgu] = useState(0);
   const girdi = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  const listeId = useId();
+  const satirId = (i: number) => `${listeId}-${i}`;
 
   /* Sayfanın hangi grupta olduğu sonuç satırında yazıyor: "Bileşenler" ile
      "Çekirdek" arasındaki fark, aynı adı taşıyan iki sayfayı ayıran tek şey. */
   const grupAdi = useMemo(() => {
     const m = new Map<string, string>();
-    for (const g of navGruplari(lang)) for (const p of g.sayfalar) m.set(p.slug, g.baslik[lang]);
+    for (const g of tumGruplar(lang)) for (const p of g.sayfalar) m.set(p.slug, g.baslik[lang]);
     return m;
   }, [lang]);
 
@@ -70,6 +72,13 @@ export function DocsSearch({ lang, dict }: { lang: Locale; dict: Dictionary }) {
       return () => clearTimeout(t);
     }
   }, [acik]);
+
+  /* Odak kutuda kaldığı için tarayıcı vurgulu satırı kendisi görünür alana getirmiyor. */
+  useEffect(() => {
+    if (acik) document.getElementById(satirId(vurgu))?.scrollIntoView({ block: "nearest" });
+    // satirId her çizimde yeni bir fonksiyon, girdisi listeId sabit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [acik, vurgu]);
 
   function tusGezinme(e: React.KeyboardEvent) {
     if (e.key === "ArrowDown") {
@@ -107,7 +116,7 @@ export function DocsSearch({ lang, dict }: { lang: Locale; dict: Dictionary }) {
         open={acik}
         onClose={() => setAcik(false)}
         title={dict.nav.searchAria}
-        closeLabel={dict.nav.menuKapat}
+        closeLabel={dict.nav.searchKapat}
         size="lg"
       >
         <div className="docs-kit flex flex-col gap-3">
@@ -122,16 +131,28 @@ export function DocsSearch({ lang, dict }: { lang: Locale; dict: Dictionary }) {
             onKeyDown={tusGezinme}
             placeholder={dict.nav.search}
             aria-label={dict.nav.searchAria}
+            /* COMBOBOX: odak kutuda kalıyor, oklar vurguyu taşıyor. `aria-activedescendant` olmadan
+               ekran okuyucu vurgulu satırı duymuyordu; yalnız görülüyordu. */
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={sonuclar.length > 0}
+            aria-controls={listeId}
+            aria-activedescendant={sonuclar[vurgu] ? satirId(vurgu) : undefined}
             data-autofocus
           />
           {sonuclar.length === 0 ? (
-            <p className="docs-search-empty">{dict.nav.searchEmpty}</p>
+            <p className="docs-search-empty" role="status">
+              {dict.nav.searchEmpty}
+            </p>
           ) : (
-            <ul className="docs-search-list">
+            /* `tabIndex={-1}`: kaydırılan liste tarayıcıda kendiliğinden bir sekme durağı oluyordu. */
+            <ul className="docs-search-list" id={listeId} role="listbox" aria-label={dict.nav.searchSonuclar} tabIndex={-1}>
               {sonuclar.map((p, i) => (
-                <li key={p.slug}>
+                <li key={p.slug} id={satirId(i)} role="option" aria-selected={i === vurgu}>
+                  {/* Sekme sırasında değil: satırlar oklarla geziliyor, Tab kutudan kapatma düğmesine gider. */}
                   <Link
                     href={yol(lang, p.slug)}
+                    tabIndex={-1}
                     onClick={() => setAcik(false)}
                     className="docs-search-row"
                     data-vurgu={i === vurgu}

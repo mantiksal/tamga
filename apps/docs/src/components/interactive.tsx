@@ -57,7 +57,7 @@ import {
   RichText,
   TreeSelect,
   type Tone, DateTimePicker,
-  Tag, ColorSwatches, ColorField, SortableList,
+  Tag, ColorSwatches, ColorField, SortableList, SortableBoard, CardHead,
   ColorMark,
   ImageField, LogoTile,
   SelectPanel,
@@ -1848,6 +1848,93 @@ export function SortableListDemo({ lang }: L) {
         {d.order}: {sira.map((i) => i.ad).join(" · ")}
       </p>
       <Switch showLabel label={d.lock} on={kilit} onChange={setKilit} />
+    </div>
+  );
+}
+
+/* PANO: üç sütun, kart hem sütun içinde hem sütunlar arasında. Yayımlandı'ya geçiş onay ister:
+   pano kontrollü, onay gelmeden kart eski yerine döner. */
+const PANO = {
+  tr: {
+    columns: { plan: "Planlandı", yap: "Geliştiriliyor", bitti: "Yayımlandı" } as Record<string, string>,
+    items: { plan: ["Alan adı", "Bakım pencereleri"], yap: ["CSV dışa aktarma", "Koyu tema"], bitti: [] as string[] } as Record<string, string[]>,
+    handle: (ad: string) => `${ad} kartını taşı`,
+    instructions: "Boşluk tutar, yukarı ve aşağı oklar sırayı, sağ ve sol oklar sütunu değiştirir, Boşluk bırakır, Esc vazgeçer.",
+    picked: (ad: string, c: string, s: number, t: number) => `${ad} tutuldu. ${c}, ${t} karttan ${s}.`,
+    moved: (ad: string, c: string, s: number, t: number) => `${ad}: ${c}, ${t} karttan ${s}.`,
+    dropped: (ad: string, c: string, s: number, t: number) => `${ad} bırakıldı. ${c}, ${t} karttan ${s}.`,
+    cancelled: (ad: string) => `Taşıma iptal edildi. ${ad} eski yerinde.`,
+    empty: "Henüz kart yok",
+    confirm: (ad: string) => `${ad} yayımlandı olarak işaretlensin mi?`,
+    yes: "İşaretle",
+    no: "Vazgeç",
+  },
+  en: {
+    columns: { plan: "Planned", yap: "In progress", bitti: "Shipped" } as Record<string, string>,
+    items: { plan: ["Custom domain", "Maintenance windows"], yap: ["CSV export", "Dark mode"], bitti: [] as string[] } as Record<string, string[]>,
+    handle: (name: string) => `Move ${name}`,
+    instructions: "Space picks up, the up and down arrows change the order, left and right change the column, Space drops, Esc cancels.",
+    picked: (name: string, c: string, p: number, t: number) => `${name} picked up. ${c}, ${p} of ${t}.`,
+    moved: (name: string, c: string, p: number, t: number) => `${name}: ${c}, ${p} of ${t}.`,
+    dropped: (name: string, c: string, p: number, t: number) => `${name} dropped. ${c}, ${p} of ${t}.`,
+    cancelled: (name: string) => `Move cancelled. ${name} is back in place.`,
+    empty: "No cards yet",
+    confirm: (name: string) => `Mark ${name} as shipped?`,
+    yes: "Mark it",
+    no: "Cancel",
+  },
+};
+export function SortableBoardDemo({ lang }: L) {
+  const d = PANO[lang];
+  const [pano, setPano] = useState(() =>
+    Object.fromEntries(Object.entries(d.items).map(([c, ks]) => [c, ks.map((ad, i) => ({ key: `${c}${i}`, ad }))])),
+  );
+  const [bekleyen, setBekleyen] = useState<{ key: string; from: string; to: string; order: string[] } | null>(null);
+  const uygula = (m: { key: string; from: string; to: string; order: string[] }) =>
+    setPano((p) => {
+      const kart = p[m.from]!.find((i) => i.key === m.key)!;
+      const sonra = { ...p, [m.from]: p[m.from]!.filter((i) => i.key !== m.key) };
+      const havuz = [...sonra[m.to]!, kart];
+      return { ...sonra, [m.to]: m.order.map((k) => havuz.find((i) => i.key === k)!) };
+    });
+  const ad = bekleyen ? Object.values(pano).flat().find((i) => i.key === bekleyen.key)?.ad ?? "" : "";
+  return (
+    <div className="flex w-full flex-col gap-4">
+      <SortableBoard
+        columns={Object.keys(d.columns).map((k) => ({ key: k, label: d.columns[k]!, items: pano[k]! }))}
+        itemLabel={(i) => i.ad}
+        onMove={(m) => (m.to === "bitti" && m.from !== "bitti" ? setBekleyen(m) : uygula(m))}
+        labels={d}
+        empty={d.empty}
+        renderColumn={(c, list) => (
+          <Card>
+            <CardHead>
+              {c.label} <span className="text-ink-faint">{c.count}</span>
+            </CardHead>
+            {list}
+          </Card>
+        )}
+        renderItem={(item, { handle }) => (
+          <span
+            className="flex items-center gap-3 rounded-card px-3 py-2"
+            style={{ border: "1px solid var(--color-line)", background: "var(--color-shell)" }}
+          >
+            {handle}
+            <span className="text-body font-bold text-ink">{item.ad}</span>
+          </span>
+        )}
+      />
+      {bekleyen ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-small text-ink">{d.confirm(ad)}</span>
+          <Button size="sm" variant="primary" onClick={() => (uygula(bekleyen), setBekleyen(null))}>
+            {d.yes}
+          </Button>
+          <Button size="sm" variant="secondary" onClick={() => setBekleyen(null)}>
+            {d.no}
+          </Button>
+        </div>
+      ) : null}
     </div>
   );
 }

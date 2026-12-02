@@ -49,7 +49,7 @@ const OGELER: GaleriOgesi[] = [
   nav={[{ key: "talep", href: "/talepler", label: "Talepler", icon: TalepIkon }, …]}
   activePath={usePathname()}
   topbar={<UstSerit />}
-  labels={{ home: "Ana sayfa", primaryNav: "Ana gezinme" }}
+  labels={{ home: "Ana sayfa", primaryNav: "Ana gezinme", openMenu: "Menüyü aç", closeMenu: "Menüyü kapat" }}
 >
   {children}
 </AppShell>`,

@@ -100,9 +100,55 @@
       "tr": "Koyuda kaybolan yok",
       "en": "Nothing vanishes in dark"
     },
+    "check:site-katmani": {
+      "tr": "Site katmanı kurallarında",
+      "en": "The site layer keeps its rules"
+    },
     "check:palette": {
       "tr": "Palet 40 renkle denendi",
       "en": "The palette is tried on 40 brands"
+    },
+    "typecheck": {
+      "tr": "Tipler tutuyor",
+      "en": "The types hold"
+    },
+    "ui:build": {
+      "tr": "Kit derleniyor",
+      "en": "The kit builds"
+    },
+    "test": {
+      "tr": "Saf mantık sınanıyor",
+      "en": "Pure logic is tested"
+    },
+    "build": {
+      "tr": "Doküman sitesi derleniyor",
+      "en": "The docs site builds"
     }
+  },
+  "kategori": {
+    "props": "dokuman",
+    "check:names": "ortak",
+    "check:scale": "ortak",
+    "check:docs-i18n": "dokuman",
+    "check:prop-coverage": "dokuman",
+    "check:no-emdash": "dokuman",
+    "check:yorum": "ortak",
+    "check:css": "ortak",
+    "check:physics": "urun",
+    "check:durum-hover": "urun",
+    "check:yuvarlak": "urun",
+    "check:olcu-hizasi": "urun",
+    "check:data-props": "ortak",
+    "check:item-hooks": "urun",
+    "check:kit-class": "ortak",
+    "check:token-parity": "ortak",
+    "check:token-contrast": "ortak",
+    "check:tema-cifti": "urun",
+    "check:site-katmani": "site",
+    "typecheck": "derleme",
+    "ui:build": "derleme",
+    "check:palette": "urun",
+    "test": "derleme",
+    "build": "derleme"
   }
 }

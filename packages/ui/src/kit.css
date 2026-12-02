@@ -555,6 +555,23 @@
     overflow: visible;
   }
 
+  /* AYAR PANELİNİN BANDI VE ŞERİDİ (`SettingsPanel look="band"`). Panel açık bir kart
+     (`tamga-card-open`) ve içeriğini kırpmıyor: zeminli bir şerit kartın yuvarlak köşesinin
+     üstüne biner, köşedeki kenarı silerdi. Köşeyi şerit kendisi taşıyor, tablo başlığının
+     (`.tamga-card .tamga-table thead th`) aynı çaresi. */
+  .tamga-panel-band {
+    background: var(--color-hover);
+    border-bottom: 1px solid var(--color-line);
+    border-start-start-radius: calc(var(--radius-card) - 1px);
+    border-start-end-radius: calc(var(--radius-card) - 1px);
+  }
+  .tamga-panel-foot {
+    background: var(--color-sunk);
+    border-top: 1px solid var(--color-line);
+    border-end-start-radius: calc(var(--radius-card) - 1px);
+    border-end-end-radius: calc(var(--radius-card) - 1px);
+  }
+
   /* section heading sits on the gutter with no box of its own */
   .tamga-head {
     display: flex;

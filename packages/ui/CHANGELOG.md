@@ -5,6 +5,25 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
 
 > 🇹🇷 Türkçe için [tamga.org.tr/tr](https://tamga.org.tr/tr).
 
+## 0.27.0
+
+> A time-only field; a settings panel can carry a title band and a save strip; a linked card can be named; a nav entry can show a picture.
+
+### Added
+
+- **`TimeField`** · a wall-clock time, `HH:MM`, picked in two boxes (hour, minute; AM/PM in
+  12-hour locales), not typed. `step` (15 by default), `min` and `max` inclusive. In place of the
+  browser's `type="time"`, whose picker never opens in Safari or Firefox. Not one long list: the
+  kit's list focuses its first option on open, and a day in 15-minute steps is 96 rows.
+- **`SettingsPanel` `look` and `footer`** · `band` puts the title on a tinted strip with a line
+  under it; `plain`, the default, is unchanged. `footer` is the panel's save strip, laid out to
+  the end: a sunk strip edge to edge with `band`, a ruled row with `plain`.
+- **`Card` `aria-label`, `aria-labelledby`, `aria-describedby`** · a linked card was read out as
+  everything inside it. Reach the anchor, the button or the element; a name not given is not
+  written, so the markup of every existing card is unchanged.
+- **`NavEntry` `image`** · a picture in the icon's place (a project's logo, an avatar), 20px
+  square. `icon` stays required.
+
 ## 0.26.0
 
 > A collapsible row's arrow can point down; a score ring can be thin, for a row of rings inside a card.

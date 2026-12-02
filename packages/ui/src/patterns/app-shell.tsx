@@ -38,6 +38,18 @@ export type NavEntry = {
   label: string;
   icon: ComponentProps<typeof Icon>["icon"];
   /**
+   * A picture drawn in the icon's place: a project's logo, a person's avatar, a workspace's
+   * mark. Anything 20px square, drawn as given (an `<img>`, an `Avatar`). `icon` stays required:
+   * it is the glyph a product draws for the entry wherever the picture is not at hand. The
+   * "you are here" sign of a picture is the row's frame alone, since a picture has no filled
+   * weight to switch to. TR: İkonun yerine çizilen görsel: bir projenin logosu, bir kişinin
+   * avatarı, bir çalışma alanının işareti. 20px kare herhangi bir şey, verildiği gibi çizilir
+   * (bir `<img>`, bir `Avatar`). `icon` zorunlu kalıyor: görselin elde olmadığı her yerde ürünün
+   * giriş için çizdiği glif o. Görselin "buradasın" işareti yalnız satırın çerçevesi, çünkü
+   * görselin geçilecek dolu ağırlığı yok.
+   */
+  image?: ReactNode;
+  /**
    * The group this entry belongs to, already translated. TR: Bu girişin ait olduğu grup, çevrilmiş
    * hâliyle.
    *
@@ -293,7 +305,13 @@ export function AppShell({
                               yok), yani satırı tanıtan şey o · 18px'te bir metin glifi
                               kadar kalıyordu. AĞIRLIK SEÇİLİYKEN DEĞİŞİYOR: seçili glif
                               dolu, ötekiler ince · tasarımın "buradasın" işareti bu. */}
-                          <Icon icon={entry.icon} size="md" weight={isCurrent(entry) ? "fill" : "regular"} />
+                          {entry.image ? (
+                            <span className="flex size-5 shrink-0 items-center justify-center overflow-hidden" data-nav-image>
+                              {entry.image}
+                            </span>
+                          ) : (
+                            <Icon icon={entry.icon} size="md" weight={isCurrent(entry) ? "fill" : "regular"} />
+                          )}
                         </RailLink>
                       ))}
                     </div>

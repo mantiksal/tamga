@@ -56,7 +56,7 @@ import {
   type UploadItem,
   RichText,
   TreeSelect,
-  type Tone, DateTimePicker,
+  type Tone, DateTimePicker, TimeField,
   Tag, ColorSwatches, ColorField, SortableList,
   ColorMark,
   ImageField, LogoTile,
@@ -165,6 +165,8 @@ const D = {
     notBeforeToday: "Bugünden önce olmaz",
     windowStart: "Başlangıç",
     windowEnd: "Bitiş",
+    dayStart: "Mesai başlangıcı",
+    dayEnd: "Mesai bitişi",
     hour: "Saat",
     minute: "Dakika",
     period: "Öğle öncesi/sonrası",
@@ -258,6 +260,8 @@ const D = {
     notBeforeToday: "Not before today",
     windowStart: "Start",
     windowEnd: "End",
+    dayStart: "Workday starts",
+    dayEnd: "Workday ends",
     hour: "Hour",
     minute: "Minute",
     period: "AM/PM",
@@ -1334,6 +1338,30 @@ export function DateTimePickerDemo({ lang }: L) {
       <div className="flex-1">
         <Field label={d.windowEnd}>
           <DateTimePicker locale={locale} value={son} min={bas} onChange={setSon} placeholder={d.pickTime} labels={labels} />
+        </Field>
+      </div>
+    </div>
+  );
+}
+
+/* Mesai saatleri: iki duvar saati, 15 dakikalık adım. Bitiş başlangıçtan önce
+   olamaz · ikincinin `min`i birincinin değeri. */
+export function TimeFieldDemo({ lang }: L) {
+  const d = D[lang];
+  const [bas, setBas] = useState("09:00");
+  const [son, setSon] = useState("18:00");
+  const labels = { hour: d.hour, minute: d.minute, period: d.period };
+  const locale = lang === "tr" ? "tr-TR" : "en-US";
+  return (
+    <div className="flex w-full flex-col gap-3 sm:flex-row">
+      <div className="flex-1">
+        <Field label={d.dayStart}>
+          <TimeField locale={locale} value={bas} onChange={setBas} labels={labels} className="w-full" />
+        </Field>
+      </div>
+      <div className="flex-1">
+        <Field label={d.dayEnd}>
+          <TimeField locale={locale} value={son} min={bas} onChange={setSon} labels={labels} className="w-full" />
         </Field>
       </div>
     </div>

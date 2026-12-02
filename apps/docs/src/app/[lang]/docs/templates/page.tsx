@@ -27,7 +27,9 @@ const T = {
         <code>components/</code> klasörüne bakıyordu, yani kitin en üst seviyedeki ve en çok
         sonuç doğuran API&apos;si doküman sitesinde görünmüyordu. Kiti kuran biri{" "}
         <code>AppShell</code>&apos;in geniş de olabileceğini öğrenemedi ve dar&apos;a mahkûm
-        sandı. Eksiklik sessizdi çünkü kapı da aynı listeye bakıyordu.
+        sandı. Eksiklik sessizdi çünkü kapı da aynı listeye bakıyordu. Menü girişi{" "}
+        <code>image</code> da alır: bir projenin logosu ya da bir kişinin avatarı, ikonun yerinde,
+        20px kare. <code>icon</code> yine zorunlu; görselin elde olmadığı yerde ürünün çizdiği glif o.
       </>
     ),
     nedenH: "Neden ayrı bir katman",
@@ -97,7 +99,13 @@ const T = {
         kişiye mi çalışma alanına mı ait olduğu, onu kimin değiştirebileceğini belirliyor. Bir{" "}
         <code>SettingsPanel</code> bütünüyle bir şeye göre ayarlanıyorsa (bir temanın renkleri
         gibi) bunu başlık satırının öteki ucunda <code>aside</code> ile söyleyin: &ldquo;☀ Açık
-        tema&rdquo;. Eylem değil bir işaret; eylemler panelin gövdesinde durur.
+        tema&rdquo;. Eylem değil bir işaret; eylemler panelin gövdesinde ya da dibindeki{" "}
+        <code>footer</code>&apos;da durur. <code>footer</code> panelin kaydet şeridi: &ldquo;Kaydet&rdquo;
+        düğmesi ve sonucu, sona yaslı. Panel başlığını <code>look</code> ayırır:{" "}
+        <code>plain</code> (varsayılan) başlığı panelin kendi zemininde tutar, <code>band</code> onu
+        altı çizgili, zeminli bir şeride alır ve <code>footer</code>&apos;ı kenardan kenara gömük bir
+        şerit yapar. Çok panelli bir ayar sayfasında her başlık sayfanın öbür ucundan bir bloğun başı
+        olarak okunsun diye.
       </>
     ),
     sihirbazH: "Sihirbaz",
@@ -163,7 +171,10 @@ const T = {
         <code>components/</code>, so the kit&apos;s highest-level and most consequential API was
         invisible on the docs site. Someone setting the kit up never learned that{" "}
         <code>AppShell</code> can also be wide, and assumed it was narrow-only. The gap was
-        silent because the gate read the same list.
+        silent because the gate read the same list. A nav entry also takes an <code>image</code>:
+        a project&apos;s logo or a person&apos;s avatar, in the icon&apos;s place, 20px square.{" "}
+        <code>icon</code> stays required; it is the glyph the product draws where the picture is not
+        at hand.
       </>
     ),
     nedenH: "Why a separate layer",
@@ -235,7 +246,13 @@ const T = {
         belongs to the person or the workspace decides who may change it. When a{" "}
         <code>SettingsPanel</code> as a whole is set for something (a theme&apos;s colours, say),
         say so at the far end of the title row with <code>aside</code>: &ldquo;☀ Light
-        theme&rdquo;. A mark, not an action; actions belong in the panel&apos;s body.
+        theme&rdquo;. A mark, not an action; actions belong in the panel&apos;s body or in the{" "}
+        <code>footer</code> at its foot. <code>footer</code> is the panel&apos;s save strip: the
+        &ldquo;Save&rdquo; button and what came of it, laid out to the end. <code>look</code> sets the
+        title apart: <code>plain</code> (the default) keeps it on the panel&apos;s own ground,{" "}
+        <code>band</code> puts it on a tinted strip with a line under it and makes the{" "}
+        <code>footer</code> a sunk strip edge to edge. For a settings page of many panels, so each
+        title reads as the start of a block from across the page.
       </>
     ),
     sihirbazH: "Wizard",

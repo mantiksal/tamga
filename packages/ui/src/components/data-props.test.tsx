@@ -50,8 +50,10 @@ describe("data-* geçişi", () => {
   });
 
   it("`aria-*` GEÇMİYOR: bileşenin kendi hesapladığı erişilebilir adı ezemesin", () => {
+    /* Örnek `ErrorState`: `Card` adı artık açık bir prop olarak alıyor (bağlantılı kartın kısa
+       adı), yani bu kuralın örneği olamaz. Kural aynı: `data-*` yolu `aria-*` taşımaz. */
     // @ts-expect-error — tip de reddediyor, bu satır onu kanıtlıyor
-    render(<Card aria-label="ezilmiş">gövde</Card>);
+    render(<ErrorState title="Ters gitti" aria-label="ezilmiş" />);
     expect(document.querySelector('[aria-label="ezilmiş"]')).toBeNull();
   });
 

@@ -20,6 +20,9 @@ export function Card({
   href,
   onClick,
   linkComponent: Link,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
+  "aria-describedby": ariaDescribedby,
   children,
   className,
   ...rest
@@ -62,11 +65,31 @@ export function Card({
   onClick?: () => void;
   /** The router's link, so the card does not force a full page load. TR: Yönlendiricinin bağlantısı, kart tam sayfa yüklemeye zorlamasın diye. */
   linkComponent?: ComponentType<{ href: string; className?: string; children?: ReactNode; [k: string]: unknown }>;
+  /**
+   * The card's accessible name. A linked card is read out as everything inside it: a title, a
+   * date, a count and a status run together into one long link name. Give the short name here
+   * ("Weekly report") or point `aria-labelledby` at the card's own title. On a plain card it
+   * names the region only together with `as="section"`. TR: Kartın erişilebilir adı. Bağlantılı
+   * bir kart içindeki her şeyle okunuyor: başlık, tarih, sayı ve durum tek uzun bir bağlantı
+   * adına karışıyor. Kısa adı burada ver ("Haftalık rapor") ya da `aria-labelledby` ile kartın
+   * kendi başlığını göster. Düz bir kartta bölgeyi yalnız `as="section"` ile adlandırır.
+   */
+  "aria-label"?: string;
+  /** The id of the element that names the card, usually its title. TR: Kartı adlandıran öğenin id'si, genelde başlığı. */
+  "aria-labelledby"?: string;
+  /** The id of the element that describes the card: a date, a status. TR: Kartı açıklayan öğenin id'si: bir tarih, bir durum. */
+  "aria-describedby"?: string;
   children: ReactNode;
   className?: string;
   /** `data-*` hooks pass through; nothing else does. TR: `data-*` kancaları geçiyor, başkası değil. */
   [k: `data-${string}`]: unknown;
 }) {
+  /* Verilmeyen ad öznitelik olarak hiç yazılmıyor: eski çıktı birebir aynı kalıyor. */
+  const ad = {
+    ...(ariaLabel ? { "aria-label": ariaLabel } : {}),
+    ...(ariaLabelledby ? { "aria-labelledby": ariaLabelledby } : {}),
+    ...(ariaDescribedby ? { "aria-describedby": ariaDescribedby } : {}),
+  };
   const sinif = cn(
     "tamga-card",
     overflow === "visible" && "tamga-card-open",
@@ -76,11 +99,11 @@ export function Card({
 
   if (href) {
     return Link ? (
-      <Link {...dataProps(rest)} href={href} className={sinif}>
+      <Link {...dataProps(rest)} {...ad} href={href} className={sinif}>
         {children}
       </Link>
     ) : (
-      <a {...dataProps(rest)} href={href} className={sinif}>
+      <a {...dataProps(rest)} {...ad} href={href} className={sinif}>
         {children}
       </a>
     );
@@ -88,14 +111,14 @@ export function Card({
 
   if (onClick) {
     return (
-      <button {...dataProps(rest)} type="button" onClick={onClick} className={cn(sinif, "w-full text-left")}>
+      <button {...dataProps(rest)} {...ad} type="button" onClick={onClick} className={cn(sinif, "w-full text-left")}>
         {children}
       </button>
     );
   }
 
   return (
-    <Tag {...dataProps(rest)} className={sinif}>
+    <Tag {...dataProps(rest)} {...ad} className={sinif}>
       {children}
     </Tag>
   );

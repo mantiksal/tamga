@@ -38,10 +38,15 @@ const T = {
       <>
         <code>ground</code> zemin: <code>page</code> sayfanın kendisi, <code>wash</code> markanın yıkaması,{" "}
         <code>accent</code> markanın vurgusu (beyaz yazı), <code>ink</code> ters yüzey. <code>pad</code> dikey
-        pay: <code>sm</code> bir şerit, <code>md</code> bir bölüm, <code>lg</code> sayfayı açan ya da kapatan
-        bölüm. <code>divider</code> üstte mürekkep çizgi, aynı zeminden iki bölüm birleşince. <code>as</code>{" "}
-        etiket: <code>section</code>, <code>div</code>, <code>header</code>, <code>footer</code>,{" "}
-        <code>article</code>.
+        pay: <code>none</code>, <code>sm</code> bir şerit, <code>md</code> bir bölüm, <code>lg</code> sayfayı açan
+        ya da kapatan bölüm; pay akışkan ve üç token&apos;dan gelir (<code>--site-sec-sm</code>,{" "}
+        <code>--site-sec-md</code>, <code>--site-sec-lg</code>), site kendi ritmini verebilir. <code>padTop</code>{" "}
+        ve <code>padBottom</code> bir yanı ayrı seçer: boşluğu zaten taşıyan bir açılışın altında üst pay{" "}
+        <code>none</code>. <code>divider</code> iki bölümün birleştiği yerde mürekkep çizgi: <code>true</code> ya da{" "}
+        <code>top</code> üstte, <code>bottom</code> altta, <code>both</code> ikisi (bir bant). <code>id</code> sayfa
+        içi bağlantının hedefi; <code>aria-label</code> ya da <code>aria-labelledby</code> bölgenin adı;{" "}
+        <code>style</code> yalnız zemin için. <code>as</code> etiket: <code>section</code>, <code>div</code>,{" "}
+        <code>header</code>, <code>footer</code>, <code>article</code>.
       </>
     ),
     kurallar: "Kurallar",
@@ -69,10 +74,15 @@ const T = {
       <>
         <code>ground</code> is the ground: <code>page</code> the page itself, <code>wash</code> the brand&apos;s
         wash, <code>accent</code> the brand&apos;s accent (white text), <code>ink</code> the inverse surface.{" "}
-        <code>pad</code> is the vertical padding: <code>sm</code> a strip, <code>md</code> a section,{" "}
-        <code>lg</code> a section that opens or closes the page. <code>divider</code> puts an ink line above,
-        when two sections of the same ground meet. <code>as</code> is the tag: <code>section</code>,{" "}
-        <code>div</code>, <code>header</code>, <code>footer</code>, <code>article</code>.
+        <code>pad</code> is the vertical padding: <code>none</code>, <code>sm</code> a strip, <code>md</code> a
+        section, <code>lg</code> a section that opens or closes the page; it is fluid and comes from three tokens
+        (<code>--site-sec-sm</code>, <code>--site-sec-md</code>, <code>--site-sec-lg</code>), so a site can set
+        its own rhythm. <code>padTop</code> and <code>padBottom</code> pick one side alone: <code>none</code> on
+        top under a hero that already carries the space. <code>divider</code> is an ink line where two sections
+        meet: <code>true</code> or <code>top</code> above, <code>bottom</code> below, <code>both</code> (a band).{" "}
+        <code>id</code> is the target of an in-page link; <code>aria-label</code> or <code>aria-labelledby</code>{" "}
+        the region&apos;s name; <code>style</code> for the ground only. <code>as</code> is the tag:{" "}
+        <code>section</code>, <code>div</code>, <code>header</code>, <code>footer</code>, <code>article</code>.
       </>
     ),
     kurallar: "Rules",
@@ -97,8 +107,8 @@ export default async function Page({ params }: { params: Promise<{ lang: Locale 
   <SectionIntro title="…" lead="…" />
   <div className="grid gap-8 sm:grid-cols-3">…</div>
 </Section>
-<Section ground="wash" divider>…</Section>
-<Section ground="ink" pad="lg">…</Section>`}
+<Section ground="wash" divider="both" id="ozellikler">…</Section>
+<Section ground="ink" pad="lg" padTop="none">…</Section>`}
       >
         <BrandSahne labels={dict.brand} align="stretch" pad="sm">
           <KucukMasa genislik={840}>
@@ -106,7 +116,7 @@ export default async function Page({ params }: { params: Promise<{ lang: Locale 
               <Section wrap={720}>
                 <SectionIntro align="start" as="h3" title={t.b1} lead={t.b1l} leadSize="md" />
               </Section>
-              <Section ground="wash" wrap={720} divider>
+              <Section ground="wash" wrap={720} divider="both" id="orn-yikama">
                 <SectionIntro align="start" as="h3" title={t.b2} lead={t.b2l} leadSize="md" />
               </Section>
               <Section ground="ink" pad="lg" wrap={720}>

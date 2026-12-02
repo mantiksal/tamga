@@ -5,6 +5,22 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
 
 > 🇹🇷 Türkçe için [tamga.org.tr/tr](https://tamga.org.tr/tr).
 
+## 0.29.0
+
+> A section's padding is fluid and set per side; it can be linked to and named; its divider can run below or on both sides.
+
+### Added
+
+- **`Section` `padTop`, `padBottom`, `pad="none"`** · one side's padding on its own, or none: under a
+  hero that already carries the space, around a legal page's own rhythm. The three sizes are now
+  fluid tokens, `--site-sec-sm`, `--site-sec-md` (48 to 72px) and `--site-sec-lg` (72 to 112px),
+  that a site overrides to set its own rhythm.
+- **`Section` `divider="bottom"` and `"both"`** · the ink line below, or above and below for a
+  band; `true` is still the line above.
+- **`Section` `id`, `aria-label`, `aria-labelledby`, `style`** · a section can be the target of an
+  in-page link and name its region without a wrapper; `style` reaches the ground, for a custom
+  colour or a background image.
+
 ## 0.28.0
 
 > A second layer, for websites: `tamga-ui/site` and `tamga-ui/site.css`, 39 pieces and a palette generator, on the same tokens as the product layer. Documented under "Web Siteleri" at tamga.org.tr; the reasoning in `docs/adr/0005-brand-katmani.md`.

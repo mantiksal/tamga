@@ -5,7 +5,7 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
 
 > 🇹🇷 Türkçe için [tamga.org.tr/tr](https://tamga.org.tr/tr).
 
-## Unreleased
+## 0.28.0
 
 > A second layer, for websites: `tamga-ui/site` and `tamga-ui/site.css`, 39 pieces and a palette generator, on the same tokens as the product layer. Documented under "Web Siteleri" at tamga.org.tr; the reasoning in `docs/adr/0005-brand-katmani.md`.
 

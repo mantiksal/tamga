@@ -123,6 +123,14 @@
     "build": {
       "tr": "Doküman sitesi derleniyor",
       "en": "The docs site builds"
+    },
+    "check:changelog": {
+      "tr": "Her yeni ad sürüm notunda",
+      "en": "Every new name is in the release note"
+    },
+    "check:assets": {
+      "tr": "Her genel dosyanın kaynağı yazılı",
+      "en": "Every public file has its source written"
     }
   },
   "kategori": {
@@ -149,6 +157,8 @@
     "ui:build": "derleme",
     "check:palette": "urun",
     "test": "derleme",
-    "build": "derleme"
+    "build": "derleme",
+    "check:changelog": "ortak",
+    "check:assets": "dokuman"
   }
 }

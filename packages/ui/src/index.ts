@@ -61,6 +61,7 @@ export { Combobox, type ComboOption } from "./components/combobox.js";
 export { PhoneField, countryForTimeZone } from "./components/phone-field.js";
 export { FileUpload, type UploadItem } from "./components/file-upload.js";
 export { DatePicker, Calendar, type DateISO, type DateRange, DateTimePicker, type DateTimeISO } from "./components/date-picker.js";
+export { TimeField, type TimeISO } from "./components/time-field.js";
 
 /* --- display ----------------------------------------------------------- */
 export { Avatar, AvatarStack } from "./components/avatar.js";

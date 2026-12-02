@@ -81,8 +81,19 @@ export function ScoreRing({
   showLabel = true,
   tone,
   display,
+  look = "raised",
   ...rest
 }: ScoreProps & {
+  /**
+   * `raised` the kit's ring: a thick arc on an edged, shadowed disc, a reading that stands alone.
+   * `thin` a fine arc round a hole tinted in the tone, no edge and no shadow: for a row of rings
+   * set inside a card (a report's category scores), where five raised discs read as five
+   * buttons. TR: `raised` kitin halkası: kenarlı ve gölgeli bir diskte kalın yay, tek başına
+   * duran bir okuma. `thin` tonun açık rengine boyanmış bir deliğin çevresinde ince yay, kenar
+   * ve gölge yok: bir kartın içindeki halka sırası için (bir raporun kategori puanları); orada
+   * beş kabarık disk beş düğme gibi okunuyordu.
+   */
+  look?: "raised" | "thin";
   /**
    * The text inside the ring, when the whole number is not what the product says ("66,3" in the
    * caller's locale). The arc still follows `value`. Omitted, the rounded value. TR: Halkanın
@@ -103,7 +114,7 @@ export function ScoreRing({
   return (
     <div {...dataProps(rest)} className="tamga-ring-wrap">
       <div
-        className="tamga-ring"
+        className={look === "thin" ? "tamga-ring tamga-ring-thin" : "tamga-ring"}
         role="img"
         aria-label={label}
         style={

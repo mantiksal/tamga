@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
-import { SettingsTemplate } from "./settings-template.js";
+import { SettingsPanel, SettingsTemplate } from "./settings-template.js";
 
 /**
  * İÇERİK SÜTUNU DARALABİLMELİ. `flex-1` tek başına "kalan yeri kapla" der,
@@ -32,5 +32,27 @@ describe("SettingsTemplate · içerik sütunu", () => {
     const sutun = document.querySelector("[data-settings-state] > nav + div");
     expect(sutun).not.toBeNull();
     expect(sutun?.classList.contains("min-w-0")).toBe(true);
+  });
+});
+
+/* BANT VE ŞERİT EKLEME: varsayılan panel birebir eski çıktı, bantlı panel başlığı şeritte. */
+describe("SettingsPanel · look ve footer", () => {
+  it("varsayılan panelin sınıfı ve yapısı değişmedi", () => {
+    const { container } = render(<SettingsPanel title="Profil">gövde</SettingsPanel>);
+    const panel = container.querySelector("section")!;
+    expect(panel.className).toBe("tamga-card tamga-card-open tamga-gutter py-4");
+    expect(panel.querySelector(".tamga-panel-band")).toBeNull();
+    expect(panel.querySelector("[data-panel-footer]")).toBeNull();
+  });
+  it("bantta başlık şeritte, kaydet şeridi dipte", () => {
+    const { container } = render(
+      <SettingsPanel title="Profil" look="band" footer={<button>Kaydet</button>}>
+        gövde
+      </SettingsPanel>,
+    );
+    const panel = container.querySelector("section")!;
+    expect(panel.querySelector(".tamga-panel-band h3")!.textContent).toBe("Profil");
+    expect(panel.lastElementChild!.className).toContain("tamga-panel-foot");
+    expect(panel.lastElementChild!.textContent).toBe("Kaydet");
   });
 });

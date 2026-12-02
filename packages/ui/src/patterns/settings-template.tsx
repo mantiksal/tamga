@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { cn } from "../lib/cn.js";
 import { SkeletonPanel } from "../components/skeleton.js";
 import {
   Busy,
@@ -157,6 +158,8 @@ export function SettingsPanel({
   description,
   inheritedFrom,
   aside,
+  look = "plain",
+  footer,
   children,
 }: {
   title: string;
@@ -165,23 +168,36 @@ export function SettingsPanel({
   inheritedFrom?: string;
   /**
    * At the far end of the title row: what the whole panel is set for, like "☀ Light theme" on a
-   * theme's colours. A mark of the panel, not an action; actions belong in the panel's body. TR:
-   * Başlık satırının öteki ucunda: bütün panelin neye göre ayarlandığı, bir temanın renklerinde
-   * "☀ Açık tema" gibi. Panelin bir işareti, eylem değil; eylemler panelin gövdesinde durur.
+   * theme's colours. A mark of the panel, not an action; actions belong in the panel's body or its
+   * `footer`. TR: Başlık satırının öteki ucunda: bütün panelin neye göre ayarlandığı, bir temanın renklerinde
+   * "☀ Açık tema" gibi. Panelin bir işareti, eylem değil; eylemler panelin gövdesinde ya da
+   * `footer`ında durur.
    */
   aside?: ReactNode;
+  /**
+   * How the title is set apart. `plain` (the default, unchanged) puts the title on the panel's
+   * own ground. `band` puts it on a tinted strip with a line under it, the body below on its own
+   * padding: for a settings page of many panels, where each title has to read as the start of
+   * a block from across the page. TR: Başlığın nasıl ayrıldığı. `plain` (varsayılan, değişmedi)
+   * başlığı panelin kendi zemininde tutar. `band` onu altı çizgili, zeminli bir şeride alır,
+   * gövde kendi boşluğuyla altında: çok panelli bir ayar sayfası için, her başlığın sayfanın
+   * öbür ucundan bir bloğun başı olarak okunması gerektiğinde.
+   */
+  look?: "plain" | "band";
+  /**
+   * The panel's save strip, at its foot: the "Save" button and what came of it ("Saved"). Laid
+   * out to the end, the way a form's actions sit. With `look="band"` it is a sunk strip edge to
+   * edge; with `plain`, a ruled row under the body. TR: Panelin kaydet şeridi, dibinde: "Kaydet"
+   * düğmesi ve sonucu ("Kaydedildi"). Sona yaslı, bir formun eylemleri gibi. `look="band"` ile
+   * kenardan kenara gömük bir şerit; `plain` ile gövdenin altında çizgili bir satır.
+   */
+  footer?: ReactNode;
   children: ReactNode;
 }) {
-  return (
-    /* `tamga-card-open`: panel KIRPMIYOR. `.tamga-card`ın `overflow: hidden`ı
-       kartın kenarına yakın duran her yükselen kontrolün 2px sert kaydırmasını
-       kesiyordu — seçili bir segment ya da bir renk kutusu kenardan eksik
-       görünüyor, hover'da 3px'e çıkınca daha da eksiliyordu. Bir ayar panelinin
-       içinde tablo yok, yani kırpmaya ihtiyacı da yok. */
-    <section
-      className="tamga-card tamga-card-open tamga-gutter py-4"
-      data-panel={title}
-    >
+  const band = look === "band";
+  /* Başlık ve açıklama: düz görünümde panelin kendi zemininde, bantta şeridin içinde. */
+  const bas = (
+    <>
       {/* BAŞLIK BİR BASAMAK BÜYÜK. `text-body` idi ve panelin gövde metniyle
           aynı boydaydı: bir ayar bloğunun başlığı, altındaki açıklamadan
           ayrılmıyordu. Açıklama da `text-caption`tan `text-small`a çıktı —
@@ -202,7 +218,33 @@ export function SettingsPanel({
       {description ? (
         <p className="mt-1 text-small leading-relaxed text-ink-soft">{description}</p>
       ) : null}
-      <div className="mt-4">{children}</div>
+    </>
+  );
+  return (
+    /* `tamga-card-open`: panel KIRPMIYOR. `.tamga-card`ın `overflow: hidden`ı
+       kartın kenarına yakın duran her yükselen kontrolün 2px sert kaydırmasını
+       kesiyordu — seçili bir segment ya da bir renk kutusu kenardan eksik
+       görünüyor, hover'da 3px'e çıkınca daha da eksiliyordu. Bir ayar panelinin
+       içinde tablo yok, yani kırpmaya ihtiyacı da yok. */
+    <section
+      className={cn("tamga-card tamga-card-open", band ? undefined : "tamga-gutter py-4")}
+      data-panel={title}
+      data-look={band ? "band" : undefined}
+    >
+      {band ? <div className="tamga-panel-band tamga-gutter py-4">{bas}</div> : bas}
+      <div className={band ? "tamga-gutter py-6" : "mt-4"}>{children}</div>
+      {footer ? (
+        <div
+          data-panel-footer
+          className={
+            band
+              ? "tamga-panel-foot tamga-gutter flex flex-wrap items-center justify-end gap-3 py-4"
+              : "mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-line pt-4"
+          }
+        >
+          {footer}
+        </div>
+      ) : null}
     </section>
   );
 }

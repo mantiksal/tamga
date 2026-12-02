@@ -1,4 +1,4 @@
-import { DatePickerDemo, DatePickerMinDemo, DateTimePickerDemo } from "@/components/interactive";
+import { DatePickerDemo, DatePickerMinDemo, DateTimePickerDemo, TimeFieldDemo } from "@/components/interactive";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { PageHead, H2, P, Note } from "@/components/prose";
@@ -92,6 +92,18 @@ const T = {
         cevap; onu geçir.
       </>
     ),
+    saatH: "Yalnız saat",
+    saatP: (
+      <>
+        <code>TimeField</code> bir duvar saati: gün yok, dilim yok, değer <code>&quot;09:30&quot;</code>{" "}
+        gibi 24 saatlik <code>HH:MM</code>. Bir mesai başlangıcı, bir odak bloğunun bitişi. Saat ve
+        dakika <strong>iki kutu</strong>, tek uzun liste değil: 15 dakikalık bir gün 96 satır eder ve
+        18:00 arayan kişi 00:00&apos;dan kaydırırdı. Dakika adımı <code>step</code>, varsayılan 15.{" "}
+        <code>min</code> ve <code>max</code> dahil; dışarısı sunulmaz, saat değişimi aralığa kısılır.
+        Izgara dışı kayıtlı bir dakika (<code>09:07</code>) yuvarlanmaz, seçeneklere eklenir. Tarayıcının{" "}
+        <code>type=&quot;time&quot;</code>&apos;ı yerine: Safari ve Firefox&apos;ta seçici hiç açılmıyor.
+      </>
+    ),
     related: "İlgili",
     rel: (
       <>
@@ -166,6 +178,19 @@ const T = {
         <em>instant</em>, offset included.
       </>
     ),
+    saatH: "Time only",
+    saatP: (
+      <>
+        <code>TimeField</code> is a wall clock: no day, no zone, the value a 24-hour{" "}
+        <code>HH:MM</code> like <code>&quot;09:30&quot;</code>. A workday start, the end of a focus
+        block. Hour and minute are <strong>two boxes</strong>, not one long list: a day in 15-minute
+        steps is 96 rows, and someone after 18:00 would scroll from 00:00. The minute step is{" "}
+        <code>step</code>, 15 by default. <code>min</code> and <code>max</code> are inclusive; what lies
+        outside is not offered, and an hour change is clamped into range. A stored minute off the grid
+        (<code>09:07</code>) is not rounded; it is added to the options. In place of the browser&apos;s{" "}
+        <code>type=&quot;time&quot;</code>, whose picker never opens in Safari or Firefox.
+      </>
+    ),
     related: "Related",
     rel: (
       <>
@@ -218,9 +243,22 @@ export default async function Page({ params }: { params: Promise<{ lang: Locale 
       </Demo>
       <Note>{t.ssr}</Note>
 
+      <H2>{t.saatH}</H2>
+      <P>{t.saatP}</P>
+      <Demo labels={dict.demo} align="start" code={`<TimeField
+  locale="${lang}-${lang === "tr" ? "TR" : "US"}"
+  value={start}
+  onChange={setStart}
+  labels={{ hour: "…", minute: "…", period: "…" }}
+/>
+<TimeField value={end} min={start} step={15} … />`}>
+        <TimeFieldDemo lang={lang} />
+      </Demo>
+
       <H2>Props</H2>
       <Props of="DatePicker" lang={lang} />
       <Props of="DateTimePicker" lang={lang} />
+      <Props of="TimeField" lang={lang} />
 
       <H2>{t.related}</H2>
       <P>{t.rel}</P>

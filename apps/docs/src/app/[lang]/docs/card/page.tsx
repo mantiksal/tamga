@@ -78,6 +78,15 @@ const T = {
         birlikte götürür.
       </>
     ),
+    ad: (
+      <>
+        <strong>Bağlantılı kartın adı kısa olmalı.</strong> <code>href</code> alan kart içindeki her
+        şeyle okunur: başlık, tarih, sayı ve durum tek uzun bir bağlantı adına karışır. Kısa adı{" "}
+        <code>aria-label</code> ile ver ya da <code>aria-labelledby</code> ile kartın kendi
+        başlığını göster; tarih ve durum <code>aria-describedby</code> ile açıklama olur. Verilmeyen
+        ad hiç yazılmaz.
+      </>
+    ),
     head: (
       <>
         <code>CardHead</code> üç sınıfı birden ister (<code>head</code> · <code>gutter</code> ·{" "}
@@ -140,6 +149,15 @@ const T = {
         document structure, not a presentation choice: a card is usually a{" "}
         <strong>section</strong>. Tell the component which element you need; writing the class
         by hand takes the <code>overflow</code> guard away with it.
+      </>
+    ),
+    ad: (
+      <>
+        <strong>A linked card needs a short name.</strong> A card with <code>href</code> is read out
+        as everything inside it: a title, a date, a count and a status run together into one long
+        link name. Give the short name with <code>aria-label</code>, or point{" "}
+        <code>aria-labelledby</code> at the card&apos;s own title; the date and status become a
+        description with <code>aria-describedby</code>. A name not given is not written.
       </>
     ),
     head: (
@@ -226,6 +244,7 @@ export default async function Page({ params }: { params: Promise<{ lang: Locale 
       <Note>{t.head}</Note>
       <Note>{t.overflow}</Note>
       <Note>{t.element}</Note>
+      <Note>{t.ad}</Note>
 
       <H2>Props</H2>
       <Props of="Card" lang={lang} etiketli />

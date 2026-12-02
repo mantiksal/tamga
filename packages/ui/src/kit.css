@@ -276,6 +276,15 @@
 }
 
 @layer base {
+  /* KÂĞITTA AÇIK BASILAN BÖLÜM (`Collapsible printOpen`): gövdenin `hidden`'ı ekranda kalır,
+     baskıda kalkar. Bu katmanda, çünkü Tailwind'in `[hidden] { display: none !important }`'u da
+     burada: katmanlı bir !important'ı ancak aynı katmanda özgüllük yener (ölçüldü,
+     2026-10-22). */
+  @media print {
+    .tamga-collapsible[data-print-open] > [hidden] {
+      display: block !important;
+    }
+  }
 
   body {
     background: var(--color-shell);
@@ -548,6 +557,23 @@
      Gerekçe: docs/gerekce/10-kit-css.md */
   .tamga-card-open {
     overflow: visible;
+  }
+
+  /* AYAR PANELİNİN BANDI VE ŞERİDİ (`SettingsPanel look="band"`). Panel açık bir kart
+     (`tamga-card-open`) ve içeriğini kırpmıyor: zeminli bir şerit kartın yuvarlak köşesinin
+     üstüne biner, köşedeki kenarı silerdi. Köşeyi şerit kendisi taşıyor, tablo başlığının
+     (`.tamga-card .tamga-table thead th`) aynı çaresi. */
+  .tamga-panel-band {
+    background: var(--color-hover);
+    border-bottom: 1px solid var(--color-line);
+    border-start-start-radius: calc(var(--radius-card) - 1px);
+    border-start-end-radius: calc(var(--radius-card) - 1px);
+  }
+  .tamga-panel-foot {
+    background: var(--color-sunk);
+    border-top: 1px solid var(--color-line);
+    border-end-start-radius: calc(var(--radius-card) - 1px);
+    border-end-end-radius: calc(var(--radius-card) - 1px);
   }
 
   /* section heading sits on the gutter with no box of its own */
@@ -4146,6 +4172,22 @@
     justify-content: center;
     width: 58%;
   }
+  /* İNCE HALKA · kartın içindeki halka sırası için: kenar ve gölge yok, yay ince,
+     delik tonun açık rengine boyanıyor ve sayı tonun koyusuyla yazılıyor. Kabarık
+     disk tek başına bir okuma; yan yana beşi beş düğme gibi duruyordu. */
+  .tamga-ring-thin {
+    border: 0;
+    box-shadow: none;
+    background: conic-gradient(var(--ring-renk) var(--ring-yay), var(--color-line) 0);
+  }
+  .tamga-ring-thin .tamga-ring-ic {
+    width: 82%;
+    height: 82%;
+    border: 0;
+    background: color-mix(in oklab, var(--ring-renk) 14%, var(--color-shell));
+    color: color-mix(in oklab, var(--ring-renk) 50%, var(--color-ink));
+    font-weight: 900;
+  }
   .tamga-ring-etiket {
     font-size: var(--text-small);
     font-weight: var(--weight-strong);
@@ -4557,14 +4599,11 @@
     background: var(--color-sunk);
   }
 
+  /* Dolu hücrelerin hepsi tek renk: `tone` verildiyse onun işaret rengi, yoksa vurgu. Son hücre
+     artık açık tonda değil (2026-11-24): 3'te 1'lik kotada tek soluk hücre dolu okunmuyordu. */
   .tamga-progress-blok[data-dolu] {
     border-color: var(--color-edge-strong);
-    background: var(--color-accent);
-  }
-
-  /* SON DOLU HÜCRE AÇIK TONDA: "burada duruyoruz" diyen tek işaret. */
-  .tamga-progress-blok[data-son] {
-    background: var(--color-accent-soft);
+    background: var(--tamga-progress-blok-dolu, var(--color-accent));
   }
 
   /* PARÇALI DAĞILIM: tek yol, paylara bölünmüş. Paylar arasındaki çizgi
@@ -4580,6 +4619,10 @@
 
   .tamga-progress-split > span + span {
     border-left: 1.5px solid var(--color-edge-strong);
+  }
+  /* BOŞ PAY RAYIN ZEMİNİ: kalan kapasite bir renk değil, boşluk. */
+  .tamga-progress-split > span[data-empty] {
+    background: var(--color-sunk);
   }
 
   .tamga-progress-lejant {
@@ -4825,10 +4868,14 @@
   }
   /* SATIR İÇİ UYARIDA KARE BAŞLIĞIN İÇİNDE: 20 piksel, başlıkla aynı satırda ortalı;
      gövde başlığın metniyle hizalı başlıyor (kare + boşluk kadar içeride). */
+  /* Satır içi uyarının başlığı gövdeden ayrı okunur: 16 px, yarı kalın. Gövde boyu ve
+     kalınlığındayken başlık ile açıklama tek paragraf gibi okunuyordu (2026-11-11). */
   .tamga-alert:not([data-look]) .tamga-alert-baslik {
     display: flex;
     align-items: flex-start;
     gap: 8px;
+    font-size: var(--text-subhead);
+    font-weight: var(--weight-label);
   }
   .tamga-alert:not([data-look]) .tamga-alert-baslik > .tamga-alert-tile {
     width: 20px;

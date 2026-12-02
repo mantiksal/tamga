@@ -51,3 +51,18 @@ describe("ScoreMeter · scale", () => {
     expect(container.querySelector(".tamga-meter-adlar > [data-on]")!.textContent).toBe("A+ 95–100");
   });
 });
+
+/* İNCE HALKA bir kartın içindeki sıra için; varsayılan kabarık disk değişmiyor. */
+describe("ScoreRing · look", () => {
+  it("varsayılan kabarık: ince sınıf yok", () => {
+    const { container } = render(<ScoreRing value={93} label="Puan 93" />);
+    expect(container.querySelector(".tamga-ring")!.className).not.toMatch(/tamga-ring-thin/);
+  });
+  it("thin: ince sınıf, yay ve ton yine değerden", () => {
+    const { container } = render(<ScoreRing value={93} label="Puan 93" look="thin" />);
+    const ring = container.querySelector<HTMLElement>(".tamga-ring")!;
+    expect(ring.className).toMatch(/\btamga-ring-thin\b/);
+    expect(ring.style.getPropertyValue("--ring-yay")).toBe(`${93 * 3.6}deg`);
+    expect(ring.style.getPropertyValue("--ring-renk")).not.toBe("");
+  });
+});

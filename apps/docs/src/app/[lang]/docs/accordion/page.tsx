@@ -1,4 +1,5 @@
 import { AccordionDemo, CollapsibleControlledDemo } from "@/components/interactive";
+import { Collapsible } from "tamga-ui";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { PageHead, H2, P, Note } from "@/components/prose";
@@ -69,6 +70,17 @@ const T = {
         kararı her çağrı yerinde tekrar almak olurdu.
       </>
     ),
+    caretH: "Okun yönü",
+    caretP: (
+      <>
+        <code>caret=&quot;side&quot;</code> (›, açılınca aşağı döner) sayfanın bir bölümü içindir.{" "}
+        <code>caret=&quot;down&quot;</code> (⌄, açılınca yukarı döner) uzun bir listenin satırı
+        içindir: ok &quot;bu satırın altında daha fazlası var&quot; der, bir raporun denetim
+        satırları gibi.
+      </>
+    ),
+    caretA: "Bir bölüm",
+    caretB: "Listede bir satır",
     kontrolH: "Açık durumu ürün tutuyor",
     kontrolP: (
       <>
@@ -129,6 +141,16 @@ const T = {
         would be the same decision taken again at every call site.
       </>
     ),
+    caretH: "Which way the arrow points",
+    caretP: (
+      <>
+        <code>caret=&quot;side&quot;</code> (›, turning down when open) is for a section of a page.{" "}
+        <code>caret=&quot;down&quot;</code> (⌄, turning up when open) is for a row in a long list:
+        the arrow says &quot;more below this row&quot;, the way a report&apos;s audit rows read.
+      </>
+    ),
+    caretA: "A section",
+    caretB: "A row in a list",
     kontrolH: "The product holds the open state",
     kontrolP: (
       <>
@@ -170,6 +192,20 @@ export default async function Page({ params }: { params: Promise<{ lang: Locale 
       </Demo>
 
       <P>{t.kiliklar}</P>
+
+      <H2>{t.caretH}</H2>
+      <P>{t.caretP}</P>
+      <Demo labels={dict.demo} align="start" code={`<Collapsible title="…" caret="side">…</Collapsible>
+<Collapsible title="…" caret="down">…</Collapsible>`}>
+        <div className="flex w-full flex-col gap-3">
+          <Collapsible title={t.caretA} caret="side">
+            {t.caretA}
+          </Collapsible>
+          <Collapsible title={t.caretB} caret="down">
+            {t.caretB}
+          </Collapsible>
+        </div>
+      </Demo>
 
       <H2>{t.kontrolH}</H2>
       <P>{t.kontrolP}</P>

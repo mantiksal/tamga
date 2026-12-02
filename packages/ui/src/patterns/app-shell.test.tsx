@@ -215,3 +215,25 @@ describe("AppShell · banner", () => {
     expect(container.querySelector(".tamga-app-banner")).toBeNull();
   });
 });
+
+/* GİRİŞİN GÖRSELİ: verilince ikonun yerinde, verilmeyince ikon aynen. */
+describe("AppShell · image", () => {
+  it("görsel ikonun yerine çiziliyor", () => {
+    render(
+      <AppShell
+        nav={[
+          { key: "a", href: "/a", label: "Proje A", icon: Search, image: <img alt="" src="/a.png" data-logo /> },
+          { key: "b", href: "/b", label: "Proje B", icon: Search },
+        ]}
+        activePath="/a"
+        labels={LABELS}
+      >
+        <p>gövde</p>
+      </AppShell>,
+    );
+    const a = document.querySelector('[data-nav="a"]')!;
+    expect(a.querySelector("[data-nav-image] [data-logo]")).not.toBeNull();
+    expect(a.querySelector("svg")).toBeNull();
+    expect(document.querySelector('[data-nav="b"] [data-nav-image]')).toBeNull();
+  });
+});

@@ -1,5 +1,5 @@
 {
-  "_": "Son yayının (HEAD) dışa verdiği adlar; yayında yeniden dondurulur (check-changelog --dondur).",
+  "_": "Son yayının (npm 0.27.0 = main) dışa verdiği adlar; yayında yeniden dondurulur (check-changelog --dondur).",
   "adlar": [
     "Accordion",
     "AccountButton",
@@ -131,6 +131,7 @@
     "Textarea",
     "ThemeCards",
     "ThemeToggle",
+    "TimeField",
     "TimelineStrip",
     "Toast",
     "ToastViewport",

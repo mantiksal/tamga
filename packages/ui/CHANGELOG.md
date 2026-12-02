@@ -142,15 +142,119 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   selected while dragging.
 - **The mark colour on a dark page** opens up, so it does not sink into the ground (ADR-0005).
 
-## 0.23.4
+## 0.27.0
 
-> A detail page's identity line can hold a link.
+> A time-only field; a settings panel can carry a title band and a save strip; a linked card can be named; a nav entry can show a picture.
+
+### Added
+
+- **`TimeField`** · a wall-clock time, `HH:MM`, picked in two boxes (hour, minute; AM/PM in
+  12-hour locales), not typed. `step` (15 by default), `min` and `max` inclusive. In place of the
+  browser's `type="time"`, whose picker never opens in Safari or Firefox. Not one long list: the
+  kit's list focuses its first option on open, and a day in 15-minute steps is 96 rows.
+- **`SettingsPanel` `look` and `footer`** · `band` puts the title on a tinted strip with a line
+  under it; `plain`, the default, is unchanged. `footer` is the panel's save strip, laid out to
+  the end: a sunk strip edge to edge with `band`, a ruled row with `plain`.
+- **`Card` `aria-label`, `aria-labelledby`, `aria-describedby`** · a linked card was read out as
+  everything inside it. Reach the anchor, the button or the element; a name not given is not
+  written, so the markup of every existing card is unchanged.
+- **`NavEntry` `image`** · a picture in the icon's place (a project's logo, an avatar), 20px
+  square. `icon` stays required.
+
+## 0.26.0
+
+> A collapsible row's arrow can point down; a score ring can be thin, for a row of rings inside a card.
+
+### Added
+
+- **`Collapsible` `caret`** · which way the arrow points while closed. `side` (›, turning down
+  when open) for a section of a page, the default and unchanged. `down` (⌄, turning up) for a
+  row in a long list, where the arrow says "more below this row", the way a report's audit rows
+  read. One glyph per direction; the arrow still turns, it does not swap.
+- **`ScoreRing` `look`** · `raised` is the kit's ring, an edged and shadowed disc, the default and
+  unchanged. `thin` is a fine arc round a hole tinted in the tone, with no edge and no shadow,
+  for rings set side by side inside a card (a report's category scores): five raised discs read
+  as five buttons.
+
+## 0.25.0
+
+> A dialog can carry the product's band above its title; a detail page's title can be drawn as the product marks it.
+
+### Added
+
+- **`Dialog` `hero`** · a slot above the title, edge to edge and outside the scrolling body: a
+  filled strip, a picture, the product's own mark on its offer window. Not a second title; the
+  question stays in the title, and the band stays put when the body scrolls. Left out, nothing
+  is drawn. A gate test holds the band above the title and outside the scroll area.
+- **`DetailTemplate` `titleMark`** · the title as the product marks it: a sign before the name,
+  the name in its own colour. Drawn in the `h1` instead of `title`; `title` stays the plain text
+  and is still required.
+
+## 0.24.1
+
+> Tab stays in the window opened from a drawer; a page section's heading sits under the page's.
+
+### Fixed
+
+- **A focus trap leaves Tab to the layer that has focus.** Since 0.24.0 a dialog opened from a
+  sheet is portalled to the body, outside the sheet's DOM; the sheet's trap took focus to be
+  "outside" and pulled it to its close button on every Tab. Now a trap stays out when focus sits
+  in another open layer; it takes over again once that layer closes. A gate test holds a dialog
+  inside a sheet.
+- **`SectionHead size="lg"` is a step under the page title.** It was `--text-display` (30px),
+  bigger than `PageBand`'s `--text-display-sm` (24px) `h1` above it; it is `--text-title` (18px)
+  now, still in the display face and extrabold, above a card's 16px strip.
+
+## 0.24.0
+
+> A capacity bar has an empty share; page sections are real sections; a dialog stays put inside a lifted card.
+
+### Added
+
+- **`Progress` `split` share `empty`** · the unfilled capacity: drawn in the track's own ground,
+  not a colour, and left out of the legend. A capacity bar had to paint its empty part as a grey
+  "neutral" share, which read as full.
+- **`SectionHead` `id` and `level`** · `id` goes to the heading element, so a
+  `<section aria-labelledby>` can name itself by it; `level` sets the heading to 2, 3 or 4.
+  `size="lg"` is now an `h2` by default (it was an `h3`): a page's section under the band's
+  `h1` skipped a level. `base` stays an `h3`, `sub` stays a non-heading. No product used `lg`.
+- **`Select` `id`** · the trigger's id, for a `Field`'s `htmlFor`: the label names the select
+  and a click on it focuses the trigger. The default width stays `w-56` (a select standing
+  alone); the comment that said otherwise now says what the code does: in a grid or a drawer
+  give `w-full`.
+- **`Popover` `open` and `onOpenChange`** · controlled use: the product holds whether the panel is
+  open and hears every change (trigger, Escape, click away, close control), so a panel can
+  close when one of its rows is picked. Uncontrolled use is unchanged.
+- **`ListRow` `linkComponent`** · the router's link for `href`, the same contract as `Link` and
+  `Card`: an in-app row no longer reloads the page.
+- **`RadioGroup` option `disabled` has a look** · the mark takes the group's disabled drawing
+  (dashed edge, sunk ground, no shadow) and the label fades; the button was already closed but
+  drew like an open one.
+- **`AuthTemplate width="wide"`.** The form column at 32rem instead of 24rem, for a form whose
+  answers sit side by side.
+- **`Collapsible printOpen`.** On paper the body prints open even when the section is closed on
+  screen, for a report's folded groups.
 
 ### Changed
 
 - **`DetailTemplate`'s `subtitle` takes a node, not only a string.** A part of the identity line
   can now be a link, such as a property's address opening the site in a new tab. A string works
   as before.
+- **`WizardTemplate`'s step title is extrabold.** Headings read heavier than the copy under them.
+- **An inline `Alert`'s title is `--text-subhead` (16px) and semibold.** At body size and weight, title and
+  text read as one paragraph.
+
+### Fixed
+
+- **`Dialog`, `ConfirmDialog` and `Sheet` render in `document.body`.** A full-screen layer is
+  `fixed`, and a `fixed` element is placed against an ancestor that has a `transform`. Opened
+  inside a card that lifts on hover (`tamga-card-live`), the dialog fell into the card; moving the
+  pointer onto it dropped the card and threw the dialog back to the screen, so it flickered open and
+  shut. The layer is now portalled to the body wherever it is written; it is drawn only once the
+  component is mounted, so a dialog open on the first paint hydrates without a mismatch.
+- **`Progress look="blocks"` paints every filled cell in one colour and takes `tone`.** The last
+  filled cell was a pastel; a capacity of one in three read as a single washed-out cell. `data-son`
+  stays as a hook.
 
 ## 0.23.3
 
@@ -483,7 +587,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   for a button that closes a paragraph. `start` stays the default (the title's first line).
 - **`DetailTab` `count`** · the number beside a tab's label ("Events 2"), drawn with the same
   counter as `Tabs`.
-
 
 ### Changed
 
@@ -1312,7 +1415,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   promising a scale it cannot deliver. It also lost its end marker by default (`mark` turns it
   back on), because in a column of sparklines it repeats on every row.
 
-
 - **The form family now matches the design reference.** Nine components, and each change answers a
   complaint someone actually had: the combobox now **bolds the matched letters** in each option, so
   a long list shows you why a row is in it; the date picker's cells are a 36px grid with a framed
@@ -1328,7 +1430,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   Number input keeps its own rule: while the field has focus it shows **what you typed**, and
   formats only on blur. Formatting mid-keystroke moves the caret out from under the cursor, which is
   how "1.500" becomes "1.5001" — measured, not imagined.
-
 
 - **The table and list family now matches the design reference.** `SortHeader` draws a neutral
   two-way glyph on sortable columns that are not sorted, and keeps the **direction** arrow for the
@@ -1347,7 +1448,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   `LogView` gained level badges and dashed row rules: 13px mono at a 1.7 line height, a fixed
   78px timestamp column, and a badge whose **slot** is fixed width while the badge hugs its text,
   so the message column starts at the same place on every line.
-
 
 - **The overlay family now matches the design reference.** `Dialog` enters instead of appearing:
   160ms, opacity plus a scale from .98 (it settles, it does not grow), with the scrim fading
@@ -1368,7 +1468,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   the label is bound with `aria-describedby` to a copy that is always in the DOM — a screen
   reader reads the description the moment focus lands, while the bubble may not be open yet.
 
-
 - **The shell family now matches the design reference.** `Tabs` underlines the active tab with
   **3px** sitting on the strip's own rule rather than a 1px line the same weight as it. The rail's
   active row takes an accent **wash**: hover and active were both the surface colour, so the only
@@ -1388,7 +1487,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   as independent of each other. `RadioGroup` stays a separate component for a separate job — it
   is a form field, with a label, help text and an error line; this is a toolbar control.
 
-
 - **The design's own kit was read section by section — all 96 of them.** Six reference files
   (actions, form, data, feedback, layout, extras), each section compared against its page and its
   component. What came out of it is in the entries above and below; the ones that changed
@@ -1398,7 +1496,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   `SquarePicker`) were documented in prose with no live example on the page — the one thing a
   screen built out of **pictures instead of words** cannot be explained without. Its page opens
   with the real thing now.
-
 
 - **An accordion is a stack of cards, and the open one rises.** Every section used to be a row
   inside one surface, separated by rules, and which one was open could only be read from the
@@ -1410,7 +1507,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   separate line rather than part of the title), a line under it, and no closing rule, because
   the container sets the page's rhythm.
 
-
 - **Avatars are brand tiles now.** They were grey-on-grey with one 3px corner at every size. The
   **corner grows with the size** (4 · 5 · 7 · 8) — at 24px an 8px corner turns the square towards
   a circle, and at 56 a 4px corner leaves it sharp — the edge is 1.5px like every other pressed
@@ -1420,7 +1516,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
 
   `ErrorState` is **centred** and its retry is the primary button: the block replaces a section
   rather than being pinned to its left edge, and in that state the screen offers nothing else.
-
 
 - **`Code` is the dark block it was drawn as.** It was a light surface with a copy button parked
   in its corner, over the first line. It is now the inverse surface in both themes, with a strip
@@ -1433,7 +1528,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   left border is gone: the comment above it had said "the tone is the wash, not the left rule"
   for a long time while the rule kept drawing it.
 
-
 - **The form family, the same way.** A failing field is **washed**, not only outlined: with four
   fields in a form the eye was hunting for the bad one along the edges. Its error line carries a
   filled warning glyph, because colour alone is not a mark. And **disabled is a different object,
@@ -1443,7 +1537,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   `Select` options can carry a `hint`, the quiet second value on the right of a row ("2-3 days",
   "₺49"): under the label it doubles the list's height, and what is being read is still one
   choice.
-
 
 - **The action family went through the reference one section at a time.** `IconButton` has three
   sizes — 30, 40 and 50 — and **the corner grows with the size** (5 · 7 · 8), because one radius
@@ -1459,7 +1552,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   ones are filled dark, and an outlined current step read as one of the empty ones ahead of it.
   `Kbd` is layered now (1.5px edge, 2px base) — in this kit depth is the mark of what can be
   pressed, and a shortcut describes something to press.
-
 
 - **Measured against the reference, component by component.** `Segmented` is 7px around the well
   and 5px around each button (it was 6 and 4), pads 6×14, and keeps **full ink on the unselected
@@ -1482,7 +1574,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
 
   **The slider's handle sits on its rail.** WebKit aligns the thumb to the TOP of a track with an
   explicit height rather than centring it, so the square hung below the rail by half its height.
-
 
 - **The default brand is `#1E4FD8`.** The palette generator's reference brand was already this
   blue, but the default theme still shipped the older, greyer `#2069c9` — so a product that picked
@@ -2149,8 +2240,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   wins. `/` is now an instance of that rule rather than an exception to it, and the special case is
   gone.
 
-
-
 ### Added
 
 - **Every list-taking component now passes per-item attributes.** Anything an item object carries
@@ -2183,8 +2272,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   the right one, because at rest nothing looks wrong. Positioning the surface closes the whole class:
   an escaping element can now travel no further than the surface it lives in.
 
-
-
 Two gaps that products had been paying for, both found by a gate that asks a product not to
 hand-write a kit class. Each one had pushed a caller off the component entirely.
 
@@ -2215,8 +2302,6 @@ hand-write a kit class. Each one had pushed a caller off the component entirely.
   rail and left behind everything the template brings. The field is flat rather than a nested list
   of groups, for two reasons: nesting would have been a breaking change, and a nested shape makes an
   empty group possible. Here a heading exists only if an entry has one.
-
-
 
 **A step now has an identity of its own.** `Steps` took a plain `readonly string[]`, so a step was
 nothing but its translated label. Two consequences followed, and both were silent.

@@ -13,6 +13,8 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      URUN_ADLARI: ${{ secrets.URUN_ADLARI }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -24,4 +26,8 @@ jobs:
       # Yereldeki kurulumun sessizce farklı olması, "bende çalışıyordu"nun en
       # yaygın sebebi.
       - run: pnpm install --frozen-lockfile
+      # Ürün adı listesi depoda değil (public); `check:names` gerçek listeyi bu secret'tan okur.
+      # Secret yoksa (çatal, dış PR) örnek listeye düşer ve bunu söyler; ana depoda secret durur.
+      - if: ${{ env.URUN_ADLARI != '' }}
+        run: printf '%s' "$URUN_ADLARI" > scripts/urun-adlari.json
       - run: pnpm verify

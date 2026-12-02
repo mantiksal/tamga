@@ -51,6 +51,8 @@ const U = {
     temaKoyu: "Koyu tema",
     anaSayfa: "Ana sayfa",
     anaGezinme: "Ana gezinme",
+    menuAc: "Menüyü aç",
+    menuKapat: "Menüyü kapat",
     hesap: "Ada Yılmaz",
     nav: {
       pano: "Pano",
@@ -73,6 +75,8 @@ const U = {
     temaKoyu: "Dark theme",
     anaSayfa: "Home",
     anaGezinme: "Primary navigation",
+    menuAc: "Open menu",
+    menuKapat: "Close menu",
     hesap: "Ada Yılmaz",
     nav: {
       pano: "Dashboard",
@@ -171,7 +175,7 @@ export function Uygulama({
       linkComponent={DurmusBaglanti}
       topbar={<UstSerit lang={lang} />}
       banner={banner}
-      labels={{ home: u.anaSayfa, primaryNav: u.anaGezinme }}
+      labels={{ home: u.anaSayfa, primaryNav: u.anaGezinme, openMenu: u.menuAc, closeMenu: u.menuKapat }}
     >
       {children}
     </AppShell>

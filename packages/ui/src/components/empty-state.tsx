@@ -301,7 +301,9 @@ export function EmptyState({
       <div {...dataProps(rest)} className={cn("flex flex-col overflow-hidden", className)}>
         <div className="flex flex-1 flex-col sm:flex-row sm:items-stretch">
           <div className="tamga-art-well tamga-art-stage tamga-art-floor sm:border-b-0">{figure}</div>
-          <div className="flex min-w-0 flex-1 flex-col gap-7 px-6 py-7 sm:flex-row sm:items-center sm:justify-between sm:gap-10 sm:px-9 sm:py-9">
+          {/* EYLEM METNİN ALTINDA, yanında değil: yan yana dururken başlık ve açıklama kartın yarısına
+              sıkışıp üç satıra kırılıyordu. */}
+          <div className="flex min-w-0 flex-1 flex-col justify-center gap-6 px-6 py-7 sm:px-9 sm:py-9">
             <div className="min-w-0">{words}</div>
             {action ? (
               <div className="flex shrink-0 flex-wrap items-center gap-3">{action}</div>

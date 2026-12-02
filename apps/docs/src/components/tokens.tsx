@@ -52,6 +52,7 @@ const SIRA = [
   "murekkep",
   "cizgi",
   "aksan",
+  "isaret",
   "durum",
   "gezinme",
   "grafik",
@@ -80,6 +81,10 @@ const BASLIK: Record<string, { tr: [string, string]; en: [string, string] }> = {
   aksan: {
     tr: ["Aksan", "Markanın değiştiği yer. Yedi token, iki temada."],
     en: ["Accent", "Where the brand changes. Seven tokens, in two themes."],
+  },
+  isaret: {
+    tr: ["İşaret", "Yalnız site katmanı: seçim ve \"buradasın\" bununla dolar. Panel katmanı okumaz; asla düğme olmaz."],
+    en: ["Mark", "Site layer only: a selection and \"you are here\" fill with it. The app layer never reads it; never a button."],
   },
   durum: {
     tr: ["Durum", "Marka değil ANLAM taşıyorlar: kırmızı her panelde aynı şeyi demeli."],

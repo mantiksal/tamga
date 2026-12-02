@@ -11,7 +11,7 @@ import { SkeletonOptions, SkeletonPanel } from "./skeleton.js";
 import { Kbd } from "./display.js";
 import { Segmented } from "./segmented.js";
 import { Button } from "./button.js";
-import { useDismiss, useFocusTrap, useListKeys } from "./a11y.js";
+import { useDismiss, useEscLayer, useFocusTrap, useListKeys } from "./a11y.js";
 import { MiniButton } from "./button.js";
 import { useScrollLock } from "../lib/scroll-lock.js";
 import { toBody, useMounted } from "../lib/to-body.js";
@@ -606,26 +606,24 @@ export function Tooltip({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [konum, placement]);
 
+  /* Esc bir ipucunu da kapatır: odak tetikleyicide kaldığı için klavye kullanan birinin başka çıkışı
+     yok. Yığında, çünkü diyaloğun içindeki bir ipucu açıkken ilk Esc diyaloğu değil ipucunu kapatmalı. */
+  useEscLayer(konum !== null, kapat, sarmal);
+
   /* Kaydırma ya da yeniden boyutlanma ipucunun altından tetikleyiciyi çekiyor;
      o an kapanması, yanlış yerde durmasından iyi. */
   useEffect(() => {
     if (!konum) return;
-    /* Esc bir ipucunu da kapatır: ekranı kapatan kabarcık, klavye kullanan
-       biri için bir engel · ve odak tetikleyicide kaldığı için başka çıkışı
-       yok. */
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && kapat();
     /* Dokunmatikte fare çekilmiyor: kabarcık başka yere dokununca kapanıyor. */
     const disari = (e: PointerEvent) => {
       if (!sarmal.current?.contains(e.target as Node)) kapat();
     };
     window.addEventListener("scroll", kapat, true);
     window.addEventListener("resize", kapat);
-    document.addEventListener("keydown", esc);
     document.addEventListener("pointerdown", disari);
     return () => {
       window.removeEventListener("scroll", kapat, true);
       window.removeEventListener("resize", kapat);
-      document.removeEventListener("keydown", esc);
       document.removeEventListener("pointerdown", disari);
     };
   }, [konum, kapat]);
@@ -921,13 +919,8 @@ function DialogShell({
   /* Aynı kaçak `Dialog`da da vardı: odak hapsediliyor ama arkadaki sayfa
      kayıyordu. Kullanıcı etkileşemediği bir şeyi kaydırabiliyordu. */
   useScrollLock(open);
-  useEffect(() => {
-    if (!open) return;
-    /* İçerideki açık bir katmanın (takvim, liste) tükettiği Esc diyaloğu kapatmıyor. */
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && onClose();
-    document.addEventListener("keydown", esc);
-    return () => document.removeEventListener("keydown", esc);
-  }, [open, onClose]);
+  /* Esc yalnız en üstteki katmanı kapatıyor: içerideki açık bir takvim ya da liste önce kapanır. */
+  useEscLayer(open, onClose, panel);
 
   if (!open) return null;
   /* Tam ekranda dış kenar boşluğu YOK: 24 piksel, bir tuvalden çalınan 24

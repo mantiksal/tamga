@@ -1,5 +1,5 @@
 import SAYILAR from "@/content/counts.json";
-import { navGruplari } from "@/content/nav";
+import { tumGruplar } from "@/content/nav";
 import { SITE } from "@/content/site";
 import { yol } from "@/content/yollar";
 
@@ -12,7 +12,7 @@ import { yol } from "@/content/yollar";
 export const dynamic = "force-static";
 
 export function GET() {
-  const bolumler = navGruplari("en").map((grup) => {
+  const bolumler = tumGruplar("en").map((grup) => {
     const satirlar = grup.sayfalar
       .map((sayfa) => `- [${sayfa.title.en}](${SITE}${yol("en", sayfa.slug)}): ${sayfa.blurb.en}`)
       .join("\n");
@@ -21,7 +21,7 @@ export function GET() {
 
   const govde = `# Tamga Design System
 
-> An open source design system for admin panels, by Mantıksal. ${SAYILAR.bilesen} components, ${SAYILAR.token} tokens and ${SAYILAR.ikon} icons in one npm package (tamga-ui, MIT).
+> An open source design system in two parts, by Mantıksal: Product UI for software products (${SAYILAR.bilesen} components, tamga-ui) and Website UI for websites (${SAYILAR.siteBilesen} components, tamga-ui/site). ${SAYILAR.token} shared tokens and ${SAYILAR.ikon} icons in one npm package (MIT).
 
 - Docs: ${SITE}/en (Turkish: ${SITE}/tr)
 - Source: https://github.com/mantiksal/tamga

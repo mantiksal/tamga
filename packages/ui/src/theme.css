@@ -353,6 +353,13 @@
   --color-accent-active: #0427b2;
   --color-accent-ink: #fdfcfa; /* white ink on the fill, 6.47:1 TR: dolgunun üstünde beyaz mürekkep, 6.47:1 */
   --color-accent-line: #12245c; /* link text, focus ring, thin marks TR: bağlantı metni, odak halkası, ince işaretler */
+  /* SİTE KATMANININ İŞARET RENGİ: "buradasın, bunu seçtin, buna bak". Panel katmanında hiçbir
+     bileşen okumuyor (orada seçim çerçeveyle); `tamga-ui/site` seçili kontrolü bununla doldurur.
+     Eylem rengiyle (accent) ayrı, çünkü bir sitede eylem ile seçim iki ayrı renk konuşur.
+     Asla düğme olmaz. ADR-0005. TR: mark colour, site layer only */
+  --color-mark: #12245c;
+  --color-mark-ink: #fdfcfa; /* text on the mark TR: işaretin üstündeki yazı */
+  --color-mark-bg: #dce9fb; /* the mark's wash, for an info surface TR: işaretin yıkaması, bilgi yüzeyi için */
   /* SEÇİLİ SATIRIN ZEMİNİ MAVİ, ve neredeyse nötrdü. #ecedf3'ün chroma'sı
      0.008 · yani seçili satır, hover'daki satırdan yalnız bir tık açıktı ve
      "seçili" ile "farenin altında" gözle ayrılmıyordu. Tasarımın kendi değeri

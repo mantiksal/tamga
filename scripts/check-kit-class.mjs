@@ -32,6 +32,8 @@ const ROOT = new URL("..", import.meta.url).pathname;
 const CSS = [
   join(ROOT, "packages/ui/src/kit.css"),
   join(ROOT, "packages/ui/src/theme.css"),
+  /* Site katmanının sınıfları (ADR-0005); yalnız tamga-ui/site bileşenleri kullanır. */
+  join(ROOT, "packages/ui/src/site.css"),
 ];
 const SCAN = [join(ROOT, "packages/ui/src"), join(ROOT, "apps/docs/src")];
 

@@ -40,6 +40,7 @@ export { RadioGroup } from "./components/radio-group.js";
 export { Switch } from "./components/switch.js";
 export { Segmented } from "./components/segmented.js";
 export { SortableList } from "./components/sortable-list.js";
+export { SortableBoard } from "./components/sortable-board.js";
 export { Tabs, TabPanel, type TabItem } from "./components/tabs.js";
 export { RichText, type RichTextFormat } from "./components/rich-text.js";
 export { TreeSelect, type TreeNode } from "./components/tree-select.js";

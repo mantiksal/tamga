@@ -5,6 +5,143 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
 
 > 🇹🇷 Türkçe için [tamga.org.tr/tr](https://tamga.org.tr/tr).
 
+## 0.28.0
+
+> A second layer, for websites: `tamga-ui/site` and `tamga-ui/site.css`, 39 pieces and a palette generator, on the same tokens as the product layer. Documented under "Web Siteleri" at tamga.org.tr; the reasoning in `docs/adr/0005-brand-katmani.md`.
+
+### Added
+
+- **The site layer, `tamga-ui/site`** · components for the public faces of a product (a marketing
+  site, a portal, a status page), set apart from the product layer by one law: a selection fills
+  with the brand's **mark colour** and sits, where the product layer draws a selection as an edge.
+  Styles in `tamga-ui/site.css`, classes `.tamga-site-*`; the product layer never reads the mark
+  colour, and a product screen never uses this layer. The first pieces:
+  - **`makeBrandPalette`** and **`brandPaletteCss`** · a two-theme token set from a site's few
+    colours (action, mark, ground, swatches), measured; a colour is nudged only when the text on
+    it would not read, and the `notes` say so.
+  - **`SiteHeader`** · the site's header: logo, pages, a mega menu (`HoverMenu`), a language menu
+    and the phone menu; `tone` page or accent.
+  - **`SiteFooter`** · the site's footer in columns, with the mark and the small print.
+  - **`Hero`** · the page's opening on the brand ground: the one `h1`, a lead, the main
+    interaction; `layout` centred or split with `art`.
+  - **`SectionIntro`** · a section's heading and lead, centred or at the start.
+  - **`CTABanner`** · the page's closing band on the brand ground: a last heading, a sentence,
+    the actions, a sticker beside them.
+  - **`Panel`** · the layer's heavy surface: a 2px edge and a 6px hard shadow in one colour;
+    `edge="mark"` for an information surface, `tail` for a speech bubble.
+  - **`Tile`** · a tilted icon tile with an edge and a hard shadow; straightens on hover.
+  - **`Sticker`** · a mascot's die-cut sticker: an open edge on four sides, an ink shadow.
+  - **`LabelSticker`** · a small tilted label, "Idea of the week"; tones accent, warn, mark.
+  - **`Highlight`** · the highlighter band behind one word of a heading, in the mark colour.
+  - **`HeadingStop`** · the square stop at a heading's end, the page's signature.
+  - **`Eyebrow`** · a small monospaced label over a heading or beside a value.
+  - **`MarkTabs`** · tabs or a segment where the chosen one fills with the mark colour.
+  - **`MarkChip`** · a filter chip that fills with the mark colour when pressed.
+  - **`MarkThumb`** · picking one of several thumbnails; the chosen one ringed in the mark.
+  - **`ChoiceList`** · a vertical choice with an icon tile and a count per row.
+  - **`CountToggle`** · a toggle with a count (support, like, join) that celebrates once, only
+    on the person's own action, and never under reduced motion.
+  - **`StageMeter`** · how many steps of a process are done, as boxes, and which one it is at.
+  - **`StageTrack`** · the stages in full, one cell each with its name and date.
+  - **`PromptBar`** · one box with an icon, the text and the action inside the same frame.
+  - **`HoverMenu`** · a panel that opens on hover or on focus within, for a mega menu.
+  - **`BeforeAfter`** · before and after, with a slider.
+- **`River`** (site layer) · a picture and a paragraph side by side, the spine of a marketing page.
+  `media` is the caller's (a photo, a sticker, a screen); `title`, `text`, an optional `eyebrow`
+  and `action`. `align` picks the picture's side (`start` · `end`), rivers on a page alternate;
+  `ratio` `half` or `wide`; `ground` `page` or the brand's `wash`; `frame` off for a sticker.
+  Picture first in the DOM on every side, so a screen reader hears each river in the same order.
+- **`Pillar`** (site layer) · a feature's short card: an `icon` (a `Tile` or an `Icon`, decoration),
+  a `title`, a sentence or two of `text`, an optional `action`. Set in rows of three or four; the
+  grid is the caller's. `frame` adds an edge and a hard shadow for pillars that stand alone on a
+  page; `align` follows the intro above it.
+- **`FAQ`** (site layer) · questions answered like a chat: numbered question cards in a tab list
+  on the left, a window on the right where the chosen question is a bubble and its answer comes
+  back beside the one who answers (`avatar`, a mascot or a person). A string answer is typed out,
+  never under reduced motion. `labels.window` and `labels.status` fill the window's bar. On a
+  narrow screen there is no window: the cards fold open one at a time.
+- **`PricingOptions`** (site layer) · plan cards side by side: name, a line under it, a picture in
+  a framed box, the price with its period, the included rows with a filled check, and the plan's
+  action. `featured` lifts one card on the accent ground with a deeper shadow; `badge` pins a
+  sticker on its corner. Cards sit on one baseline, so the lifted one reads as lifted.
+- **`Testimonial`** (site layer) · someone's words: a large opening quote mark in the accent, the
+  quote in the display face, under it who said it (`name`, `role`, an `avatar` in a tilted tile,
+  a `logo` at the end). A card with an edge and a hard shadow (`frame`), `size="lg"` for one that
+  stands alone as a section, `align="center"` under a centred intro.
+- **`Statistic`** (site layer) · a big figure and what it counts: `value` in the display face with
+  tabular figures, `label` under it, a small `note` for where it comes from. `size="lg"` for a
+  figure that carries a section alone, `tone="accent"` for the one figure a row leads with,
+  `frame` for a card with an edge and a hard shadow.
+- **`LogoSuite`** (site layer) · a short `title` and a row of logos at one height, the logos the
+  caller's, grey until hovered. `flow` drifts the row right to left, pausing under the pointer and
+  still under reduced motion: the one written exception to ADR-0005's "nothing moves by itself".
+  `size="lg"` for a row that is a section of its own, `divider` for an ink line above and below.
+- **`Bento`** (site layer) · a grid of boxes of different sizes, six columns wide: each box a
+  `title`, a sentence of `text`, a `visual` clipped to the box's corners and an optional `action`.
+  `span` (2, 3, 4 or 6) and `rows` (1 or 2) set the box's size, `ground` its surface (page, wash,
+  accent, ink), `layout="side"` puts the visual beside the text on a wide box. One column on a
+  narrow screen.
+- **`ComparisonTable`** (site layer) · the plans' features side by side, a real table: rows are
+  features, columns plans; `true` draws a filled check, `false` a faint dash, anything else as
+  given. `featured` tints one column, an `action` per column sits in the foot. Scrolls inside
+  its own box on a narrow screen.
+- **`CTAForm`** (site layer) · a one-line form: a labelled input and the one button, a `note`
+  under them, the submit's result in a `status` line read aloud. For a newsletter or a waiting
+  list; the sending is the caller's.
+- **`BreakoutBanner`** (site layer) · a full-width band between two sections: an `eyebrow`, a
+  heading, a sentence, one or two `actions` and, on the end side, an `art`. On the brand's
+  `wash` or the `page` ground with an ink line above and below; the CTA banner's lighter cousin.
+- **`Timeline`** (site layer) · a vertical timeline for a roadmap or a "what happened" page:
+  each stop a monospaced `date`, a heading, a sentence and an optional `media`. Square marks on
+  an ink line; `state` `done`, `current` (filled in the mark colour, `aria-current`) or `todo`
+  (faint). The product layer's `TimelineStrip` stays the one-row strip.
+- **`AnchorNav`** (site layer) · a sticky strip that jumps to a long page's sections: the page's
+  `title` at the start, the section links, one `action` at the end. The link of the section in
+  view fills in the mark colour (`aria-current`), found with an `IntersectionObserver`; `offset`
+  is where it sticks under a sticky header.
+- **`Footnotes`** (site layer) · the notes at the page's foot, numbered, each with a way back to
+  its reference in the text; the reference itself is a link the caller writes with
+  `tamga-site-footnote-ref`.
+- **`Section`** (site layer) · a page section: a full-width `ground` (page, wash, accent, ink) with
+  the content in the site's column (`--site-wrap`, the kit's gutter) and three sizes of vertical
+  `pad`. Every site was writing the same page-wrap utility by hand.
+- **`Prose`** (site layer) · the body of written text: a changelog entry, an article, a legal
+  page. Dresses the headings, paragraphs, lists (square bullets), quotes, links and code inside
+  it in the kit's measure; `size="lg"` for an article read on its own, `measure` the line length.
+  An HTML string from an editor goes in as `html`, so its elements are the body's direct children.
+- **`ColorLabel`** (site layer) · a label whose `color` comes from data, a category or a team:
+  the ground is the colour's light tint, the ink and edge the colour darkened with ink, so a
+  light yellow still reads. An `icon` before the text; `sm` inside a list row.
+- **`Hero` `eyebrow`** (site layer) · a short monospaced line above the title, the way the kit's
+  `PageBand` carries one.
+- **`SortableBoard`** · a board of columns: a card sorts inside its column and moves across columns,
+  `SortableList`'s sibling with the same handle, the same lifted row and the same announcements. Up
+  and down reorder, left and right change column, on the keyboard too; the board is controlled, and
+  a move not applied through `onMove` snaps back.
+- **`Table` `narrow`** · what a table does in a box narrower than 600px (the box, a container query,
+  not the screen): `scroll` keeps the columns and scrolls sideways; `list` turns every row into a
+  list row, the `data-cell="primary"` cell first with its status and action, the rest on a grey
+  line below, a cell's unit in `data-unit` so a bare number reads.
+- **`AvatarStack` `look`** · `solid` the accent, `soft` its wash, for a quiet row of supporters next
+  to a primary action.
+- **`AppShell` phone menu** · below 768px the rail leaves the screen and the menu opens in a sheet
+  from the start edge; `labels.openMenu` and `labels.closeMenu` name its button and close control.
+
+### Changed
+
+- **Esc closes only the topmost layer.** One listener on the document decides; a calendar or a
+  list open inside a dialog closes first, the dialog on the next Esc. A tooltip closes on Esc too,
+  since keyboard focus stays on its trigger. The focus trap skips `tabindex="-1"` and copes with
+  focus resting outside its list.
+- **`SettingsTemplate` on a phone** · the order is title, a sideways-scrolling section strip, then
+  the panels; the strip no longer pushes the panels down.
+- **`EmptyState`** · the action sits under the text, not beside it; side by side the title broke
+  into three lines on half a card.
+- **`ListTemplate`** · the filter card's children cannot overflow it on a phone.
+- **`SortableList`** · pointer drags are tracked on the window, and the page's text is no longer
+  selected while dragging.
+- **The mark colour on a dark page** opens up, so it does not sink into the ground (ADR-0005).
+
 ## 0.27.0
 
 > A time-only field; a settings panel can carry a title band and a save strip; a linked card can be named; a nav entry can show a picture.
@@ -118,6 +255,16 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
 - **`Progress look="blocks"` paints every filled cell in one colour and takes `tone`.** The last
   filled cell was a pastel; a capacity of one in three read as a single washed-out cell. `data-son`
   stays as a hook.
+
+## 0.23.4
+
+> A detail page's identity line can hold a link.
+
+### Changed
+
+- **`DetailTemplate`'s `subtitle` takes a node, not only a string.** A part of the identity line
+  can now be a link, such as a property's address opening the site in a new tab. A string works
+  as before.
 
 ## 0.23.3
 
@@ -450,7 +597,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   for a button that closes a paragraph. `start` stays the default (the title's first line).
 - **`DetailTab` `count`** · the number beside a tab's label ("Events 2"), drawn with the same
   counter as `Tabs`.
-
 
 ### Changed
 
@@ -1279,7 +1425,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   promising a scale it cannot deliver. It also lost its end marker by default (`mark` turns it
   back on), because in a column of sparklines it repeats on every row.
 
-
 - **The form family now matches the design reference.** Nine components, and each change answers a
   complaint someone actually had: the combobox now **bolds the matched letters** in each option, so
   a long list shows you why a row is in it; the date picker's cells are a 36px grid with a framed
@@ -1295,7 +1440,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   Number input keeps its own rule: while the field has focus it shows **what you typed**, and
   formats only on blur. Formatting mid-keystroke moves the caret out from under the cursor, which is
   how "1.500" becomes "1.5001" — measured, not imagined.
-
 
 - **The table and list family now matches the design reference.** `SortHeader` draws a neutral
   two-way glyph on sortable columns that are not sorted, and keeps the **direction** arrow for the
@@ -1314,7 +1458,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   `LogView` gained level badges and dashed row rules: 13px mono at a 1.7 line height, a fixed
   78px timestamp column, and a badge whose **slot** is fixed width while the badge hugs its text,
   so the message column starts at the same place on every line.
-
 
 - **The overlay family now matches the design reference.** `Dialog` enters instead of appearing:
   160ms, opacity plus a scale from .98 (it settles, it does not grow), with the scrim fading
@@ -1335,7 +1478,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   the label is bound with `aria-describedby` to a copy that is always in the DOM — a screen
   reader reads the description the moment focus lands, while the bubble may not be open yet.
 
-
 - **The shell family now matches the design reference.** `Tabs` underlines the active tab with
   **3px** sitting on the strip's own rule rather than a 1px line the same weight as it. The rail's
   active row takes an accent **wash**: hover and active were both the surface colour, so the only
@@ -1355,7 +1497,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   as independent of each other. `RadioGroup` stays a separate component for a separate job — it
   is a form field, with a label, help text and an error line; this is a toolbar control.
 
-
 - **The design's own kit was read section by section — all 96 of them.** Six reference files
   (actions, form, data, feedback, layout, extras), each section compared against its page and its
   component. What came out of it is in the entries above and below; the ones that changed
@@ -1365,7 +1506,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   `SquarePicker`) were documented in prose with no live example on the page — the one thing a
   screen built out of **pictures instead of words** cannot be explained without. Its page opens
   with the real thing now.
-
 
 - **An accordion is a stack of cards, and the open one rises.** Every section used to be a row
   inside one surface, separated by rules, and which one was open could only be read from the
@@ -1377,7 +1517,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   separate line rather than part of the title), a line under it, and no closing rule, because
   the container sets the page's rhythm.
 
-
 - **Avatars are brand tiles now.** They were grey-on-grey with one 3px corner at every size. The
   **corner grows with the size** (4 · 5 · 7 · 8) — at 24px an 8px corner turns the square towards
   a circle, and at 56 a 4px corner leaves it sharp — the edge is 1.5px like every other pressed
@@ -1387,7 +1526,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
 
   `ErrorState` is **centred** and its retry is the primary button: the block replaces a section
   rather than being pinned to its left edge, and in that state the screen offers nothing else.
-
 
 - **`Code` is the dark block it was drawn as.** It was a light surface with a copy button parked
   in its corner, over the first line. It is now the inverse surface in both themes, with a strip
@@ -1400,7 +1538,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   left border is gone: the comment above it had said "the tone is the wash, not the left rule"
   for a long time while the rule kept drawing it.
 
-
 - **The form family, the same way.** A failing field is **washed**, not only outlined: with four
   fields in a form the eye was hunting for the bad one along the edges. Its error line carries a
   filled warning glyph, because colour alone is not a mark. And **disabled is a different object,
@@ -1410,7 +1547,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   `Select` options can carry a `hint`, the quiet second value on the right of a row ("2-3 days",
   "₺49"): under the label it doubles the list's height, and what is being read is still one
   choice.
-
 
 - **The action family went through the reference one section at a time.** `IconButton` has three
   sizes — 30, 40 and 50 — and **the corner grows with the size** (5 · 7 · 8), because one radius
@@ -1426,7 +1562,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   ones are filled dark, and an outlined current step read as one of the empty ones ahead of it.
   `Kbd` is layered now (1.5px edge, 2px base) — in this kit depth is the mark of what can be
   pressed, and a shortcut describes something to press.
-
 
 - **Measured against the reference, component by component.** `Segmented` is 7px around the well
   and 5px around each button (it was 6 and 4), pads 6×14, and keeps **full ink on the unselected
@@ -1449,7 +1584,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
 
   **The slider's handle sits on its rail.** WebKit aligns the thumb to the TOP of a track with an
   explicit height rather than centring it, so the square hung below the rail by half its height.
-
 
 - **The default brand is `#1E4FD8`.** The palette generator's reference brand was already this
   blue, but the default theme still shipped the older, greyer `#2069c9` — so a product that picked
@@ -2116,8 +2250,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   wins. `/` is now an instance of that rule rather than an exception to it, and the special case is
   gone.
 
-
-
 ### Added
 
 - **Every list-taking component now passes per-item attributes.** Anything an item object carries
@@ -2150,8 +2282,6 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   the right one, because at rest nothing looks wrong. Positioning the surface closes the whole class:
   an escaping element can now travel no further than the surface it lives in.
 
-
-
 Two gaps that products had been paying for, both found by a gate that asks a product not to
 hand-write a kit class. Each one had pushed a caller off the component entirely.
 
@@ -2182,8 +2312,6 @@ hand-write a kit class. Each one had pushed a caller off the component entirely.
   rail and left behind everything the template brings. The field is flat rather than a nested list
   of groups, for two reasons: nesting would have been a breaking change, and a nested shape makes an
   empty group possible. Here a heading exists only if an entry has one.
-
-
 
 **A step now has an identity of its own.** `Steps` took a plain `readonly string[]`, so a step was
 nothing but its translated label. Two consequences followed, and both were silent.

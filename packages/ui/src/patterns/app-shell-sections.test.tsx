@@ -77,7 +77,7 @@ describe("AppShell · katlanabilir bölümler", () => {
         <p>gövde</p>
       </AppShell>,
     );
-    expect(document.querySelector("button[aria-expanded]")).toBeNull();
+    expect(document.querySelector("aside button[aria-expanded]")).toBeNull();
     expect(document.querySelector("[inert]")).toBeNull();
     expect(document.querySelector('[data-nav="bills"]')).not.toBeNull();
   });
@@ -88,7 +88,7 @@ describe("AppShell · katlanabilir bölümler", () => {
         <p>gövde</p>
       </AppShell>,
     );
-    expect(document.querySelector("button[aria-expanded]")).toBeNull();
+    expect(document.querySelector("aside button[aria-expanded]")).toBeNull();
     expect(document.body.textContent).toContain("Finans");
   });
 });

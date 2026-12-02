@@ -51,6 +51,9 @@ const srcDirs = [
   join(root, "packages", "ui", "src", "components"),
   join(root, "packages", "ui", "src", "patterns"),
   join(root, "packages", "ui", "src", "blocks"),
+  /* Brand katmanı (ADR-0005): aynı tabloya, ayrı bölümün sayfalarına. Adları ürün katmanıyla
+     çakışmıyor (kural); çakışırsa aşağıdaki denetim düşer. */
+  join(root, "packages", "ui", "src", "site"),
 ];
 const out = join(root, "apps", "docs", "src", "content", "props.json");
 
@@ -301,6 +304,7 @@ const girisler = [
   join(root, "packages", "ui", "src", "index.ts"),
   join(root, "packages", "ui", "src", "patterns", "index.ts"),
   join(root, "packages", "ui", "src", "blocks", "index.ts"),
+  join(root, "packages", "ui", "src", "site", "index.ts"),
 ];
 const kamusal = new Set();
 for (const g of girisler) {
@@ -476,6 +480,25 @@ for (const ad of istenen) {
   const props = uyeler(ad);
   props.sort((a, b) => Number(b.required) - Number(a.required) || a.name.localeCompare(b.name));
   result[ad] = props;
+}
+
+/* KAPI: site katmanının adı panel katmanında yok. Tablo ada göre tutuluyor, yani çakışan bir ad
+   ötekinin prop'larını sessizce ezerdi; daha önemlisi, iki katmanı aynı dosyada çeken bir site
+   (`tamga-ui` ve `tamga-ui/site`) iki `Tabs`la karşılaşırdı (ADR-0005, ad kuralları). */
+{
+  const adlar = (g) =>
+    new Set(
+      [...readFileSync(g, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/export\s*\{([^}]*)\}/g)]
+        .flatMap((m) => m[1].split(","))
+        .map((x) => x.replace(/\btype\b/, "").split(/\bas\b/).pop().trim())
+        .filter(Boolean),
+    );
+  const urun = new Set(girisler.slice(0, 3).flatMap((g) => [...adlar(g)]));
+  const cakisan = [...adlar(girisler[3])].filter((ad) => urun.has(ad));
+  if (cakisan.length) {
+    console.error(`✗ Site katmanının adı panel katmanında da var: ${cakisan.join(" · ")}`);
+    process.exit(1);
+  }
 }
 
 mkdirSync(dirname(out), { recursive: true });

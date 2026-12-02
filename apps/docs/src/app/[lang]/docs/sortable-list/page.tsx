@@ -48,9 +48,8 @@ const T = {
     rules: "Kurallar",
     grup: (
       <>
-        <strong>Gruplar arası taşıma burada yok.</strong> Bir öğenin hangi gruba gideceği ürünün
-        sözlüğü; iki liste yan yana konup bir <Xref to="dropdown-menu">DropdownMenu</Xref>{" "}
-        &ldquo;Gruba taşı&rdquo; seçeneğiyle bağlanabilir. Satırın kendisi de çağıranın:{" "}
+        <strong>Gruplar arası taşıma burada yok.</strong> Kart sütunlar arasında da taşınacaksa{" "}
+        <Xref to="sortable-board">SortableBoard</Xref>: aynı tutamak, üstüne sütun. Satırın kendisi de çağıranın:{" "}
         <code>renderItem</code> satırı çiziyor, <code>handle</code>&apos;ı satırın başına koyun.
         Yalnız bakabilen biri için <code>disabled</code> verin: satırlar kalıyor, tutamaklar
         gidiyor.
@@ -98,9 +97,8 @@ const T = {
     rules: "Rules",
     grup: (
       <>
-        <strong>Moving between groups is not here.</strong> Which group an item goes to is the
-        product&apos;s vocabulary; put two lists side by side and connect them with a{" "}
-        <Xref to="dropdown-menu">DropdownMenu</Xref> &ldquo;Move to group&rdquo; option. The row
+        <strong>Moving between groups is not here.</strong> If a card also moves between columns,
+        use <Xref to="sortable-board">SortableBoard</Xref>: the same grip, with columns on top. The row
         itself is the caller&apos;s too: <code>renderItem</code> draws it, put the{" "}
         <code>handle</code> where the row starts. For someone who may only look, pass{" "}
         <code>disabled</code>: the rows stay, the grips go.

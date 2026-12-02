@@ -104,6 +104,32 @@ export function SortableList<T extends { key: string }>({
       return r ? r.top + r.height / 2 < y : false;
     }).length;
 
+  /* İşaretçiyle sürüklerken hareket ve bırakma PENCEREDEN dinleniyor. Tutamağa bağlı
+     `setPointerCapture` ilk adımda kopuyordu: sıra değişince React satırı DOM'da taşıyor, taşınan
+     düğüm yakalamayı ve odağı bırakıyor; satır bir sıra kayıp elde kalıyor, bırakmak hiçbir şey
+     yapmıyordu. Ref, dinleyicinin her an son render'ın sırasını görmesi için. */
+  const surukleme = useRef(false);
+  const son = useRef({ tasi, birak, vazgec, yerBul });
+  son.current = { tasi, birak, vazgec, yerBul };
+  const surukle = (key: string) => {
+    surukleme.current = true;
+    tut(key);
+    const hareket = (e: PointerEvent) => son.current.tasi(key, son.current.yerBul(key, e.clientY));
+    const bitir = (iptal: boolean) => () => {
+      window.removeEventListener("pointermove", hareket);
+      window.removeEventListener("pointerup", birakinca);
+      window.removeEventListener("pointercancel", iptalde);
+      surukleme.current = false;
+      if (iptal) son.current.vazgec();
+      else son.current.birak();
+    };
+    const birakinca = bitir(false);
+    const iptalde = bitir(true);
+    window.addEventListener("pointermove", hareket);
+    window.addEventListener("pointerup", birakinca);
+    window.addEventListener("pointercancel", iptalde);
+  };
+
   const tutamak = (key: string) =>
     disabled ? null : (
       <button
@@ -127,22 +153,13 @@ export function SortableList<T extends { key: string }>({
         }}
         /* Odak kaçarsa taşıma bırakılmış sayılıyor: tutulu kalmış görünmez bir öğe,
            bir sonraki ok tuşunu başka bir şeye çevirirdi. */
-        onBlur={() => tutulan === key && birak()}
+        onBlur={() => !surukleme.current && tutulan === key && birak()}
         onPointerDown={(e) => {
           if (e.button !== 0) return;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          tut(key);
+          // Metin seçimi başlamasın: sürüklerken sayfa yazısı boyanıyordu.
+          e.preventDefault();
+          surukle(key);
         }}
-        onPointerMove={(e) => {
-          if (tutulan !== key || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
-          tasi(key, yerBul(key, e.clientY));
-        }}
-        onPointerUp={(e) => {
-          if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-          e.currentTarget.releasePointerCapture(e.pointerId);
-          birak();
-        }}
-        onPointerCancel={vazgec}
       >
         <Icon icon={Drag} size="sm" weight="bold" />
       </button>

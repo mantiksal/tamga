@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { findPage } from "@/content/nav";
 import { SITE } from "@/content/site";
-import { yol } from "@/content/yollar";
+import { katmanOf, yol } from "@/content/yollar";
 import { defaultLocale, locales, type Locale } from "@/i18n/config";
 
 /**
@@ -17,10 +17,16 @@ export function sayfaMeta(slug: string, lang: Locale): Metadata {
   /* Blurb MENÜ UZUNLUĞUNDA ("Basılacak tuş"): tek başına bir arama sonucunu
      doldurmuyor, o yüzden arkasına sitenin ne olduğunu söyleyen sabit cümle
      geliyor. İkisi birlikte ~90 karakter, ve her sayfada farklı. */
+  /* Site sayfası paneli değil siteyi anlatıyor: sabit cümle de onu söylesin. */
+  const site = katmanOf(slug) === "site";
   const description =
     lang === "tr"
-      ? `${sayfa.blurb.tr} · Tamga, yönetim panelleri için geliştirilmiş açık kaynak bir tasarım sistemidir.`
-      : `${sayfa.blurb.en} · Tamga is an open source design system built for admin panels.`;
+      ? site
+        ? `${sayfa.blurb.tr} · Tamga'nın site katmanı: siteler, portallar ve durum sayfaları için.`
+        : `${sayfa.blurb.tr} · Tamga, paneller ve siteler için açık kaynak bir tasarım sistemidir.`
+      : site
+        ? `${sayfa.blurb.en} · Tamga's site layer: for sites, portals and status pages.`
+        : `${sayfa.blurb.en} · Tamga is an open source design system for panels and sites.`;
   /* Kanonik ve hreflang SAYFA BAŞINA: Türkçe yol `/tr/docs/ikonlar`, İngilizce
      `/en/docs/icons`. Kök layout'un dil haritası yalnız ana sayfayı gösteriyor. */
   const diller = {

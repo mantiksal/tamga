@@ -5,13 +5,20 @@
     "toc": "On this page",
     "menuAc": "Open menu",
     "menuKapat": "Close menu",
+    "menu": "Menu",
     "search": "Search the docs",
     "searchAria": "Search documentation pages",
+    "searchKapat": "Close search",
+    "searchSonuclar": "Search results",
     "searchEmpty": "No results",
     "prev": "Previous",
     "next": "Next",
     "crumbRoot": "Docs",
-    "example": "Example"
+    "example": "Example",
+    "layer": "Layer",
+    "product": "Product UI",
+    "site": "Website UI",
+    "foundations": "Foundations"
   },
   "chrome": {
     "theme": {
@@ -19,6 +26,7 @@
       "toDark": "Switch to dark theme"
     },
     "language": "Language",
+    "themeLabel": "Theme",
     "skipToContent": "Skip to content",
     "themeState": {
       "light": "Light",
@@ -33,5 +41,10 @@
     "copyAria": "Copy code",
     "controls": "Example controls",
     "try": "Try it"
+  },
+  "brand": {
+    "sahne": "Sample brand",
+    "kum": "Sand",
+    "mor": "Violet"
   }
 }

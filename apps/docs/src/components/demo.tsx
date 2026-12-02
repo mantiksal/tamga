@@ -55,6 +55,7 @@ export function Demo({
   render,
   /** noktalı zemin: bir bileşenin boşlukta yüzmediğini göstermek için */
   grid = true,
+  pad = "md",
   /**
    * Önizlemede bileşenin altına bir KART koyar.
    *
@@ -74,6 +75,8 @@ export function Demo({
   /** Sekme ve düğme metinleri. Kit gibi burası da çeviri çekmez, hazır metni alır. */
   labels: DemoLabels;
   grid?: boolean;
+  /** `sm`: dar pay; küçültülmüş bir masa (`KucukMasa`) sütunun tamamını kullansın. */
+  pad?: "md" | "sm";
   yuzey?: boolean;
   /**
    * Kutunun altındaki tek satır: örnekte NE YAPILACAĞI ya da neye bakılacağı.
@@ -170,7 +173,7 @@ export function Demo({
                yazmayan her kit bileşeni onu miras alıyordu; kitin gövde ölçeği
                13px. */
             "docs-kit",
-            "flex min-h-32 flex-wrap gap-x-10 gap-y-6 px-(--docs-govde-pad) py-9",
+            pad === "sm" ? "flex min-h-32 flex-wrap gap-x-10 gap-y-6 px-4 py-5" : "flex min-h-32 flex-wrap gap-x-10 gap-y-6 px-(--docs-govde-pad) py-9",
             align === "center" ? "items-center justify-center" : "items-start",
           ].join(" ")}
         >

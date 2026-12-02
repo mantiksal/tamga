@@ -59,6 +59,14 @@ const T = {
         anlamsız bir dizi olurdu. Adlar bir kez, düz metin olarak veriliyor.
       </>
     ),
+    look: (
+      <>
+        Karoların dolgusu <code>look</code> ile seçiliyor, tek <code>Avatar</code>&apos;daki gibi:{" "}
+        <code>solid</code> vurgu rengiyle dolu, <code>soft</code> onun yıkamasıyla. Birincil bir
+        eylemin yanında duran sessiz bir destekçi satırında <code>soft</code> kullanın; dolu karolar
+        orada eylemle yarışır.
+      </>
+    ),
     rules: "Kurallar",
     ekip: ["Elif Yıldız", "Mert Aksoy", "Zeynep Kaya", "Can Öztürk"],
     ekle: "+ Kişi",
@@ -107,6 +115,14 @@ const T = {
       <>
         The tiles&apos; initials are <code>aria-hidden</code>: overlapping letters would be a
         meaningless string in a screen reader. The names are given once, as plain text.
+      </>
+    ),
+    look: (
+      <>
+        The tiles&apos; fill is chosen with <code>look</code>, as on a single <code>Avatar</code>:{" "}
+        <code>solid</code> fills with the accent, <code>soft</code> with its wash. Use{" "}
+        <code>soft</code> for a quiet row of supporters next to a primary action; solid tiles would
+        compete with it there.
       </>
     ),
     rules: "Rules",
@@ -172,6 +188,7 @@ export default async function Page({ params }: { params: Promise<{ lang: Locale 
       <P>{t.edge}</P>
       <P>{t.artan}</P>
       <P>{t.oneLetter}</P>
+      <P>{t.look}</P>
 
       <H2>{t.rules}</H2>
       <Note>{t.surface}</Note>

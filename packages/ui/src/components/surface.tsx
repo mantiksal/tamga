@@ -162,10 +162,32 @@ export function CardBody({ children, className, ...rest }: { children: ReactNode
  * tablo tüm sayfayı yana kaydırır — ve bunu unutmak, unutulduğu yerde fark
  * edilmeyen bir hatadır.
  */
-export function Table({ children, className, ...rest }: { children: ReactNode; className?: string; [k: `data-${string}`]: unknown }) {
+export function Table({
+  children,
+  className,
+  narrow = "scroll",
+  ...rest
+}: {
+  children: ReactNode;
+  className?: string;
+  /**
+   * What the table does in a box narrower than 600px (the box, not the screen: a container query).
+   * `scroll` keeps the columns and scrolls sideways · for numbers compared across columns. `list`
+   * turns each row into a list row: the `data-cell="primary"` cell first with `status` and `action`
+   * beside it, every other cell on a grey line below, `hidden` dropped. A bare number
+   * there means nothing, so a cell can carry its unit in `data-unit` ("12" → "12 votes"). The
+   * header row stays for screen readers. TR: Tablo 600px'ten dar bir KUTUDA (ekran değil) ne yapar.
+   * `scroll` sütunları tutar, yana kayar · sütunlar arası karşılaştırılan sayılar için. `list` her
+   * satırı bir liste satırına çevirir: önce `data-cell="primary"`, yanında `status` ve `action`,
+   * öteki hücreler altta gri bir satırda, `hidden` düşer. Orada çıplak sayı bir şey demez; hücre
+   * birimini `data-unit` ile taşır ("12" → "12 destek"). Başlık satırı ekran okuyucu için kalır.
+   */
+  narrow?: "scroll" | "list";
+  [k: `data-${string}`]: unknown;
+}) {
   return (
-    <div {...dataProps(rest)} className="w-full overflow-x-auto">
-      <table className={cn("tamga-table", className)}>{children}</table>
+    <div {...dataProps(rest)} className={cn("w-full overflow-x-auto", narrow === "list" && "tamga-table-box")}>
+      <table className={cn("tamga-table", narrow === "list" && "tamga-table-list", className)}>{children}</table>
     </div>
   );
 }

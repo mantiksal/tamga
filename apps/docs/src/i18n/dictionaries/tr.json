@@ -5,13 +5,20 @@
     "toc": "İçindekiler",
     "menuAc": "Menüyü aç",
     "menuKapat": "Menüyü kapat",
+    "menu": "Menü",
     "search": "Dokümanda ara",
     "searchAria": "Doküman sayfalarında ara",
+    "searchKapat": "Aramayı kapat",
+    "searchSonuclar": "Arama sonuçları",
     "searchEmpty": "Sonuç yok",
     "prev": "Önceki",
     "next": "Sonraki",
     "crumbRoot": "Doküman",
-    "example": "Örnek"
+    "example": "Örnek",
+    "layer": "Katman",
+    "product": "Ürün Arayüzleri",
+    "site": "Web Siteleri",
+    "foundations": "Temeller"
   },
   "chrome": {
     "theme": {
@@ -19,6 +26,7 @@
       "toDark": "Koyu temaya geç"
     },
     "language": "Dil",
+    "themeLabel": "Tema",
     "skipToContent": "İçeriğe geç",
     "themeState": {
       "light": "Açık",
@@ -33,5 +41,10 @@
     "copyAria": "Kodu kopyala",
     "controls": "Örnek ayarları",
     "try": "Dene"
+  },
+  "brand": {
+    "sahne": "Örnek marka",
+    "kum": "Kum",
+    "mor": "Mor"
   }
 }

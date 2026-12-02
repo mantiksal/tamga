@@ -161,6 +161,7 @@ const GRUPLAR = [
   [/^--color-inverse/, "zemin"],
   [/^--color-(line|edge|tick|div)$|^--color-edge-/, "cizgi"],
   [/^--color-accent/, "aksan"],
+  [/^--color-mark/, "isaret"],
   [/^--color-(critical|warn|resolved|silent|info|elevated|danger)/, "durum"],
   [/^--color-nav/, "gezinme"],
   [/^--color-chart-/, "grafik"],

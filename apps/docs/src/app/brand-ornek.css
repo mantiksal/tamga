@@ -1,0 +1,14 @@
+/* ==============================================================
+   Brand örneklerinin sahnesi. Renkler burada değil: her örnek markayı üretici
+   (`makeBrandPalette`, content/brand-markalar.ts) satır içi değişken olarak yazıyor.
+
+   Sahne her zaman açık temada: örnek bir markanın koyu hâli bu sitenin koyu
+   temasından türetilseydi o markayı yanlış anlatırdı.
+   ============================================================== */
+/* Kap: bölüm bileşenleri (Hero, CTA, SectionIntro) sahnenin genişliğini ölçer, sitenin ekranını değil. */
+.brand-sahne {
+  container-type: inline-size;
+  background: var(--color-page);
+  color: var(--color-ink);
+  color-scheme: light;
+}

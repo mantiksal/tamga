@@ -1,34 +1,20 @@
 import Link from "next/link";
-import { buttonVariants, Icon, Sparkline, StatusChip, type Tone } from "tamga-ui";
-import {
-  ArrowRight,
-  CaretLeft,
-  CaretRight,
-  Layout,
-  Palette,
-  Shapes,
-  SquaresFour,
-  TerminalWindow,
-  Translate,
-} from "tamga-ui/icons";
+import { buttonVariants, Icon } from "tamga-ui";
+import { ArrowRight, Layout, Shapes, SquaresFour, Translate } from "tamga-ui/icons";
 
-/* Hero'nun üç bilgisinin glifleri, `meta` ile AYNI sırada. Kit Phosphor'un
-   tamamını da geçiriyor; bunlar kürasyonlu kümede yok ama aynı kapıdan
-   geliyor. */
-const HERO_GLIF = [SquaresFour, Layout, Translate];
-
-/* Dört sayı kartının glifleri, `sayiKartlari` ile AYNI sırada. */
+/* Dört sayı kartının glifleri, `sayiKartlari` ile AYNI sırada. Kit Phosphor'un
+   tamamını da geçiriyor; bunlar kürasyonlu kümede yok ama aynı kapıdan geliyor. */
 const SAYI_GLIF = [SquaresFour, Layout, Translate, Shapes];
-import { SiteHeader } from "@/components/shell";
-import { KomutKopyala } from "@/components/komut";
+import { TanitimBasligi } from "@/components/shell";
+import { SiteSahnesi, UrunSahnesi } from "@/components/acilis-sahneleri";
 import { Baslamak } from "@/components/baslamak";
 import { CanliOnizleme } from "@/components/canli";
-import { navFor } from "@/content/nav";
-import { yol } from "@/content/yollar";
+import { findPage, navFor } from "@/content/nav";
+import { KATMAN_GIRIS, yol } from "@/content/yollar";
 import SAYILAR from "@/content/counts.json";
 import KAPI_DEMO from "@/content/kapi-demo.json";
 import { KapiZinciri } from "@/components/kapilar";
-import { Masa } from "@/components/masa";
+import { Masalar } from "@/components/masalar";
 import type { Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 
@@ -59,27 +45,13 @@ import { getDictionary } from "@/i18n/get-dictionary";
  * build'de kaynaktan üretiliyor.
  */
 const S = SAYILAR;
+const SITE_SAYI = SAYILAR.siteBilesen;
 
 const T = {
   tr: {
-    heroBaslik: "Hesaplar",
-    heroSayi: "1.284",
-    heroDavet: "Davet et",
-    heroSatirlar: [
-      ["Ayşe Demir", "Kurumsal", "Aktif", "2 dk"],
-      ["Mert Aksoy", "Pro", "Davetli", "dün"],
-      ["Zeynep Kaya", "Pro", "Askıda", "3 gün"],
-      ["Can Öztürk", "Ücretsiz", "Aktif", "1 sa"],
-    ] as const,
-    heroAralik: "1–4 / 1.284",
-    heroKpi: "Aktif kullanıcı · 30 gün",
-    heroKpiDeger: "12.480",
-    heroKpiArtis: "+8%",
-    heroOnceki: "Önceki sayfa",
-    heroSonraki: "Sonraki sayfa",
-    canliTitle: "Senin ürünün bu panelde nasıl görünürdü?",
+    canliTitle: "Senin markan bu panelde ve bu sitede nasıl görünürdü?",
     canliBody:
-      "Aşağıdaki panel Tamga'nın bileşenleriyle kuruldu ve gerçekten çalışıyor: menüde gezin, hesapları süz, seç, arşivle. Sonra soldan kendi ürününün adını ve marka rengini gir; bütün panel o an senin markana döner.",
+      "Aşağıdaki panel ve site Tamga'nın bileşenleriyle kuruldu ve gerçekten çalışıyor: menüde gezin, hesapları süz, seç, arşivle; sekmeden siteye geç. Sonra yukarıdan kendi ürününün adını ve marka rengini gir; panel de site de o an senin markana döner.",
     canli: {
       daralt: "Menüyü daralt",
       genislet: "Menüyü genişlet",
@@ -120,10 +92,36 @@ const T = {
       yeniHesap: "Yeni hesap",
       kaydet: "Kaydet",
       kpi: [
-        ["Aktif kullanıcı", "12.480", "son 30 gün"],
-        ["Yeni hesap", "184", "bu hafta"],
-        ["Aylık gelir", "₺842K", "+12%"],
-      ] as const,
+        ["Aktif kullanıcı", "12.480", "son 30 gün", 8],
+        ["Yeni hesap", "184", "bu hafta", 23],
+        ["Aylık gelir", "₺842K", "bu ay", 12],
+        ["Açık destek", "17", "bugün", -31],
+      ] as [string, string, string, number][],
+      gelir: "Gelir · 30 gün",
+      gelirSeriler: ["Abonelik", "Tek seferlik"],
+      gelirGunler: ["1", "5", "10", "15", "20", "25", "30"],
+      planDagilimi: "Plan dağılımı",
+      planlar: ["Ücretsiz", "Pro", "Kurumsal"],
+      hesapBirimi: "hesap",
+      hedefler: "Bu ayın hedefleri",
+      hedef: [
+        ["Yeni hesap", 72],
+        ["Yenileme oranı", 91],
+        ["Destek yanıtı", 46],
+      ] as [string, number][],
+      kurulum: "Kurulum",
+      adimlar: ["Hesap", "Ekip", "Ödeme", "Yayın"],
+      sonSiparisler: "Son siparişler",
+      siparisler: [
+        ["#1042", "Ayşe Demir", "Teslim edildi", "positive"],
+        ["#1041", "Mert Aksoy", "Hazırlanıyor", "elevated"],
+        ["#1040", "Zeynep Kaya", "İade sürecinde", "caution"],
+        ["#1039", "Can Öztürk", "Kargoda", "info"],
+      ] as [string, string, string, string][],
+      siparisNo: "No",
+      musteri: "Müşteri",
+      etiketler: ["Öncelikli", "Yeni", "Kurumsal"],
+      rapor: "Rapor indir",
       haftalik: "Haftalık kayıt",
       gunler: ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"] as const,
       sonHareketler: "Son hareketler",
@@ -192,31 +190,161 @@ const T = {
       kaydedildi: "Yeni hesap oluşturuldu",
       hesapAdi: "Selin Er",
       hesapPosta: "selin",
+      sekme: "Önizleme",
+      sekmePanel: "Yönetim paneli",
+      sekmeSite: "Web sitesi",
+      siteSekmesi: "Site",
+      /* Web sitesi sekmesinin örnek sözlüğü: aynı markanın kamuya açık yüzü. */
+      /* Web sitesi sekmesinin örnek sözlüğü: aynı markanın kamuya açık yüzü. Ürün uydurma:
+         küçük işletmeler için vardiya planlama. {ad} ürün adıyla doluyor. */
+      site: {
+        sayfalar: ["Özellikler", "Çözümler", "Fiyatlandırma"],
+        dene: "Ücretsiz dene",
+        eyebrow: "Kafe · Mağaza · Restoran · 14 gün ücretsiz",
+        heroOnce: "Ekibinin haftasını planlamak için ",
+        heroVurgu: "beş tabloya",
+        heroSonra: " ihtiyacın yok.",
+        heroLead: "Vardiyayı sürükle, izni onayla, puantajı kapat. Tek uygulama, herkesin telefonunda.",
+        indir: ["Web'de aç", "iPhone", "Android"],
+        not: "14 gün ücretsiz · Kredi kartı gerekmez · Hesap açmana gerek yok",
+        karolar: ["Vardiya", "İzin", "Puantaj", "Takas", "Bordro"],
+        sahneOnce: "Hafta ",
+        sahneVurgu: "beş dakikada",
+        sahneSonra: " hazır.",
+        sahneLead: "Ekibini ekle, kuralı bir kez söyle; {ad} haftayı kurar, sen yalnız onaylarsın.",
+        adim1: "Ekibini ekle.",
+        adim2: "Kuralı söyle.",
+        ekip: ["Ayşe Demir", "Mert Aksoy", "Zeynep Kaya", "Can Öztürk", "Elif Şahin"],
+        kural: "Hafta sonu en az iki kişi. Ayşe pazartesi izinli, Mert kapanışı sevmez, Can haftada en çok 30 saat.",
+        ornek: "Başka örnek gör",
+        haftaBaslik: "Hafta hazır",
+        gunler: ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"],
+        vardiyalar: ["Sabah", "Akşam", "Kapanış"],
+        bandOnce: "Bir şubeye değil, ",
+        bandVurgu: "hepsine",
+        bandSonra: " aynı anda.",
+        bandMetin: "Şubeyi seç, kuralı bir kez yaz; 48 şube de olsa hepsinin haftası aynı anda kurulur.",
+        bandEtiket: "Şube tipleri",
+        subeler: [
+          ["Kafe", "6 kişi"],
+          ["Mağaza", "12 kişi"],
+          ["Restoran", "18 kişi"],
+          ["Depo", "9 kişi"],
+          ["Eczane", "4 kişi"],
+        ] as [string, string][],
+        rozet: ["48", "şube"] as [string, string],
+        yapmazOnce: "Ne ",
+        yapmazVurgu: "yapmadığını",
+        yapmazSonra: " da söyleyelim.",
+        yapmazLead: "Benzer araçların çoğu bu dört şeyi yapıyor. {ad} bilerek yapmıyor.",
+        yapmaz: [
+          ["Fazla mesaiyi saklamaz.", "Haftalık saat sınırı aşılınca kırmızı yanar; müdüre değil, önce çalışana görünür."],
+          ["Kağıt çıktı istemez.", "Hafta herkesin telefonunda; değişince herkes aynı anda görür, pano aramaz."],
+          ["Kişi başı ücret almaz.", "Şubenin ücreti sabit; ekibe üç kişi eklemek faturayı değiştirmez."],
+          ["Hesap açtırmaz.", "Çalışan linke dokunur, haftasını görür. Parola yok, uygulama mağazası yok."],
+        ] as [string, string][],
+        fiyatOnce: "Her şube için ",
+        fiyatVurgu: "tek fiyat",
+        fiyatSonra: ".",
+        fiyatLead: "Ekibin kaç kişi olursa olsun. Yıllık ödersen iki ay bizden.",
+        paketler: [
+          ["Kafe", "₺290", "/ ay", ["10 kişiye kadar", "Vardiya ve izin", "Telefonda hafta"]],
+          ["Mağaza", "₺590", "/ ay", ["30 kişiye kadar", "Puantaj ve takas", "Şube raporu"]],
+          ["Zincir", "₺1.490", "/ ay", ["Sınırsız kişi", "Bütün şubeler", "Bordroya aktarım"]],
+        ] as [string, string, string, string[]][],
+        enSevilen: "En sevilen paket",
+        satinAl: "Başla",
+        ctaOnce: "Pazartesi sabahı ",
+        ctaVurgu: "hazır bir hafta",
+        ctaSonra: " ile başla.",
+        ctaMetin: "14 gün ücretsiz. Vazgeçersen tek tıkla kapat; verin sende kalır.",
+        ctaRozet: "Bu hafta 1.240 vardiya planlandı",
+        altSutunlar: [
+          ["Ürün", ["Özellikler", "Fiyatlandırma", "Yol haritası"]],
+          ["Şirket", ["Hakkında", "Blog", "İletişim"]],
+          ["Yardım", ["Kurulum", "Sık sorulanlar", "Durum"]],
+        ] as [string, string[]][],
+        telif: "© 2026 {ad}. Tüm hakları saklıdır.",
+      },
     },
     markAdi: "Tamga amblemi",
-    eyebrow: "Açık kaynak · MIT",
-    title: "Yönetim panelleri için açık kaynak tasarım sistemi.",
-    lead: "Bir paneli oluşturan tablo, form, filtre gibi bileşenleri ve bunlardan kurulmuş hazır ekranları tek pakette topluyor. Renkleri kendi markanıza göre ayarlayabilir, dokümanı Türkçe ya da İngilizce okuyabilirsiniz.",
-    ctaDocs: "Bileşenlere göz at",
-    ctaKurulum: "Kurulum",
+    acilis: {
+      eyebrow: "Açık kaynak",
+      title: "Yazılım ürünleri ve web siteleri için açık kaynak tasarım sistemi.",
+      lead: "Tablo, form, filtre gibi ürün bileşenlerini ve hero, tanıtım, kapanış gibi site bölümlerini tek pakette topluyor. İkisi aynı renk ve yazı ayarlarını paylaştığı için ürününüzle siteniz aynı markadan görünür. Dokümanı Türkçe ya da İngilizce okuyabilirsiniz.",
+      urun: {
+        ust: "01 · Product UI",
+        sayi: `${SAYILAR.bilesen} bileşen`,
+        baslik: "Ürün Arayüzleri",
+        metin:
+          "Tablolar, formlar, filtreler ve hazır ekran düzenleriyle uygulamanızın farklı bölümlerini oluşturun.",
+        git: "Bileşenleri keşfet",
+      },
+      site: {
+        ust: "02 · Website UI",
+        sayi: `${SITE_SAYI} bileşen`,
+        baslik: "Web Siteleri",
+        metin:
+          "Hero, menü, içerik ve CTA gibi hazır bölümlerle web sitenizi oluşturun. Bileşenlerin renklerini markanıza göre ayarlayabilirsiniz.",
+        git: "Bileşenleri keşfet",
+      },
+      ortak: "Ortak temel",
+      ortakMetin: "Aynı token'lar, tema ve ikonlar",
+      /* İki sahnenin örnek sözlüğü: var olmayan bir ürün ve onun geri bildirim sitesi, ad vermeden. */
+      urunSahne: {
+        ciro: "Ciro",
+        ciroDeger: "₺48.2K",
+        siparisler: "Siparişler",
+        kaydet: "Kaydet",
+        vazgec: "Vazgeç",
+        satirlar: [
+          ["#1042", "Teslim edildi", "positive"],
+          ["#1041", "Hazırlanıyor", "elevated"],
+          ["#1040", "İade sürecinde", "caution"],
+        ] as [string, string, string][],
+        yeniHesap: "Yeni hesap",
+        yeniHesapDeger: "184",
+        ekip: ["Ayşe Demir", "Mert Aksoy", "Zeynep Kaya", "Can Öztürk"],
+      },
+      siteSahne: {
+        etiket: "En sevilen",
+        baslikOnce: "Önerini ",
+        vurgu: "paylaş",
+        baslikSonra: ", oyla, izle.",
+        sirala: "Sırala",
+        secenekler: [
+          { value: "trend", label: "Yükselen" },
+          { value: "top", label: "En çok destek" },
+          { value: "new", label: "En yeni" },
+        ],
+        soz: "Bu hafta en çok desteklenen öneri karanlık mod oldu. 212 oy.",
+        gonder: "Öneri gönder",
+        asama: "Geliştiriliyor",
+        destek: { on: "Destekledin", off: "Destekle", name: "Destekle" },
+      },
+    },
     ctaRepo: "GitHub",
-    headerCta: "Doküman",
-    meta: [`${SAYILAR.bilesen} bileşen`, "Hazır ekranlar", "Türkçe ve İngilizce"],
 
     tokenEyebrow: "Token katmanı",
 
     whatTitle: "İçinde ne var",
-    whatLead: "Bir panelin ihtiyaç duyduğu her parça. Hepsi senin renginde.",
+    whatLead: "İki yüzün de her parçası. Hepsi senin renginde.",
 
     startTitle: "Üç adım. Beş dakika bile sürmüyor.",
     startBody:
-      "Tamga sıradan bir npm paketi. Kur, stilini bağla, ilk bileşeni yaz. Yeni bir proje ya da bir sunucu gerekmiyor; var olan React projen yeterli.",
+      "Tamga sıradan bir npm paketi; ürün arayüzü de web sitesi de aynı paketten çıkıyor. Kur, stilini bağla, ilk bileşeni yaz. Yeni bir proje ya da bir sunucu gerekmiyor; var olan React projen yeterli.",
     gereksinim: ["React 19", "Tailwind v4", "Node 20+"] as const,
     baslamak: {
+      sekme: "Hangi yüz için",
       adimlar: [
         ["Kur", "tek bir paket"],
         ["Stili bağla", "CSS dosyana üç satır"],
         ["İlk ekranı yaz", "bileşeni içe al, kullan"],
+      ] as const,
+      adimlarSite: [
+        ["Kur", "aynı paket"],
+        ["Stili bağla", "bir satır daha: site katmanının stili"],
+        ["İlk sayfayı yaz", "bileşeni site katmanından içe al"],
       ] as const,
       dosya2: "src/app/globals.css",
       dosya3: "src/app/page.tsx",
@@ -226,9 +354,13 @@ const T = {
       ipucu1: "Paket kuruldu. Stili bağlayınca bileşenler giyinir.",
       ipucu2: "Stil bağlandı. İlk bileşeni yazınca burada görünür.",
       ipucu3: "Kaydet'e bas: senin ilk Tamga ekranın.",
+      ipucu3Site: "Senin ilk Tamga sayfan.",
       kaydet: "Kaydet",
       yayinda: "Yayında",
       kaydedildi: "Kaydedildi",
+      siteEtiket: "Yeni",
+      siteBaslik: "Haftan,",
+      siteVurgu: "bir bakışta",
       rehber: "Kurulum rehberi",
       sablon: "Hazır ekranla başla",
     },
@@ -258,12 +390,7 @@ const T = {
 
     /* Bölüm etiketleri numaralı: sayfa bir sıra izliyor ve okuyucu nerede
        olduğunu numaradan biliyor. */
-    b01: "01 · Canlı önizleme",
-    b02: "02 · Bileşenler",
-    b03: "03 · Kontroller",
-    b04: "04 · Hızlı başlangıç",
     b05: "05 · Adı nereden geliyor",
-    sonSurum: `Son sürüm v${SAYILAR.surum}`,
     sayiKartlari: [
       [`${SAYILAR.bilesen}`, "bileşen", "Düğmeden takvime, tablodan diyaloğa."],
       [`${SAYILAR.sablon}`, "hazır ekran şablonu", "Liste, detay, ayarlar, giriş, pano…"],
@@ -278,13 +405,19 @@ const T = {
       komut: "$ pnpm verify",
       soru: "Bir hata ekleyin",
       oynat: "Baştan oynat",
-      seritAdi: "{n} kontrol, sırayla",
-      kosuyor: "{n}. kontrol çalışıyor · {ad}",
-      durdu: "{n}. kontrolde takıldı · {kapi}",
-      kalan: "Sonraki {n} kontrol hiç çalışmadı.",
-      gecti: "Bütün kontroller geçti: sürüm yayımlanabilir.",
+      seritAdi: "{n} adım, sırayla",
+      kosuyor: "{n}. adım çalışıyor · {ad}",
+      durdu: "{n}. adımda durdu",
+      kalan: "Sonraki {n} adım hiç çalışmadı.",
+      gecti: "Bütün adımlar geçti: sürüm yayımlanabilir.",
+      basarisiz: "Kontrol başarısız oldu. Sorun giderilmeden sürüm yayımlanamaz.",
+      nedenOnemli: "Neden önemli",
       varsayim:
-        "Buradaki hatalar kodda yok, burası bir varsayım. Satırlar gerçek: her biri bir kez kasten yapılıp zincir koşturuldu.",
+        "Bu bir canlandırma, kontroller şu an çalışmıyor. Örneklerdeki hatalar kodda yok; her biri bir kez kasten yapılıp zincir koşturuldu ve çıktı satırları o koşudan.",
+      ozet: "{n} adım: {k} kural kontrolü ve {d} derleme ve test adımı. Sayılar verify betiğinden üretiliyor.",
+      incele: "Kontrolleri incele",
+      inceleHref: "https://github.com/mantiksal/tamga/blob/main/GELISTIRME.md",
+      kategoriler: { urun: "Ürün Arayüzleri", site: "Web Siteleri", ortak: "İki alan", dokuman: "Doküman", derleme: "Derleme ve test" },
       senaryolar: {
         yok: {
           ad: "Hata yok",
@@ -317,19 +450,69 @@ const T = {
         },
       },
     },
-    kurulumKomutu: "npm install tamga-ui",
-    kopyala: "Kopyala",
-    kopyalandi: "Kopyalandı",
-    onizlemeBaslik: "Siparişler",
-    onizlemeCiro: "Ciro",
-    onizlemeCiroDeger: "₺48.2K",
-    onizlemeSatirlar: [
-      ["#1042", "Teslim edildi", "positive"],
-      ["#1041", "Hazırlanıyor", "elevated"],
-      ["#1040", "İade sürecinde", "caution"],
-    ] as [string, string, string][],
     masaBody:
       "Tablodan takvime, diyalogdan bildirime: hepsi aynı fizikle basılıyor, aynı gölgeyle yükseliyor. Masadaki her parça çalışıyor; bir kategoriye gel, o aile öne çıksın.",
+    siteMasa: {
+      ozet: "site bileşeni",
+      ozetVurgu: "· bunların {k}'i bu masada, hepsi çalışıyor",
+      kategoriler: ["Masadakiler", "Layout", "Navigation", "Forms", "Content"] as const,
+      alt: "{n} site bileşeninin {k}'i",
+      altVurgu: "bu masada. Adlar kodda yazılacak adlar; açıklamalar dokümanın kendi satırı.",
+      hepsiniGor: "Hepsini gör",
+      karo: {
+        heroOnce: "Ekibinin haftasını planlamak için ",
+        heroVurgu: "beş tabloya",
+        heroSonra: " ihtiyacın yok.",
+        heroLead: "Vardiyayı sürükle, izni onayla, puantajı kapat. Tek uygulama, herkesin telefonunda.",
+        indir: ["Web'de aç", "iPhone", "Android"] as const,
+        not: "14 gün ücretsiz · Kredi kartı gerekmez",
+        bolumBaslik: "Hafta",
+        bolumLead: "Ekibini ekle, kuralı bir kez söyle; haftayı biz kurarız, sen yalnız onaylarsın.",
+        eyebrow: "Kafe · Mağaza · Restoran",
+        sayfalar: ["Özellikler", "Çözümler", "Fiyatlar"] as const,
+        dene: "Ücretsiz dene",
+        menu: "Çözümler",
+        menuler: ["Kafe", "Mağaza", "Restoran"] as const,
+        ctaOnce: "Pazartesi sabahı ",
+        ctaVurgu: "hazır bir hafta",
+        ctaSonra: " ile başla.",
+        ctaMetin: "14 gün ücretsiz. Vazgeçersen tek tıkla kapat; verin sende kalır.",
+        sirala: "Sırala",
+        secenekler: ["Yükselen", "En çok destek", "En yeni"] as const,
+        cip: "Kafe",
+        karolar: ["Vardiya", "İzin", "Bordro", "Takas", "Puantaj"] as const,
+        promptEtiket: "Ne planlayalım?",
+        promptYer: "Hafta sonu en az iki kişi…",
+        promptEylem: "Kur",
+        vurguOnce: "Kural bir kez, hafta ",
+        vurgu: "hazır",
+        durak: "Fiyatlandırma",
+        etiketler: ["En sevilen", "Yeni"] as const,
+        asama: "Aşama",
+        asamaSatirlari: [
+          ["Kafe Kadıköy", 4],
+          ["Mağaza Nişantaşı", 3],
+          ["Restoran Bebek", 1],
+        ] as [string, number][],
+        secimAd: "Şube tipi",
+        secimler: ["Kafe", "Mağaza", "Restoran"] as const,
+        destek: { on: "Destekledin", off: "Destekle", name: "Destekle" },
+        panelBaslik: "Bir kez söyle, her hafta uygulansın",
+        panelSoz: "Hafta sonu en az iki kişi, kapanışı sevmeyen kapanışa yazılmaz. Kural bir kez girilir.",
+        panelDugme: "Kuralları gör",
+        kaydirici: "Önce ve sonra",
+        once: "Önce",
+        sonra: "Sonra",
+        kucukResim: "Görsel",
+        altSutunlar: [
+          ["Ürün", ["Özellikler", "Fiyatlar", "Yol haritası"]],
+          ["Çözümler", ["Kafe", "Mağaza", "Restoran"]],
+          ["Şirket", ["Hakkında", "Blog", "İletişim"]],
+          ["Yardım", ["Kurulum", "Sık sorulanlar", "Durum"]],
+        ] as [string, string[]][],
+        telif: "© 2026 · Tüm hakları saklıdır.",
+      },
+    },
     masa: {
       renk: "Rengin",
       renkDegistir: "değiştir",
@@ -427,24 +610,9 @@ const T = {
     footerRepo: "GitHub'da incele",
   },
   en: {
-    heroBaslik: "Accounts",
-    heroSayi: "1,284",
-    heroDavet: "Invite",
-    heroSatirlar: [
-      ["Ayşe Demir", "Enterprise", "Active", "2 m"],
-      ["Mert Aksoy", "Pro", "Invited", "yesterday"],
-      ["Zeynep Kaya", "Pro", "Suspended", "3 d"],
-      ["Can Öztürk", "Free", "Active", "1 h"],
-    ] as const,
-    heroAralik: "1–4 of 1,284",
-    heroKpi: "Active users · 30 days",
-    heroKpiDeger: "12,480",
-    heroKpiArtis: "+8%",
-    heroOnceki: "Previous page",
-    heroSonraki: "Next page",
-    canliTitle: "What would your product look like in this dashboard?",
+    canliTitle: "What would your brand look like in this panel, and on this site?",
     canliBody:
-      "The panel below is built from Tamga's components and really works: walk the menu, filter the accounts, select them, archive them. Then type your own product name and brand colour on the left; the whole panel turns into your brand.",
+      "The panel and the site below are built from Tamga's components and really work: walk the menu, filter the accounts, select them, archive them; switch to the site on the tab. Then type your own product name and brand colour above; the panel and the site both turn into your brand.",
     canli: {
       daralt: "Collapse menu",
       genislet: "Expand menu",
@@ -485,10 +653,36 @@ const T = {
       yeniHesap: "New account",
       kaydet: "Save",
       kpi: [
-        ["Active users", "12,480", "last 30 days"],
-        ["New accounts", "184", "this week"],
-        ["Monthly revenue", "₺842K", "+12%"],
-      ] as const,
+        ["Active users", "12,480", "last 30 days", 8],
+        ["New accounts", "184", "this week", 23],
+        ["Monthly revenue", "$842K", "this month", 12],
+        ["Open tickets", "17", "today", -31],
+      ] as [string, string, string, number][],
+      gelir: "Revenue · 30 days",
+      gelirSeriler: ["Subscriptions", "One-off"],
+      gelirGunler: ["1", "5", "10", "15", "20", "25", "30"],
+      planDagilimi: "Plans",
+      planlar: ["Free", "Pro", "Enterprise"],
+      hesapBirimi: "accounts",
+      hedefler: "This month's goals",
+      hedef: [
+        ["New accounts", 72],
+        ["Renewal rate", 91],
+        ["Support response", 46],
+      ] as [string, number][],
+      kurulum: "Setup",
+      adimlar: ["Account", "Team", "Billing", "Launch"],
+      sonSiparisler: "Latest orders",
+      siparisler: [
+        ["#1042", "Ayşe Demir", "Delivered", "positive"],
+        ["#1041", "Mert Aksoy", "Being prepared", "elevated"],
+        ["#1040", "Zeynep Kaya", "Return in progress", "caution"],
+        ["#1039", "Can Öztürk", "Shipped", "info"],
+      ] as [string, string, string, string][],
+      siparisNo: "No",
+      musteri: "Customer",
+      etiketler: ["Priority", "New", "Enterprise"],
+      rapor: "Download report",
       haftalik: "Sign-ups this week",
       gunler: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const,
       sonHareketler: "Recent activity",
@@ -557,33 +751,159 @@ const T = {
       kaydedildi: "New account created",
       hesapAdi: "Selin Er",
       hesapPosta: "selin",
+      sekme: "Preview",
+      sekmePanel: "Admin panel",
+      sekmeSite: "Website",
+      siteSekmesi: "Site",
+      site: {
+        sayfalar: ["Features", "Solutions", "Pricing"],
+        dene: "Try it free",
+        eyebrow: "Café · Shop · Restaurant · 14 days free",
+        heroOnce: "You don't need ",
+        heroVurgu: "five spreadsheets",
+        heroSonra: " to plan your team's week.",
+        heroLead: "Drag a shift, approve a leave, close the timesheet. One app, on everyone's phone.",
+        indir: ["Open on the web", "iPhone", "Android"],
+        not: "14 days free · No card needed · No account to create",
+        karolar: ["Shifts", "Leave", "Timesheet", "Swap", "Payroll"],
+        sahneOnce: "The week, ready in ",
+        sahneVurgu: "five minutes",
+        sahneSonra: ".",
+        sahneLead: "Add your team, state the rule once; {ad} builds the week, you only approve.",
+        adim1: "Add your team.",
+        adim2: "State the rule.",
+        ekip: ["Ayşe Demir", "Mert Aksoy", "Zeynep Kaya", "Can Öztürk", "Elif Şahin"],
+        kural: "At least two people on weekends. Ayşe is off on Mondays, Mert dislikes closing, Can works at most 30 hours a week.",
+        ornek: "See another example",
+        haftaBaslik: "The week is ready",
+        gunler: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        vardiyalar: ["Morning", "Evening", "Closing"],
+        bandOnce: "Not one branch, ",
+        bandVurgu: "all of them",
+        bandSonra: " at once.",
+        bandMetin: "Pick the branch, write the rule once; with 48 branches the whole week is built at the same time.",
+        bandEtiket: "Branch types",
+        subeler: [
+          ["Café", "6 people"],
+          ["Shop", "12 people"],
+          ["Restaurant", "18 people"],
+          ["Warehouse", "9 people"],
+          ["Pharmacy", "4 people"],
+        ] as [string, string][],
+        rozet: ["48", "branches"] as [string, string],
+        yapmazOnce: "Let's also say what it ",
+        yapmazVurgu: "doesn't do",
+        yapmazSonra: ".",
+        yapmazLead: "Most similar tools do these four things. {ad} doesn't, on purpose.",
+        yapmaz: [
+          ["Doesn't hide overtime.", "When the weekly limit is crossed it turns red; the employee sees it first, not the manager."],
+          ["Doesn't want a printout.", "The week is on everyone's phone; when it changes everyone sees it at once, nobody looks for the board."],
+          ["Doesn't charge per person.", "A branch pays a flat price; adding three people doesn't change the bill."],
+          ["Doesn't make you sign up.", "An employee taps a link and sees the week. No password, no app store."],
+        ] as [string, string][],
+        fiyatOnce: "One price ",
+        fiyatVurgu: "per branch",
+        fiyatSonra: ".",
+        fiyatLead: "However many people are on the team. Pay yearly and two months are on us.",
+        paketler: [
+          ["Café", "$9", "/ mo", ["Up to 10 people", "Shifts and leave", "The week on the phone"]],
+          ["Shop", "$19", "/ mo", ["Up to 30 people", "Timesheet and swaps", "Branch report"]],
+          ["Chain", "$49", "/ mo", ["Unlimited people", "Every branch", "Export to payroll"]],
+        ] as [string, string, string, string[]][],
+        enSevilen: "Most loved plan",
+        satinAl: "Get started",
+        ctaOnce: "Start Monday with ",
+        ctaVurgu: "a week already planned",
+        ctaSonra: ".",
+        ctaMetin: "14 days free. Close it with one click if it's not for you; your data stays yours.",
+        ctaRozet: "1,240 shifts planned this week",
+        altSutunlar: [
+          ["Product", ["Features", "Pricing", "Roadmap"]],
+          ["Company", ["About", "Blog", "Contact"]],
+          ["Help", ["Setup", "FAQ", "Status"]],
+        ] as [string, string[]][],
+        telif: "© 2026 {ad}. All rights reserved.",
+      },
     },
     markAdi: "The Tamga mark",
-    eyebrow: "Open source · MIT",
-    title: "An open source design system for admin panels.",
-    lead: "It brings the tables, forms and filters a panel is made of, and the ready-made screens built from them, into a single package. You can set the colours to your own brand and read the documentation in Turkish or English.",
-    ctaDocs: "Browse the components",
-    ctaKurulum: "Start the install",
+    acilis: {
+      eyebrow: "Open source",
+      title: "An open source design system for software products and websites.",
+      lead: "It brings product components such as tables, forms and filters, and site sections such as heroes, intros and closings, into one package. The two share the same colour and type settings, so your product and your website look like one brand. The docs are in Turkish and English.",
+      urun: {
+        ust: "01 · Product UI",
+        sayi: `${SAYILAR.bilesen} components`,
+        baslik: "Product UI",
+        metin:
+          "Build the parts of your application from tables, forms, filters and ready-made screen layouts.",
+        git: "Browse the components",
+      },
+      site: {
+        ust: "02 · Website UI",
+        sayi: `${SITE_SAYI} components`,
+        baslik: "Website UI",
+        metin:
+          "Build your website from ready-made sections: a hero, a menu, content and a call to action. The components take the colours of your brand.",
+        git: "Browse the components",
+      },
+      ortak: "Shared foundation",
+      ortakMetin: "The same tokens, theme and icons",
+      urunSahne: {
+        ciro: "Revenue",
+        ciroDeger: "$48.2K",
+        siparisler: "Orders",
+        kaydet: "Save",
+        vazgec: "Cancel",
+        satirlar: [
+          ["#1042", "Delivered", "positive"],
+          ["#1041", "Being prepared", "elevated"],
+          ["#1040", "Return in progress", "caution"],
+        ] as [string, string, string][],
+        yeniHesap: "New accounts",
+        yeniHesapDeger: "184",
+        ekip: ["Ayşe Demir", "Mert Aksoy", "Zeynep Kaya", "Can Öztürk"],
+      },
+      siteSahne: {
+        etiket: "Most loved",
+        baslikOnce: "Share your ",
+        vurgu: "idea",
+        baslikSonra: ", vote, watch it ship.",
+        sirala: "Sort",
+        secenekler: [
+          { value: "trend", label: "Rising" },
+          { value: "top", label: "Most supported" },
+          { value: "new", label: "Newest" },
+        ],
+        soz: "This week's most supported idea was dark mode. 212 votes.",
+        gonder: "Send an idea",
+        asama: "In progress",
+        destek: { on: "Supported", off: "Support", name: "Support" },
+      },
+    },
     ctaRepo: "GitHub",
-    headerCta: "Docs",
-    meta: [`${SAYILAR.bilesen} components`, "Ready-made screens", "Turkish and English"],
 
     tokenEyebrow: "The token layer",
     proofNote:
       "None of this is a screenshot. Every button, tag and card comes out of the package, and gets redrawn when the theme changes.",
 
     whatTitle: "What's inside",
-    whatLead: "Every piece a panel needs. All of them in your colour.",
+    whatLead: "Every piece of both faces. All of them in your colour.",
 
     startTitle: "Three steps. It takes under five minutes.",
     startBody:
-      "Tamga is an ordinary npm package. Install it, wire up the stylesheet, write your first component. You do not need a new project or a server; the React project you already have is enough.",
+      "Tamga is an ordinary npm package; the product UI and the website come out of the same one. Install it, wire up the stylesheet, write your first component. You do not need a new project or a server; the React project you already have is enough.",
     gereksinim: ["React 19", "Tailwind v4", "Node 20+"] as const,
     baslamak: {
+      sekme: "Which face",
       adimlar: [
         ["Install", "a single package"],
         ["Wire up the style", "three lines in your CSS file"],
         ["Write the first screen", "import a component and use it"],
+      ] as const,
+      adimlarSite: [
+        ["Install", "the same package"],
+        ["Wire up the style", "one more line: the site layer's stylesheet"],
+        ["Write the first page", "import a component from the site layer"],
       ] as const,
       dosya2: "src/app/globals.css",
       dosya3: "src/app/page.tsx",
@@ -593,9 +913,13 @@ const T = {
       ipucu1: "The package is installed. Wire up the style and the components get dressed.",
       ipucu2: "The style is wired. Write the first component and it shows up here.",
       ipucu3: "Press Save: your first Tamga screen.",
+      ipucu3Site: "Your first Tamga page.",
       kaydet: "Save",
       yayinda: "Live",
       kaydedildi: "Saved",
+      siteEtiket: "New",
+      siteBaslik: "Your week,",
+      siteVurgu: "at a glance",
       rehber: "Installation guide",
       sablon: "Start from a screen",
     },
@@ -623,12 +947,7 @@ const T = {
     cardBody: "The body shares the header's horizontal rhythm.",
     notify: "Notifications",
 
-    b01: "01 · Live preview",
-    b02: "02 · Components",
-    b03: "03 · Release checks",
-    b04: "04 · Quick start",
     b05: "05 · Where the name comes from",
-    sonSurum: `Latest release v${SAYILAR.surum}`,
     sayiKartlari: [
       [`${SAYILAR.bilesen}`, "components", "From a button to a calendar, a table to a dialog."],
       [`${SAYILAR.sablon}`, "ready-made screens", "List, detail, settings, sign-in, overview…"],
@@ -643,13 +962,19 @@ const T = {
       komut: "$ pnpm verify",
       soru: "Introduce a mistake",
       oynat: "Play again",
-      seritAdi: "{n} checks, in order",
-      kosuyor: "Running check {n} · {ad}",
-      durdu: "Stopped at check {n} · {kapi}",
-      kalan: "The remaining {n} checks never ran.",
-      gecti: "Every check passed: the release can ship.",
+      seritAdi: "{n} steps, in order",
+      kosuyor: "Running step {n} · {ad}",
+      durdu: "Stopped at step {n}",
+      kalan: "The remaining {n} steps never ran.",
+      gecti: "Every step passed: the release can ship.",
+      basarisiz: "A check failed. The release cannot ship until it is fixed.",
+      nedenOnemli: "Why it matters",
       varsayim:
-        "None of these mistakes are in the code; this is a what-if. The lines are real: each one was introduced once and the chain was run.",
+        "This is a replay; the checks are not running now. None of these mistakes are in the code: each one was introduced once, the chain was run, and the output lines are from that run.",
+      ozet: "{n} steps: {k} rule checks and {d} build and test steps. The numbers come from the verify script.",
+      incele: "Browse the checks",
+      inceleHref: "https://github.com/mantiksal/tamga/blob/main/GELISTIRME.md",
+      kategoriler: { urun: "Product UI", site: "Website UI", ortak: "Both", dokuman: "Docs", derleme: "Build and test" },
       senaryolar: {
         yok: {
           ad: "No mistake",
@@ -682,19 +1007,69 @@ const T = {
         },
       },
     },
-    kurulumKomutu: "npm install tamga-ui",
-    kopyala: "Copy",
-    kopyalandi: "Copied",
-    onizlemeBaslik: "Orders",
-    onizlemeCiro: "Revenue",
-    onizlemeCiroDeger: "$48.2K",
-    onizlemeSatirlar: [
-      ["#1042", "Delivered", "positive"],
-      ["#1041", "Being prepared", "elevated"],
-      ["#1040", "Return in progress", "caution"],
-    ] as [string, string, string][],
     masaBody:
       "From a table to a calendar, a dialog to a notification: all of them are pressed with the same physics and lift with the same shadow. Every piece on the board works; hover a category and that family comes forward.",
+    siteMasa: {
+      ozet: "site components",
+      ozetVurgu: "· {k} of them on this board, all working",
+      kategoriler: ["On the board", "Layout", "Navigation", "Forms", "Content"] as const,
+      alt: "{k} of {n} site components",
+      altVurgu: "on this board. The names are the ones you write in code; the descriptions are the docs' own line.",
+      hepsiniGor: "See them all",
+      karo: {
+        heroOnce: "You don't need ",
+        heroVurgu: "five spreadsheets",
+        heroSonra: " to plan your team's week.",
+        heroLead: "Drag a shift, approve a leave, close the timesheet. One app, on everyone's phone.",
+        indir: ["Open on the web", "iPhone", "Android"] as const,
+        not: "14 days free · No card needed",
+        bolumBaslik: "The week,",
+        bolumLead: "Add your team, state the rule once; we build the week, you only approve.",
+        eyebrow: "Café · Shop · Restaurant",
+        sayfalar: ["Features", "Solutions", "Pricing"] as const,
+        dene: "Try it free",
+        menu: "Solutions",
+        menuler: ["Café", "Shop", "Restaurant"] as const,
+        ctaOnce: "Start Monday with ",
+        ctaVurgu: "a week already planned",
+        ctaSonra: ".",
+        ctaMetin: "14 days free. Close it with one click if it's not for you; your data stays yours.",
+        sirala: "Sort",
+        secenekler: ["Rising", "Most supported", "Newest"] as const,
+        cip: "Café",
+        karolar: ["Shifts", "Leave", "Payroll", "Swap", "Timesheet"] as const,
+        promptEtiket: "What shall we plan?",
+        promptYer: "At least two people on weekends…",
+        promptEylem: "Build",
+        vurguOnce: "One rule, the week is ",
+        vurgu: "ready",
+        durak: "Pricing",
+        etiketler: ["Most loved", "New"] as const,
+        asama: "Stage",
+        asamaSatirlari: [
+          ["Café Kadıköy", 4],
+          ["Shop Nişantaşı", 3],
+          ["Restaurant Bebek", 1],
+        ] as [string, number][],
+        secimAd: "Branch type",
+        secimler: ["Café", "Shop", "Restaurant"] as const,
+        destek: { on: "Supported", off: "Support", name: "Support" },
+        panelBaslik: "Say it once, it applies every week",
+        panelSoz: "At least two people on weekends; whoever dislikes closing is never put on closing. The rule is entered once.",
+        panelDugme: "See the rules",
+        kaydirici: "Before and after",
+        once: "Before",
+        sonra: "After",
+        kucukResim: "Picture",
+        altSutunlar: [
+          ["Product", ["Features", "Pricing", "Roadmap"]],
+          ["Solutions", ["Café", "Shop", "Restaurant"]],
+          ["Company", ["About", "Blog", "Contact"]],
+          ["Help", ["Setup", "FAQ", "Status"]],
+        ] as [string, string[]][],
+        telif: "© 2026 · All rights reserved.",
+      },
+    },
     masa: {
       renk: "Your colour",
       renkDegistir: "change",
@@ -795,95 +1170,46 @@ const T = {
 
 
 
-/**
- * Hero'nun sağındaki canlı önizleme.
- *
- * EKRAN GÖRÜNTÜSÜ DEĞİL, ve bu bütün mesele: bir kit tanıtımının kendi kitini
- * kullanmaması, söylediği şeyi çürütür. Satırlar kitin `StatusChip`i, çizgi
- * kitin `Sparkline`ı, kart kitin kendi yüzeyi.
- *
- * ÜÇ SATIR, VE ÜÇÜ DE AYRI TON: bir liste ekranının asıl işi "hangisi hangi
- * hâlde" sorusunu tek bakışta cevaplamak. Tek tonlu üç satır o işi göstermezdi.
- */
-function HeroOnizleme({
+/** Bir katmanın kartı: üstte sahnesi, altta numarası, sayısı, adı, cümlesi ve kapısı. */
+function KatmanKarti({
   t,
+  href,
+  children,
 }: {
-  t: {
-    heroBaslik: string;
-    heroSayi: string;
-    heroDavet: string;
-    heroSatirlar: readonly (readonly [string, string, string, string])[];
-    heroAralik: string;
-    heroKpi: string;
-    heroKpiDeger: string;
-    heroKpiArtis: string;
-    heroOnceki: string;
-    heroSonraki: string;
-  };
+  t: (typeof T)[Locale]["acilis"]["urun"];
+  href: string;
+  children: React.ReactNode;
 }) {
-  const tonlar: Tone[] = ["positive", "caution", "danger", "positive"];
   return (
-    <div className="relative">
-      <div className="tamga-card overflow-hidden">
-        <div className="tamga-head tamga-gutter flex items-center gap-3 py-3">
-          <strong className="flex-1 text-control font-bold text-ink">{t.heroBaslik}</strong>
-          <span className="tamga-chip tamga-chip-mono">{t.heroSayi}</span>
-          <span className="tamga-btn tamga-btn-primary tamga-btn-sm" aria-hidden>
-            {t.heroDavet}
-          </span>
-        </div>
-        <div className="tamga-gutter flex flex-col py-1">
-          {t.heroSatirlar.map(([ad, plan, durum, ne], i) => (
-            <div
-              key={ad}
-              className="flex items-center gap-3 border-[var(--color-line)] py-3"
-              style={{ borderTopWidth: i === 0 ? 0 : 1, borderTopStyle: "dashed" }}
-            >
-              {/* KARE AVATAR: tam yuvarlak bu kitte yalnız üç yerde, ve biri
-                  avatar değil. */}
-              <span className="home-hero-avatar">
-                {ad
-                  .split(" ")
-                  .map((k) => k[0])
-                  .join("")}
-              </span>
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-body font-semibold text-ink">{ad}</span>
-                <span className="text-caption text-ink-faint">{plan}</span>
-              </span>
-              <StatusChip label={durum} state={tonlar[i] ?? "neutral"} dot />
-              <span className="w-12 text-right font-mono text-caption text-ink-faint">{ne}</span>
-            </div>
-          ))}
-        </div>
-        <div className="tamga-gutter flex items-center gap-2 border-t border-[var(--color-line)] py-3">
-          <span className="tamga-mini-btn" aria-label={t.heroOnceki}>
-            <Icon icon={CaretLeft} size="xs" weight="bold" />
-          </span>
-          <span className="tamga-mini-btn" aria-label={t.heroSonraki}>
-            <Icon icon={CaretRight} size="xs" weight="bold" />
-          </span>
-          <span className="font-mono text-caption text-ink-faint">{t.heroAralik}</span>
-        </div>
+    <article className="home-katman">
+      <div className="home-katman-sahne">{children}</div>
+      <div className="home-katman-govde">
+        <p className="home-katman-ust">
+          {/* Etiket İngilizce ("Website UI"): `lang` olmadan Türkçe büyük harf "WEBSİTE" basıyordu. */}
+          <span lang="en">{t.ust}</span>
+          <span aria-hidden className="home-katman-cizgi" />
+          <span className="home-katman-sayi">{t.sayi}</span>
+        </p>
+        <h2 className="home-katman-baslik">{t.baslik}</h2>
+        <p className="home-katman-metin">{t.metin}</p>
+        <Link href={href} className={`${buttonVariants()} no-underline`}>
+          {t.git}
+          <Icon icon={ArrowRight} size="xs" weight="bold" />
+        </Link>
       </div>
-
-      {/* KPI kartı tablonun sağ alt KÖŞESİNE biniyor, satırların üstüne değil:
-          kartın tepesi tablonun ayak şeridiyle aynı hizada. Önce 40 pikseldi ve
-          son iki satırın durum çiplerini örtüyordu; listenin asıl bilgisini
-          kapatan bir süs, süs değil hata. Dar ekranda binme kalkıyor. */}
-      <div
-        className="tamga-raised mt-4 flex flex-col gap-1.5 p-4 lg:absolute lg:-right-5 lg:-bottom-20 lg:mt-0 lg:w-56"
-        style={{ boxShadow: "6px 6px 0 var(--color-accent)" }}
-      >
-        <span className="text-caption text-ink-faint">{t.heroKpi}</span>
-        <span className="flex items-baseline gap-2">
-          <strong className="font-display text-display font-bold text-ink">{t.heroKpiDeger}</strong>
-          <StatusChip label={t.heroKpiArtis} state="positive" />
-        </span>
-        <Sparkline values={[12, 18, 15, 22, 28, 26, 34]} />
-      </div>
-    </div>
+    </article>
   );
+}
+
+/* Site masasının karo açıklamaları dokümanın kendi tek satırından (nav blurb): ikinci bir metin
+   yazılmıyor, karo sayfasının özetini taşıyor. */
+const SITE_KAROLARI = [
+  "hero", "site-header", "hover-menu", "mark-tabs", "section-intro", "eyebrow", "cta-banner", "sticker", "tile",
+  "prompt-bar", "highlight", "label-sticker", "heading-stop", "choice-list", "mark-chip", "count-toggle", "mark-thumb",
+  "panel", "stage-meter", "before-after", "site-footer",
+] as const;
+function siteAciklamalari(lang: Locale): Record<string, string> {
+  return Object.fromEntries(SITE_KAROLARI.map((k) => [`site/${k}`, findPage(`site/${k}`)?.blurb[lang] ?? ""]));
 }
 
 export default async function Home({ params }: { params: Promise<{ lang: Locale }> }) {
@@ -893,104 +1219,42 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
 
   return (
     <div className="min-h-dvh" style={{ background: "var(--color-band)" }}>
-      <SiteHeader
-        lang={lang}
-        dict={dict}
-        duzen="tanitim"
-        bolumler={
-          <>
-            {/* DÖRDÜNÜN İKİSİ SAYFADAN ÇIKIYOR. "Bileşenler" ve "Hızlı
-                başlangıç" birer bölüme kaydırmıyor, dokümandaki karşılığını
-                açıyor: ana sayfa o ikisini ANLATIYOR, ziyaretçinin oradan
-                istediği ise listenin kendisi ve kurulum komutu. Kalan ikisi
-                (önizleme, kontroller) sayfanın kendisinde yaşıyor, onların
-                dokümanda bir karşılığı yok. */}
-            {(
-              [
-                ["#canli", t.b01],
-                [yol(lang, "accordion"), t.b02],
-                ["#kontroller", t.b03],
-                [yol(lang, "installation"), t.b04],
-              ] as const
-            ).map(([href, label]) => {
-              /* Şeritte yalnız ADI geçiyor, numarası değil: numara sayfadaki
-                 sırayı söylüyor, şeritteki bağlantı ise nereye gideceğini. */
-              const ad = label.slice(label.indexOf("·") + 2);
-              /* DOKÜMANA GİDEN İKİSİ YENİ SEKMEDE: ziyaretçi ana sayfayı
-                 okumanın ortasında, ve bu sayfada bıraktığı yer (yazdığı
-                 marka rengi, açtığı kart, koştuğu zincir) geri gelince
-                 durmuyor · sekme onu olduğu gibi bırakıyor. `Link` değil
-                 düz bağlantı: yeni sekmede istemci tarafı gezinme zaten
-                 devreye girmiyor. */
-              return href.startsWith("#") ? (
-                <a key={href} href={href} className="home-bolum-link">
-                  {ad}
-                </a>
-              ) : (
-                <a
-                  key={href}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="home-bolum-link"
-                >
-                  {ad}
-                </a>
-              );
-            })}
-          </>
-        }
-        cta={
-          <Link
-            href={yol(lang, "installation")}
-            className={`${buttonVariants({ variant: "primary", size: "sm" })} docs-header-cta no-underline`}
-          >
-            {t.headerCta}
-          </Link>
-        }
-      />
+      <TanitimBasligi lang={lang} dict={dict} />
 
       <main className="mx-auto max-w-(--home-wrap) px-6">
         {/* ── Açılış ───────────────────────────────────────────────────
             EKRANI DOLDURMUYOR. `100vh` bir hero, sayfanın kendisini ilk karenin
-            dışına iter, ve bu sayfanın işi bir şey satmak değil GÖSTERMEK:
-            sağdaki önizleme kitin kendi bileşenleriyle çizili. */}
-        <section className="grid gap-14 pt-16 pb-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
-          <div>
-            <p className="docs-eyebrow flex items-center gap-2">
-              <span aria-hidden className="inline-block size-2" style={{ background: "var(--color-accent)" }} />
-              {t.eyebrow}
-            </p>
-            <h1 className="home-h1 mt-5">{t.title}</h1>
-            <p className="home-lead mt-6">{t.lead}</p>
-            {/* İKİ DÜĞME, BİR KOMUT SATIRI DEĞİL: kurulum komutu hero'daydı ve
-                orada erken · ziyaretçi daha ne kurduğunu bilmiyor. Komut artık
-                "04 · Hızlı başlangıç"ta, ilk adımın içinde. */}
-            <div className="mt-9 flex flex-wrap items-center gap-3">
-              <Link href={yol(lang, "table")} className={`${buttonVariants({ variant: "primary" })} no-underline`}>
-                {t.ctaDocs}
-                <Icon icon={ArrowRight} size="xs" weight="bold" />
-              </Link>
-              <Link href={yol(lang, "installation")} className={`${buttonVariants()} no-underline`}>
-                <Icon icon={TerminalWindow} size="xs" weight="bold" />
-                {t.ctaKurulum}
-              </Link>
+            dışına iter, ve bu sayfanın işi bir şey satmak değil GÖSTERMEK: iki
+            kartın sahnesi kitin kendi bileşenleriyle çizili. */}
+        <section className="home-acilis">
+          <p className="docs-eyebrow flex items-center gap-2">
+            <span aria-hidden className="inline-block size-2" style={{ background: "var(--color-accent)" }} />
+            {t.acilis.eyebrow}
+            <span aria-hidden>·</span>
+            {/* Ürünün adı İngilizce: `lang` olmadan Türkçe büyük harf "Design"i "DESİGN" yapıyordu. */}
+            <span lang="en">Tamga Design System</span>
+          </p>
+          <h1 className="home-h1 mt-5">{t.acilis.title}</h1>
+          <p className="home-lead mt-6">{t.acilis.lead}</p>
+
+          <div className="home-cerceve">
+            <div className="home-katmanlar">
+              <KatmanKarti t={t.acilis.urun} href={yol(lang, KATMAN_GIRIS.urun)}>
+                <UrunSahnesi t={t.acilis.urunSahne} />
+              </KatmanKarti>
+              <KatmanKarti t={t.acilis.site} href={yol(lang, KATMAN_GIRIS.site)}>
+                <SiteSahnesi t={t.acilis.siteSahne} />
+              </KatmanKarti>
             </div>
-
-            {/* ÜÇ GERÇEK, ROZET DEĞİL. Bunlar bir durum bildirmiyor
-                (`StatusChip` olamazlar) ve bir eylem değiller (düğme
-                olamazlar); okunacak üç bilgi, o yüzden en sessiz biçim. */}
-            <ul className="home-hero-bilgi">
-              {t.meta.map((m, i) => (
-                <li key={m}>
-                  <Icon icon={HERO_GLIF[i]!} size="sm" weight="duotone" />
-                  {m}
-                </li>
-              ))}
-            </ul>
+            {/* İki kart "ikisi tek paket" diyor; bu satır neyin ortak olduğunu söylüyor. */}
+            <p className="home-ortak">
+              <span className="home-ortak-ad">
+                <Icon icon={SquaresFour} size="sm" weight="duotone" />
+                {t.acilis.ortak}
+              </span>
+              <span className="home-ortak-metin">{t.acilis.ortakMetin}</span>
+            </p>
           </div>
-
-          <HeroOnizleme t={t} />
         </section>
 
         {/* ── 01 · Token katmanı ───────────────────────────────────────
@@ -1002,8 +1266,10 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
             çiziliyor, içindeki her şey kitin bileşeni, rengi ziyaretçinin
             yazdığı hex'ten `makePalette` üretiyor. */}
         <section id="canli" className="home-bolum">
-          <h2 className="home-h2 mt-4 max-w-4xl">{t.canliTitle}</h2>
-          <p className="home-lead mt-5 max-w-3xl">{t.canliBody}</p>
+          <div className="home-bolum-bas">
+            <h2 className="home-h2 mt-4">{t.canliTitle}</h2>
+            <p className="home-lead mt-5">{t.canliBody}</p>
+          </div>
           <CanliOnizleme labels={t.canli} />
         </section>
 
@@ -1017,13 +1283,15 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
             tamamının konusu. Kapı şeridi kaldı: altı sözü derleme anında tutan
             mekanizmanın adı orada, hikâyesi bir alttaki bölümde. */}
         <section id="icinde" className="home-bolum">
-          <h2 className="home-h2 mt-4 max-w-4xl">{t.whatLead}</h2>
-          <p className="home-lead mt-5">{t.masaBody}</p>
+          <div className="home-bolum-bas">
+            <h2 className="home-h2 mt-4">{t.whatLead}</h2>
+            <p className="home-lead mt-5">{t.masaBody}</p>
+          </div>
 
-          <Masa
-            labels={t.masa}
-            bilesen={SAYILAR.bilesen}
-            docsHref={yol(lang, "table")}
+          <Masalar
+            labels={{ sekme: t.canli.sekme, urun: dict.nav.product, site: dict.nav.site }}
+            urun={{ labels: t.masa, bilesen: SAYILAR.bilesen, docsHref: yol(lang, "table") }}
+            site={{ labels: t.siteMasa, aciklamalar: siteAciklamalari(lang), bilesen: SITE_SAYI, docsHref: yol(lang, "site") }}
           />
         </section>
 
@@ -1035,12 +1303,9 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
             takıldığını gösteriyor: sıra `verify` betiğinden, hata satırları
             gerçekten koşturulmuş dört ihlalin çıktısından geliyor. */}
         <section id="kontroller" className="home-bolum">
-          <div className="home-zincir-ust">
-            <div>
-                            <h2 className="home-h2 mt-4 max-w-4xl">{t.zincirTitle}</h2>
-              <p className="home-lead mt-5">{t.zincirBody}</p>
-            </div>
-            <span className="home-surum-etiket">{t.sonSurum}</span>
+          <div className="home-bolum-bas">
+            <h2 className="home-h2 mt-4">{t.zincirTitle}</h2>
+            <p className="home-lead mt-5">{t.zincirBody}</p>
           </div>
 
           {/* DÖRT SAYI, hepsi `counts.json`dan: bir bileşen eklendiğinde bu
@@ -1058,7 +1323,8 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
           </div>
 
           <KapiZinciri
-            zincir={SAYILAR.kontroller}
+            zincir={SAYILAR.zincir}
+            kategori={KAPI_DEMO.kategori}
             senaryolar={KAPI_DEMO.senaryolar}
             labels={{
               ...t.zincir,
@@ -1072,14 +1338,12 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
         </section>
 
         <section id="kurulum" className="home-bolum">
-          <div className="home-zincir-ust">
-            <div>
-                            <h2 className="home-h2 mt-4">{t.startTitle}</h2>
-              <p className="home-lead mt-5 max-w-3xl">{t.startBody}</p>
-            </div>
-            {/* ÜÇ GEREKSİNİM BAŞLIKLA AYNI SATIRDA: "ne gerekiyor" sorusu
+          <div className="home-bolum-bas">
+            <h2 className="home-h2 mt-4">{t.startTitle}</h2>
+            <p className="home-lead mt-5">{t.startBody}</p>
+            {/* ÜÇ GEREKSİNİM BAŞLIĞIN HEMEN ALTINDA: "ne gerekiyor" sorusu
                 adımlardan ÖNCE soruluyor, ve cevabı üç kelime. */}
-            <ul className="home-gereksinim">
+            <ul className="home-gereksinim mt-5">
               {t.gereksinim.map((g) => (
                 <li key={g}>{g}</li>
               ))}
@@ -1088,7 +1352,9 @@ export default async function Home({ params }: { params: Promise<{ lang: Locale 
           <Baslamak
             labels={t.baslamak}
             dict={dict}
+            sekmeler={{ urun: dict.nav.product, site: dict.nav.site }}
             rehberHref={yol(lang, "installation")}
+            siteHref={yol(lang, "site")}
             sablonHref={yol(lang, "templates")}
           />
         </section>

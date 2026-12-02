@@ -63,13 +63,16 @@ export function SettingsTemplate({
   children,
 }: SettingsTemplateProps) {
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-6 sm:flex-row" data-settings-state={state}>
-      <nav aria-label={labels.sections} className="shrink-0 sm:w-64 sm:border-r sm:border-line">
-        <ul className="flex flex-col py-4">
+    /* TELEFONDA SIRA: başlık, yana kayan bölüm şeridi, paneller. Bölüm listesi başlığın üstünde
+       alt alta duruyordu; sayfa "Ayarlar" demeden önce ekranın yarısı menüydü. İçerik sütunu orada
+       `contents`, çocukları `order` ile dizilir. */
+    <div className="flex min-h-0 flex-1 flex-col gap-4 sm:flex-row sm:gap-6" data-settings-state={state}>
+      <nav aria-label={labels.sections} className="shrink-0 max-sm:order-2 max-sm:min-w-0 sm:w-64 sm:border-r sm:border-line">
+        <ul className="flex flex-col py-4 max-sm:flex-row max-sm:gap-1 max-sm:overflow-x-auto max-sm:px-(--gutter) max-sm:py-0">
           {sections.map((section) => {
             const current = section.key === activeSection;
             return (
-              <li key={section.key}>
+              <li key={section.key} className="max-sm:shrink-0">
                 <Link
                   href={section.href}
                   data-section={section.key}
@@ -90,8 +93,8 @@ export function SettingsTemplate({
       {/* `min-w-0` OLMADAN sütun içeriğinden küçülmüyor: geniş bir tablo sayfayı
           yana taşırıyordu, tablonun kendi yatay kaydırması hiç devreye
           giremiyordu. Panel bunu dışarıdan yamalamak zorunda kalmıştı. */}
-      <div className="tamga-gutter min-h-0 min-w-0 flex-1 py-4">
-        <div className="flex flex-wrap items-start gap-4">
+      <div className="tamga-gutter min-h-0 min-w-0 flex-1 py-4 max-sm:contents">
+        <div className="flex flex-wrap items-start gap-4 max-sm:order-1 max-sm:px-(--gutter) max-sm:pt-4">
           <div className="min-w-0">
             <h2 className="text-title font-semibold text-ink">{title}</h2>
             {subtitle ? <p className="text-small text-ink-faint">{subtitle}</p> : null}
@@ -106,7 +109,7 @@ export function SettingsTemplate({
             kenarı yan yana gelip tek bir çift çizgi oluyordu — sekiz ayar tek
             bir uzun kutu gibi okunuyordu. Boşluğu ŞABLON veriyor, çünkü
             panellerin arası şablonun ritmi, çağıranın tercihi değil. */}
-        <div className="mt-6 flex flex-col gap-4">
+        <div className="mt-6 flex flex-col gap-4 max-sm:order-3 max-sm:mt-0 max-sm:px-(--gutter) max-sm:pb-4">
           {state === "loading" ? (
             <Busy label={labels.loading}>
               <SkeletonPanel lines={5} />

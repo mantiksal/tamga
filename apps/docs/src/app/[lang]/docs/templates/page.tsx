@@ -145,6 +145,11 @@ const T = {
         açık sayfanın bölümü hiç kapanmaz, kapalı bir bölüme düşen rota onu açık bulur. Tercihi ürün
         taşır (<code>collapsedSections</code>, <code>onSectionToggle</code>); kabuk hiçbir depoya
         yazmaz. İstemeyen <code>collapsibleSections={false}</code> der.
+      {" "}
+        <strong>Telefonda ray yok:</strong> 768px&apos;in altında ray ekrandan çıkar, üst şeritte bir
+        menü düğmesi belirir ve menü soldan, gezinmenin kenarından bir çekmecede açılır. Çekmece hep
+        geniş çizilir; bir girişe dokununca kapanır. Düğmenin ve kapatmanın adı{" "}
+        <code>labels.openMenu</code> ve <code>labels.closeMenu</code>.
       </>
     ),
     sonN: (
@@ -295,6 +300,11 @@ const T = {
         open. The product carries the preference (<code>collapsedSections</code>,{" "}
         <code>onSectionToggle</code>); the shell never writes storage. Opt out with{" "}
         <code>collapsibleSections={false}</code>.
+      {" "}
+        <strong>No rail on a phone:</strong> below 768px the rail leaves the screen, a menu button
+        appears in the top bar and the menu opens in a sheet from the left, navigation&apos;s edge.
+        The sheet is always drawn wide and closes when an entry is tapped. The button and its close
+        control are named by <code>labels.openMenu</code> and <code>labels.closeMenu</code>.
       </>
     ),
     sonN: (

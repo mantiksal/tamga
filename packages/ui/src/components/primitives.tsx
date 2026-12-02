@@ -20,7 +20,7 @@ import { useScrollLock } from "../lib/scroll-lock.js";
 import { toBody, useMounted } from "../lib/to-body.js";
 import { cn } from "../lib/cn.js";
 import { dataProps } from "../lib/data-props.js";
-import { useFocusTrap, useListKeys } from "./a11y.js";
+import { useEscLayer, useFocusTrap, useListKeys } from "./a11y.js";
 import { useLiveClaim } from "./live-scope.js";
 import { Button, MiniButton } from "./button.js";
 import { FieldNote, noteId, type NoteProps } from "./field-note.js";
@@ -778,11 +778,17 @@ export function Sheet({
   loading = false,
   closeLabel,
   side = "end",
+  id,
   ...rest
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
+  /**
+   * The panel's id, for the opening button's `aria-controls`. TR: Panelin kimliği; açan düğmenin
+   * `aria-controls`ı için.
+   */
+  id?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
   /**
@@ -817,13 +823,8 @@ export function Sheet({
   const bagli = useMounted();
   const panel = useFocusTrap<HTMLElement>(open);
   useScrollLock(open);
-  useEffect(() => {
-    if (!open) return;
-    /* İçerideki açık bir katmanın (takvim, liste) tükettiği Esc diyaloğu kapatmıyor. */
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && !e.defaultPrevented && onClose();
-    document.addEventListener("keydown", esc);
-    return () => document.removeEventListener("keydown", esc);
-  }, [open, onClose]);
+  /* Esc yalnız en üstteki katmanı kapatıyor: içerideki açık bir takvim ya da liste önce kapanır. */
+  useEscLayer(open, onClose, panel);
 
   if (!open) return null;
   return toBody(
@@ -845,6 +846,7 @@ export function Sheet({
         <div className="tamga-scrim tamga-scrim-in fixed inset-0" aria-hidden onClick={onClose} />
       <aside
         ref={panel}
+        id={id}
         role="dialog"
         aria-modal
         aria-label={title}

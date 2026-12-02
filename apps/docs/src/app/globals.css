@@ -8,6 +8,10 @@
 
 @import "tailwindcss";
 @import "tamga-ui/styles.css";
+/* Brand katmanının stilleri: yalnız brand bölümünün örnekleri kullanıyor, ama içe aktarma tek
+   yerde olmalı (Tailwind katman sırası). Ürün sayfalarına etkisi yok: sınıfları `tamga-site-`. */
+@import "tamga-ui/site.css";
+@import "./brand-ornek.css";
 
 /* Tailwind v4 node_modules'u kendiliğinden taramaz; kitin kendi utility'leri
    olmadan bileşenler yarı çıplak render olur. */
@@ -791,7 +795,8 @@ li code {
   padding-inline: 9px;
 }
 .docs-seg-btn[aria-checked="true"],
-.docs-seg-btn[aria-selected="true"] {
+.docs-seg-btn[aria-selected="true"],
+.docs-seg-btn[aria-current="page"] {
   background: var(--color-shell);
   border-color: var(--color-edge);
   box-shadow: 2px 2px 0 var(--color-edge);
@@ -823,6 +828,14 @@ li code {
   box-shadow: 4px 4px 0 var(--color-edge-strong);
   transform: translate(-1px, -1px);
 }
+/* Tema düğmesinin iki ikonu: görüneni sınıf seçiyor, durum değil (sunucu temayı bilmiyor). */
+.docs-tema-btn [data-tema-ikon="gunes"],
+.dark .docs-tema-btn [data-tema-ikon="ay"] {
+  display: none;
+}
+.dark .docs-tema-btn [data-tema-ikon="gunes"] {
+  display: block;
+}
 .docs-ikon-btn:active {
   box-shadow: 0 0 0 var(--color-edge-strong);
   transform: translate(3px, 3px);
@@ -850,6 +863,15 @@ li code {
 .docs-search-btn:hover {
   border-color: var(--color-edge-strong);
   color: var(--color-ink);
+}
+/* `dil`in altında yazı ve kısayol gizli: kutu daralıp ezilmesin, ikon düğmesi boyunda kare olsun. */
+@media (width < 760px) {
+  .docs-search-btn {
+    flex: none;
+    justify-content: center;
+    padding: 0;
+    width: 38px;
+  }
 }
 .docs-search-btn-text {
   flex: 1;
@@ -1107,6 +1129,17 @@ li code {
   padding-block: var(--home-section);
   scroll-margin-top: var(--docs-scroll);
 }
+/* Bölüm başı ortalı, açılışla aynı ritimde. */
+.home-bolum-bas {
+  display: grid;
+  justify-items: center;
+  margin-inline: auto;
+  max-width: 64ch;
+  text-align: center;
+}
+.home-bolum-bas .home-h2 {
+  max-width: 24ch;
+}
 /* Şeritteki bölüm bağlantısı: hover'da yüzey kazanıyor, çünkü tıklanabilir
    olduğunu ancak o zaman söylemesi gerekiyor (Yasa 2). */
 /* SESSİZ DÜĞME: duruşta yazı, üstüne gelince yükselen düğme · yanındaki ikon
@@ -1136,6 +1169,25 @@ li code {
   box-shadow: none;
   transform: translate(1px, 1px);
 }
+/* Bulunulan katman çerçeveli oturur, dolmaz: başlıkta "buradasın" bir eylem değil (Yasa 2). */
+.home-bolum-link[aria-current="page"] {
+  background: var(--color-shell);
+  border-color: var(--color-edge-strong);
+  box-shadow: 2px 2px 0 var(--color-edge-strong);
+}
+/* Logonun yanındaki "/ Brand": hangi yerde olduğun, menüye bakmadan. */
+.docs-katman-etiket {
+  align-items: center;
+  color: var(--color-ink);
+  flex: none;
+  font-size: var(--docs-nav);
+  font-weight: 700;
+  gap: 8px;
+}
+.docs-katman-etiket > span {
+  color: var(--color-ink-faint);
+  font-weight: 400;
+}
 .home-etiket {
   color: var(--color-ink-faint);
   font-family: var(--font-mono);
@@ -1159,6 +1211,214 @@ li code {
     transform var(--duration-press) var(--ease-standard),
     box-shadow var(--duration-press) var(--ease-standard),
     border-color var(--duration-press) var(--ease-standard);
+}
+
+/* ---- Açılış: iki katman, tek çerçeve ----
+   Başlık ortada, altında bir çerçevenin içinde iki kart: Ürün Arayüzleri ve Web Siteleri. Her
+   kartın üstünde o katmanın GERÇEK bileşenleriyle kurulmuş bir sahne, altında adı, sayısı ve
+   bağlantısı. Çerçeve iki kartı tek paket olarak okutuyor; altındaki satır ortak temeli söylüyor. */
+.home-acilis {
+  display: grid;
+  justify-items: center;
+  padding-block: 64px 80px;
+  text-align: center;
+}
+.home-acilis .home-h1 {
+  max-width: 34ch;
+}
+.home-acilis .home-lead {
+  max-width: 78ch;
+}
+/* Çerçevesiz: iki kart ve altında ortak temel satırı. Kartların kendi kenarı yetiyor; ikinci bir
+   kutu onları içeriğin değil bir vitrinin parçası gibi gösteriyordu. */
+.home-cerceve {
+  display: grid;
+  gap: 22px;
+  margin-top: 56px;
+  text-align: start;
+  width: 100%;
+}
+.home-katmanlar {
+  display: grid;
+  gap: 28px;
+}
+@media (min-width: 900px) {
+  .home-katmanlar {
+    --home-sahne: 382px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Kart kitin kalın yüzey dili: koyu kenar, aynı renkte sert gölge. Yükselmiyor, çünkü tıklanan
+   şey kartın kendisi değil içindeki düğme (Yasa 2). */
+.home-katman {
+  background: var(--color-shell);
+  border: 1.5px solid var(--color-edge-strong);
+  border-radius: var(--radius-card);
+  box-shadow: 6px 6px 0 var(--color-edge-strong);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* Sahne sabit boyda ve alttan KIRPIK: iki kartın gövdesi aynı hizada başlasın. Kesilen şey bir
+   listenin devamı ya da bir özellik satırı, yani "devam ediyor" diye okunuyor. */
+.home-katman-sahne {
+  background: var(--color-page);
+  border-bottom: 1.5px solid var(--color-edge-strong);
+  height: var(--home-sahne, auto);
+  overflow: hidden;
+  padding: 22px;
+  position: relative;
+}
+/* Sahne bir masa: parçalar yan yana ve her biri bütün, hiçbiri eğik değil. Eğik olan yalnız
+   çıkartma ve karo, çünkü eğiklik onların kendi dili. Ürün sahnesi sayfanın temasıyla dönüyor. */
+/* İki sahne aynı boyda (`--home-sahne`), ürün sahnesinin düğme satırı en alta yaslı: soldaki
+   "Kaydet" ile sağdaki "Öneri gönder" aynı çizgide bitiyor. */
+.home-sahne-urun {
+  align-content: space-between;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  height: 100%;
+}
+.home-sahne-urun-liste {
+  grid-column: 2;
+  grid-row: 1 / 3;
+}
+.home-sahne-urun-alt {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  grid-column: 1 / -1;
+}
+@media (max-width: 599px) {
+  .home-sahne-urun {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-sahne-urun-liste {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+/* Site sahnesi örnek markada ve hep açık temada (`brand-sahne`): bir markanın koyu hâli bu sitenin
+   koyu temasından türetilseydi o markayı yanlış anlatırdı. */
+.home-sahne-site {
+  align-content: start;
+  display: grid;
+  gap: 20px 22px;
+  grid-template-columns: minmax(0, 1fr) 148px;
+  height: 100%;
+  margin: -22px;
+  padding: 22px;
+}
+.home-sahne-site-sol {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  min-width: 0;
+}
+/* Konuşma kutusu sütunu doldurur, içeriği kadar genişleyip telefonda taşmaz. */
+.home-sahne-site-sol > .tamga-site-panel {
+  justify-self: stretch;
+  max-width: 100%;
+}
+.home-sahne-site-baslik {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.2vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.04;
+  max-width: 13ch;
+}
+.home-sahne-site-sag {
+  display: grid;
+  gap: 22px;
+  justify-items: center;
+  padding-top: 8px;
+}
+/* Karolar kare: flex'in varsayılan germesi kareyi dikdörtgen yapıyordu. */
+.home-sahne-site-karolar {
+  align-items: flex-start;
+  display: flex;
+  gap: 12px;
+}
+.home-sahne-site-eylem {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+@media (max-width: 599px) {
+  .home-sahne-site {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-sahne-site-sag {
+    display: none;
+  }
+}
+.home-katman-govde {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  padding: 26px 30px 30px;
+}
+.home-katman-ust {
+  align-items: center;
+  color: var(--color-ink-faint);
+  display: flex;
+  font-family: var(--font-mono);
+  font-size: var(--docs-label);
+  font-weight: 700;
+  gap: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  width: 100%;
+}
+.home-katman-cizgi {
+  border-top: 1px solid var(--color-line);
+  flex: 1;
+}
+.home-katman-sayi {
+  color: var(--color-ink);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.home-katman-baslik {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: clamp(26px, 2.4vw, 32px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.home-katman-metin {
+  color: var(--color-ink-soft);
+  font-size: var(--text-subhead);
+  line-height: 1.55;
+  max-width: 52ch;
+}
+.home-katman-govde > a {
+  margin-top: 8px;
+}
+.home-ortak {
+  align-items: center;
+  color: var(--color-ink-faint);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--text-small);
+  gap: 6px 12px;
+  margin: 0;
+}
+.home-ortak-ad {
+  align-items: center;
+  color: var(--color-ink);
+  display: inline-flex;
+  font-weight: 700;
+  gap: 8px;
+}
+.home-ortak-ad svg {
+  color: var(--color-accent);
 }
 
 /* Amblem kutusu: adın hikâyesinin yanındaki tek görsel. Kare, çünkü bir damga
@@ -3601,28 +3861,34 @@ li code {
 }
 
 /* ANA SAYFA · SÜRÜM ÖNCESİ ZİNCİR.
-   Ziyaretçiye kuralları değil DURMAYI gösteriyor. Üst yarı normal yüzeyde
-   (soru sorulan yer), alt yarı ters yüzeyde (çıktının okunduğu yer) · ana
-   sayfanın tek ters zemini zaten kapı şeridiydi, aynı idiom. */
+   Ziyaretçiye kuralları değil DURMAYI gösteriyor. Üst şerit normal yüzeyde (soru sorulan yer),
+   gövde ters yüzeyde (çıktının okunduğu yer): bir terminal penceresi temayla dönmüyor. Solda
+   senaryolar, sağda yirmi dört satır ve sonuç; altta aileler ve dipnot. */
 .home-zincir {
-  background: var(--color-shell);
+  background: var(--color-inverse);
   border: 1.5px solid var(--color-edge-strong);
   border-radius: var(--radius-card);
-  box-shadow: 5px 5px 0 var(--color-edge-strong);
-  display: flex;
-  flex-direction: column;
-  margin-top: 28px;
+  box-shadow: 8px 8px 0 var(--color-edge-strong);
+  color: var(--color-inverse-ink);
+  margin-top: 40px;
   overflow: hidden;
 }
 .home-zincir-bas {
   align-items: center;
-  border-bottom: 1px solid var(--color-line);
+  background: var(--color-shell);
+  border-bottom: 1.5px solid var(--color-edge-strong);
+  color: var(--color-ink);
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 14px;
-  padding: 16px 20px;
+  gap: 16px 24px;
+  justify-content: space-between;
+  padding: 22px 28px;
 }
 .home-zincir-ad {
+  display: grid;
+  gap: 6px;
+}
+.home-zincir-ad > span:first-child {
   align-items: center;
   display: flex;
   flex-wrap: wrap;
@@ -3630,221 +3896,332 @@ li code {
 }
 .home-zincir-ad strong {
   font-family: var(--font-display);
-  font-size: var(--docs-h3);
+  font-size: var(--text-title);
   font-weight: 800;
 }
-/* "Canlandırma" rozeti: bu kutu gerçekten bir şey koşturmuyor, ve bunu
-   ziyaretçiden saklamak sayfanın tek iddiasını çürütürdü. */
 .home-zincir-rozet {
   border: 1px solid var(--color-edge);
   border-radius: var(--radius-mark);
   color: var(--color-ink-faint);
+  font-family: var(--font-mono);
   font-size: var(--docs-micro);
-  padding: 2px 7px;
+  padding: 2px 8px;
+}
+.home-zincir-soru {
+  color: var(--color-ink-soft);
+  font-size: var(--text-body);
+}
+.home-zincir-bas-sag {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
 }
 .home-zincir-komut {
-  color: var(--color-ink-faint);
+  color: var(--color-ink-soft);
   font-family: var(--font-mono);
-  font-size: var(--docs-crumb);
+  font-size: var(--docs-label);
 }
 .home-zincir-oynat {
   align-items: center;
   background: var(--color-shell);
   border: 1.5px solid var(--color-edge-strong);
   border-radius: var(--radius-btn);
-  box-shadow: 2px 2px 0 var(--color-edge-strong);
+  box-shadow: 4px 4px 0 var(--color-edge-strong);
   color: var(--color-ink);
   cursor: pointer;
   display: inline-flex;
-  font-size: var(--docs-crumb);
+  font-size: var(--text-control);
   font-weight: 700;
-  gap: 6px;
-  /* Kitin küçük kontrol yüksekliği (`.tamga-btn-sm`): bu kutu kitin dilini
-     konuşuyor, kendi ölçüsünü uydurmuyor. */
-  height: 32px;
-  margin-inline-start: auto;
-  padding-inline: 12px;
+  gap: 8px;
+  min-height: var(--control);
+  padding: 0 16px;
   transition:
-    transform var(--duration-press) var(--ease-standard),
-    box-shadow var(--duration-press) var(--ease-standard);
+    box-shadow var(--duration-press) var(--ease-standard),
+    transform var(--duration-press) var(--ease-standard);
+}
+.home-zincir-oynat:hover {
+  box-shadow: 6px 6px 0 var(--color-edge-strong);
+  transform: translate(-1px, -1px);
 }
 .home-zincir-oynat:active {
   box-shadow: 0 0 0 var(--color-edge-strong);
-  transform: translate(2px, 2px);
+  transform: translate(4px, 4px);
 }
+/* Gövde: sol ray senaryolar, sağ akış liste ve sonuç. Ray 900'ün altında yatay çip satırı. */
+.home-zincir-govde {
+  display: grid;
+}
+/* SENARYOLAR BİR SIRA, SOL SÜTUN DEĞİL: beş kartlık sütun listeden uzundu ve kutuyu 900 px'e
+   çıkarıyordu; 13 inçlik bir ekrana sığmıyordu. Sırada beş çip, altında liste. */
 .home-zincir-secim {
-  align-items: center;
+  border-bottom: 1px solid var(--docs-cb-line);
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 14px 20px;
+  padding: 16px 28px;
 }
-.home-zincir-soru {
-  font-size: var(--docs-crumb);
-  font-weight: 700;
-  margin-inline-end: 4px;
-}
-/* Seçili senaryo YÜKSELİYOR: bu bir eylem değil bir SEÇİM, ve seçilen öne
-   çıkar (Yasa 2'nin okunuşu · dolgu eylemdir). */
+/* Senaryo bir oturan kontrol: seçili olan yüzey kazanıyor (açık kutu, koyu yazı), ötekiler çizgili. */
 .home-zincir-sec {
   background: transparent;
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-btn);
-  color: var(--color-ink-soft);
+  border: 1.5px solid var(--docs-cb-line);
+  border-radius: var(--radius-ctl);
+  color: var(--color-inverse-ink);
   cursor: pointer;
-  font-size: var(--docs-crumb);
-  font-weight: 600;
-  height: 32px;
-  padding-inline: 12px;
+  display: grid;
+  flex: 1 1 160px;
+  gap: 3px;
+  justify-items: start;
+  padding: 8px 14px;
+  text-align: start;
   transition:
-    transform var(--duration-press) var(--ease-standard),
-    box-shadow var(--duration-press) var(--ease-standard),
+    background var(--duration-press) var(--ease-standard),
+    color var(--duration-press) var(--ease-standard),
     border-color var(--duration-press) var(--ease-standard);
 }
+/* `color: inherit`: sitenin genel `strong` kuralı mürekkebi sabitliyor ve koyu zeminde ad kayboluyordu. */
+.home-zincir-sec strong {
+  color: inherit;
+  font-size: var(--text-control);
+  font-weight: 700;
+}
+.home-zincir-sec code {
+  color: var(--docs-cb-muted);
+  font-family: var(--font-mono);
+  font-size: var(--docs-label);
+}
 .home-zincir-sec:hover {
-  color: var(--color-ink);
+  border-color: var(--color-inverse-ink);
 }
 .home-zincir-sec[aria-checked="true"] {
-  border-color: var(--color-edge-strong);
-  box-shadow: 3px 3px 0 var(--color-edge-strong);
+  background: var(--color-shell);
+  border-color: var(--color-shell);
   color: var(--color-ink);
-  transform: translate(-1px, -1px);
 }
-.home-zincir-alt {
-  background: var(--color-inverse);
-  color: var(--color-inverse-ink);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 22px 20px 20px;
+.home-zincir-sec[aria-checked="true"] code {
+  color: var(--color-ink-soft);
 }
-/* ŞERİT: on sekiz kare, 44 px, sarıyor. Izgara değil şerit, çünkü sayılacak
-   bir şey değil AKAN bir şey · kareler dar ekranda alt satıra geçiyor. */
-.home-zincir-serit {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.home-zincir-akis {
+  display: grid;
+  gap: 20px;
+  padding: 20px 28px 26px;
+}
+/* Liste: sıra · ad · aile · işaret. Satır sırası sütunda aşağı; iki sütun orta ekranda, üç
+   sütun genişte. Satır sayısı bileşenden (`--satir-2`, `--satir-3`): zincire adım eklenince
+   sütunlar kendiliğinden dengeleniyor. */
+.home-zincir-liste {
+  display: grid;
+  gap: 1px 24px;
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.home-zincir-serit > li {
-  border-radius: var(--radius-mark);
-  flex: 1 1 32px;
-  height: 44px;
-  max-width: 64px;
-  min-width: 0;
-  transition:
-    background var(--duration-quick) var(--ease-standard),
-    box-shadow var(--duration-quick) var(--ease-standard),
-    transform var(--duration-quick) var(--ease-standard);
+@media (min-width: 760px) {
+  .home-zincir-liste {
+    grid-auto-flow: column;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--satir-2), auto);
+  }
 }
-.home-zincir-serit > li[data-durum="kosmadi"] {
-  background: transparent;
-  border: 1px dashed var(--docs-cb-line);
+@media (min-width: 1100px) {
+  .home-zincir-liste {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--satir-3), auto);
+  }
 }
-.home-zincir-serit > li[data-durum="gecti"] {
-  background: var(--docs-cb-line);
-}
-.home-zincir-serit > li[data-durum="tamam"] {
-  background: var(--docs-cb-pass);
-}
-/* Koşan kare MAVİ ve kalkık: o an bakılacak yer orası. Yeşil "geçti", mavi
-   "şu an bunu deniyor" · ikisi aynı renk olsaydı akış bir dolgu çubuğuna
-   dönerdi ve sıranın nerede olduğu okunmazdı. */
-.home-zincir-serit > li[data-durum="kosuyor"] {
-  background: var(--docs-cb-run);
-  transform: translateY(-4px);
-}
-/* Takılan kare TEK BAŞINA renkli ve en yüksekte · Yasa 3: renk sapmayı
-   işaretliyor, ve sapan tek şey bu kontrol. Çift halka onu şeritten ayırıyor. */
-.home-zincir-serit > li[data-durum="takildi"] {
-  background: var(--docs-cb-fail);
-  box-shadow:
-    0 0 0 3px var(--color-inverse),
-    0 0 0 5px var(--docs-cb-fail);
-  transform: translateY(-8px);
-}
-.home-zincir-uc {
-  color: var(--docs-cb-muted);
-  display: flex;
-  font-family: var(--font-mono);
-  font-size: var(--docs-micro);
-  justify-content: space-between;
-}
-.home-zincir-sonuc {
-  border-inline-start: 3px solid var(--docs-cb-pass);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 10px;
-  min-height: 92px;
-  padding-inline-start: 14px;
-}
-.home-zincir-sonuc[data-dustu] {
-  border-inline-start-color: var(--docs-cb-fail);
-}
-.home-zincir-sonuc strong {
+.home-zincir-liste > li {
   align-items: center;
-  display: flex;
-  font-size: var(--docs-cell);
-  gap: 8px;
+  border-radius: var(--radius-ctl);
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 2ch minmax(0, 1fr) auto 16px;
+  min-height: 32px;
+  padding: 3px 8px;
+  transition: background var(--duration-quick) var(--ease-standard), color var(--duration-quick) var(--ease-standard);
 }
-.home-zincir-sonuc[data-dustu] strong {
-  color: var(--docs-cb-fail);
+.home-zincir-no {
+  color: var(--docs-cb-muted);
+  font-family: var(--font-mono);
+  font-size: var(--docs-label);
 }
-.home-zincir-sonuc:not([data-dustu]) strong {
+.home-zincir-adim {
+  font-size: var(--text-control);
+  line-height: 1.3;
+}
+.home-zincir-aile {
+  color: var(--docs-cb-muted);
+  font-family: var(--font-mono);
+  font-size: var(--docs-label);
+  white-space: nowrap;
+}
+.home-zincir-isaret {
+  color: var(--docs-cb-pass);
+  display: inline-flex;
+  justify-content: center;
+}
+/* Geçen satır sessiz, koşan satır vurguda, takılan satır kırmızı dolgu; hiç koşmayan soluk. */
+.home-zincir-liste > li[data-durum="kosmadi"] {
+  color: var(--docs-cb-muted);
+}
+.home-zincir-liste > li[data-durum="kosmadi"] .home-zincir-aile {
+  opacity: 0.6;
+}
+.home-zincir-liste > li[data-durum="kosuyor"] {
+  background: color-mix(in oklab, var(--color-inverse-ink) 14%, transparent);
+}
+.home-zincir-liste > li[data-durum="takildi"] {
+  background: var(--docs-cb-fail);
+  color: var(--color-inverse);
+}
+.home-zincir-liste > li[data-durum="takildi"] .home-zincir-no,
+.home-zincir-liste > li[data-durum="takildi"] .home-zincir-aile,
+.home-zincir-liste > li[data-durum="takildi"] .home-zincir-isaret {
+  color: var(--color-inverse);
+}
+/* Hepsi geçince satırlar yeşile dönüyor: orada yeşil "sürüm çıkabilir" demek. */
+.home-zincir-liste[data-tamam] > li[data-durum="gecti"] .home-zincir-adim {
   color: var(--docs-cb-pass);
 }
-.home-zincir-sonuc > span {
+/* Sonuç kutusu: geçti yeşil çerçeve, düştü kırmızı çerçeve ve iki sütun (çıktı · neden). */
+.home-zincir-sonuc {
+  border: 1.5px solid var(--docs-cb-pass);
+  border-radius: var(--radius-card);
+  display: grid;
+  gap: 16px;
+  padding: 16px 22px;
+}
+.home-zincir-sonuc[data-dustu] {
+  border-color: var(--docs-cb-fail);
+}
+.home-zincir-sonuc > strong,
+.home-zincir-lejant li,
+.home-zincir-sonuc-ikili p {
   color: var(--color-inverse-ink);
-  font-size: var(--docs-crumb);
+}
+.home-zincir-sonuc > strong {
+  align-items: center;
+  color: var(--docs-cb-pass);
+  display: flex;
+  font-family: var(--font-display);
+  font-size: var(--text-subhead);
+  font-weight: 800;
+  gap: 10px;
+}
+.home-zincir-sonuc[data-dustu] > strong {
+  color: var(--docs-cb-fail);
+}
+.home-zincir-kosuyor {
+  color: var(--color-inverse-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-control);
+  font-weight: 600;
+}
+.home-zincir-sonuc-ikili {
+  display: grid;
+  gap: 18px 32px;
+}
+@media (min-width: 900px) {
+  .home-zincir-sonuc-ikili {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  }
+}
+.home-zincir-sonuc-ikili > div {
+  display: grid;
+  gap: 10px;
+}
+.home-zincir-sonuc-ikili p {
+  font-size: var(--text-control);
   line-height: 1.55;
 }
-.home-zincir-sonuc code {
-  color: var(--docs-cb-path);
+.home-zincir-etiket {
+  color: var(--docs-cb-muted);
   font-family: var(--font-mono);
-  font-size: var(--docs-micro);
+  font-size: var(--docs-label);
+}
+.home-zincir-cikti {
+  background: color-mix(in oklab, var(--color-inverse) 70%, black);
+  border-radius: var(--radius-ctl);
+  color: var(--docs-cb-fail);
+  display: grid;
+  font-family: var(--font-mono);
+  font-size: var(--docs-label);
+  gap: 4px;
   overflow-wrap: anywhere;
+  padding: 12px 14px;
 }
 .home-zincir-kalan {
   color: var(--docs-cb-muted);
+  font-size: var(--text-small);
 }
-.home-zincir-kosuyor {
-  color: var(--docs-cb-run);
-  font-family: var(--font-mono);
+/* Alt: aile lejantı, dipnot, özet ve bağlantı. */
+.home-zincir-alt {
+  border-top: 1px solid var(--docs-cb-line);
+  display: grid;
+  gap: 12px;
+  padding: 18px 28px 22px;
 }
-.home-zincir-sonuc:not([data-dustu]):has(.home-zincir-kosuyor) {
-  border-inline-start-color: var(--docs-cb-run);
-}
-.home-zincir-varsayim {
-  border-top: 1px dashed var(--docs-cb-line);
-  color: var(--docs-cb-muted);
-  font-size: var(--docs-micro);
-  line-height: 1.6;
-  margin: 14px 0 0;
-  padding-top: 12px;
-}
-
-/* Bölüm başlığı ile "son sürüm" etiketi aynı satırda: sürüm bir başlık değil
-   bir künye, ve başlığın altına konduğunda cümlenin parçası gibi okunuyordu. */
-.home-zincir-ust {
-  align-items: flex-start;
+.home-zincir-lejant {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 8px 22px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.home-zincir-lejant li {
+  align-items: center;
+  display: inline-flex;
+  font-size: var(--text-small);
+  gap: 8px;
+}
+.home-zincir-lejant li span {
+  color: var(--docs-cb-muted);
+  font-family: var(--font-mono);
+}
+.home-zincir-lejant i {
+  background: var(--color-inverse-ink);
+  display: inline-block;
+  height: 10px;
+  width: 10px;
+}
+.home-zincir-varsayim {
+  color: var(--docs-cb-muted);
+  font-size: var(--text-small);
+  line-height: 1.5;
+  max-width: 72ch;
+}
+.home-zincir-alt-satir {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 24px;
   justify-content: space-between;
 }
-.home-surum-etiket {
-  background: var(--color-shell);
-  border: 1px solid var(--color-edge);
-  border-radius: var(--radius-mark);
-  color: var(--color-ink-faint);
+.home-zincir-ozet {
+  color: var(--docs-cb-muted);
   font-family: var(--font-mono);
-  font-size: var(--docs-crumb);
-  padding: 5px 10px;
-  white-space: nowrap;
+  font-size: var(--docs-label);
 }
+.home-zincir-incele {
+  align-items: center;
+  background: var(--color-shell);
+  border: 1.5px solid var(--color-edge-strong);
+  border-radius: var(--radius-btn);
+  box-shadow: 4px 4px 0 var(--color-edge-strong);
+  color: var(--color-ink);
+  display: inline-flex;
+  font-size: var(--text-control);
+  font-weight: 700;
+  gap: 8px;
+  min-height: var(--control);
+  padding: 0 16px;
+  text-decoration: none;
+}
+.home-zincir-incele:hover {
+  box-shadow: 6px 6px 0 var(--color-edge-strong);
+  transform: translate(-1px, -1px);
+}
+
 .home-sayilar {
   display: grid;
   gap: 14px;
@@ -4030,6 +4407,9 @@ li code {
 .masa > [data-w="3"] {
   grid-column: span 3;
 }
+.masa > [data-w="4"] {
+  grid-column: span 4;
+}
 .masa > [data-w="6"] {
   grid-column: span 6;
 }
@@ -4041,6 +4421,7 @@ li code {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .masa > [data-w="3"],
+  .masa > [data-w="4"],
   .masa > [data-w="6"] {
     grid-column: span 4;
   }
@@ -4059,6 +4440,218 @@ li code {
     grid-column: span 1;
     grid-row: auto;
   }
+}
+/* Masaların sekmesi bir TAB ÇUBUĞU: altında pencere yok, o yüzden şerit kendi çizgisini taşıyor;
+   aktif sekmenin altı açık, çizgi onun altında kesiliyor, böylece sekme aşağıdaki masaya açılıyor. */
+.yuz-sekmeleri-masa {
+  border-bottom: 1.5px solid var(--color-edge-strong);
+  margin-bottom: 8px;
+  margin-top: 32px;
+}
+.yuz-sekmeleri-masa .tamga-tabs-folder {
+  margin-bottom: -1.5px;
+}
+
+/* SİTE MASASI: hep açık tema (`brand-sahne`), zemin markanın sayfası. Karoların içindeki bölümler
+   kendi ölçülerini kaptan okuyor; burada hepsi küçük ama gerçek: açılış tam genişlikte. */
+.masa-site {
+  --gutter: 24px;
+  --site-wrap: 100%;
+  --text-hero: clamp(26px, 3.2cqi, 40px);
+  --text-section: 24px;
+}
+.masa-site .masa-karo {
+  container-type: inline-size;
+}
+.masa-site-hero,
+.masa-site-kapanis,
+.masa-site-baslik,
+.masa-site-altlik {
+  border-radius: var(--radius-ctl);
+  overflow: hidden;
+  width: 100%;
+}
+.masa-site-hero .tamga-site-hero-inner {
+  padding-block: 28px 32px;
+}
+.masa-site-hero-alt {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.masa-site-dugmeler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.masa-site-not {
+  color: var(--color-accent-ink-soft);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+/* Açılışın karoları: üç sütun, artılar karonun yarı boyuna hizalı, son karo markanın. */
+.masa-site-hero-karolar {
+  column-gap: 30px;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: center;
+  row-gap: 18px;
+}
+.masa-site-hero-karolar .masa-site-karo {
+  color: var(--color-accent-ink);
+  position: relative;
+}
+.masa-site-isaret {
+  color: var(--color-mark);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+  position: absolute;
+  right: -15px;
+  top: 28px;
+  transform: translate(50%, -50%);
+}
+.masa-site-karo-marka img {
+  height: 100%;
+  object-fit: contain;
+  padding: 14%;
+  width: 100%;
+}
+.masa-site-kapanis .tamga-site-cta-inner {
+  gap: 20px;
+  padding-block: 28px 20px;
+}
+.masa-site-kapanis .tamga-site-cta-title {
+  font-size: clamp(22px, 2.6cqi, 32px);
+}
+.masa-site-kapanis-maskot {
+  max-width: 220px;
+}
+.masa-site-baslik .tamga-site-header-row {
+  min-height: 56px;
+}
+.masa-site-logo {
+  display: block;
+  height: 24px;
+  width: auto;
+}
+/* Bölüm başı gerçek bir bölümde: lila zemin, üstte ve altta mürekkep çizgi; karonun başlığıyla karışmıyor. */
+.masa-site-bolum {
+  background: var(--color-accent-bg);
+  border-block: 2px solid var(--color-edge-strong);
+  padding: 22px 20px;
+  width: 100%;
+}
+.masa-site-bolum .tamga-site-intro {
+  gap: 8px;
+}
+.masa-site-cikartma {
+  max-width: 180px;
+}
+/* Site karosunun başı: ad büyük ve koyu, aile sağda küçük; altında dokümanın satırı. */
+.masa-site-karo-bas strong {
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-subhead);
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.masa-site-aciklama {
+  color: var(--color-ink-soft);
+  font-size: var(--text-small);
+  line-height: 1.4;
+  margin-top: -6px;
+}
+.masa-site-karolar {
+  display: flex;
+  gap: 18px;
+}
+.masa-site-karo {
+  display: grid;
+  font-size: var(--text-caption);
+  font-weight: 700;
+  gap: 8px;
+  justify-items: center;
+}
+.masa-site-h {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.masa-site-etiketler {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.masa-site-menu {
+  display: grid;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  min-width: 180px;
+  padding: 0;
+}
+.masa-site-menu a {
+  align-items: center;
+  border-radius: var(--radius-ctl);
+  color: var(--color-ink);
+  display: flex;
+  font-size: var(--text-control);
+  font-weight: 600;
+  gap: 10px;
+  padding: 8px 12px;
+  text-decoration: none;
+}
+.masa-site-menu a:hover {
+  background: var(--color-hover);
+}
+.masa-site-resimler {
+  display: flex;
+  gap: 10px;
+}
+.masa-site-resimler .tamga-site-thumb {
+  width: 64px;
+}
+.masa-site-panel {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: 18px 20px;
+}
+.masa-site-panel strong {
+  font-family: var(--font-display);
+  font-size: var(--text-subhead);
+  font-weight: 800;
+}
+.masa-site-panel p {
+  color: var(--color-ink-soft);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
+.masa-site-asamalar {
+  display: grid;
+  gap: 12px;
+}
+.masa-site-kaydirici {
+  border: 1.5px solid var(--color-edge-strong);
+  border-radius: var(--radius-ctl);
+  width: 100%;
+}
+.masa-site-altlik .tamga-site-footer-cols {
+  padding-block: 20px 8px;
+}
+.masa-site-altlik .tamga-site-footer-bottom {
+  padding-block: 12px 18px;
+}
+.masa-site-altlik-alt {
+  align-items: center;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 14px;
 }
 .masa-karo {
   background: var(--color-shell);
@@ -4156,42 +4749,6 @@ li code {
 .masa-hepsi:hover {
   box-shadow: 4px 4px 0 var(--color-edge-strong);
   transform: translate(-1px, -1px);
-}
-
-/* Hero'nun üç bilgisi: bir durum bildirmiyor, bir eylem değil · okunacak üç
-   satır, o yüzden en sessiz biçim. Ayraç yerine glif, çünkü glif bilgiyi
-   ayırmıyor ADLANDIRIYOR. */
-.home-hero-bilgi {
-  color: var(--color-ink-faint);
-  display: flex;
-  flex-wrap: wrap;
-  font-size: var(--docs-cell);
-  gap: 10px 22px;
-  list-style: none;
-  margin: 32px 0 0;
-  padding: 0;
-}
-.home-hero-bilgi > li {
-  align-items: center;
-  display: flex;
-  gap: 8px;
-}
-.home-hero-bilgi svg {
-  color: var(--color-accent);
-}
-.home-hero-avatar {
-  align-items: center;
-  background: var(--color-accent-bg);
-  border: 1px solid var(--color-edge);
-  border-radius: var(--radius-mark);
-  color: var(--color-ink);
-  display: grid;
-  flex: none;
-  font-size: var(--docs-label);
-  font-weight: 800;
-  height: 34px;
-  place-items: center;
-  width: 34px;
 }
 
 /* ANA SAYFA · BAŞLAMAK (04). Solda sıralı üç iş, sağda sonucu gösteren bir
@@ -4338,6 +4895,14 @@ li code {
   color: var(--color-ink-faint);
   font-size: var(--docs-crumb);
 }
+/* Site yüzünün penceresi: bir başlık satırı, vurgulu bir sözcükle. Site katmanı yazı
+   ölçüsünü kaptan okur; pencere küçük, başlık da ona göre. */
+.bas-site-baslik {
+  font-family: var(--font-display);
+  font-size: var(--text-subhead);
+  font-weight: 800;
+  line-height: 1.2;
+}
 .bas-btn {
   align-items: center;
   background: var(--color-shell);
@@ -4367,8 +4932,8 @@ li code {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+  justify-content: center;
   list-style: none;
-  margin: 0;
   padding: 0;
 }
 .home-gereksinim > li {
@@ -4384,16 +4949,11 @@ li code {
 /* ANA SAYFA · CANLI ÖNİZLEME (01). Solda kontrol masası, sağda sahte bir
    tarayıcı penceresinde gerçek `AppShell`. Panelin token'ları kabında
    bildiriliyor: sayfa açık temada dururken panel koyu olabiliyor. */
-.canli-izgara {
+/* Şerit üstte, altında sekme ve tam genişlikte pencere: iki yüz aynı şeridi okuyor. */
+.canli-duzen {
   display: grid;
-  gap: 22px;
-  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
   margin-top: 26px;
-}
-@media (min-width: 1060px) {
-  .canli-izgara {
-    grid-template-columns: 320px minmax(0, 1fr);
-  }
 }
 .canli-masa {
   background: var(--color-shell);
@@ -4402,7 +4962,6 @@ li code {
   box-shadow: 5px 5px 0 var(--color-edge-strong);
   display: flex;
   flex-direction: column;
-  height: fit-content;
   overflow: hidden;
 }
 .canli-masa-bas {
@@ -4431,17 +4990,29 @@ li code {
   font-family: var(--font-mono);
   font-size: var(--docs-micro);
 }
+/* Masanın gövdesi yatay: alanlar yan yana, dar ekranda alt alta sarıyor. */
 .canli-masa-govde {
+  align-items: start;
   display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 16px;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  padding: 16px 18px;
+}
+.canli-serit-ad {
+  width: 220px;
+}
+.canli-serit-son {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-inline-start: auto;
 }
 .canli-kod {
   background: var(--color-inverse);
   border-radius: var(--radius-ctl);
   color: var(--color-inverse-ink);
-  display: block;
+  display: inline-block;
   font-family: var(--font-mono);
   font-size: var(--docs-label);
   overflow-wrap: anywhere;
@@ -4482,9 +5053,549 @@ li code {
   margin-inline-start: 6px;
   padding: 3px 9px;
 }
+/* İki pencere aynı boyda; sayfa içeride kayıyor (panelde kabuğun ana alanı, sitede sayfanın kendisi). */
 .canli-panel {
-  min-height: 520px;
+  height: 780px;
+  overflow: hidden;
   position: relative;
+}
+.canli-panel > :first-child {
+  height: 100%;
+}
+/* YÜZ SEKMELERİ (canlı önizleme ve masalar): klasör sekmeleri pencereye yapışık; aktif olan pencerenin şeridiyle aynı zeminde ve
+   alt kenarı onunla birleşiyor. Renk: ikon karosu ve üstteki şerit marka renginde (`--sekme-renk`,
+   şeritten geliyor); seçilmeyen sekme çukur zeminde, karosu yıkamada. */
+/* Izgara boşluğunu (18px) ve pencerenin kenarını (1.5px) geri alıyor: sekme pencereye değsin. */
+.yuz-sekmeleri {
+  display: flex;
+  justify-content: center;
+  margin-bottom: calc(-18px - 1.5px);
+  position: relative;
+  z-index: 1;
+}
+.yuz-sekmeleri .tamga-tabs-folder {
+  gap: 8px;
+  padding-left: 0;
+}
+/* Kit sekmeyi 1.5px aşağı kaydırıyor (panelin kenarına binsin diye); burada şeridin kendisi
+   kenarın üstüne çekiliyor, kaydırma kalkınca sekmenin alt kenarı çizgiyle çakışıyor, kuyruk kalmıyor. */
+.yuz-sekmeleri .tamga-tab-folder {
+  border-width: 1.5px;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 22px 8px 12px;
+  top: 0;
+}
+/* Üst şerit kenarın KENDİSİ (4px, marka renginde), kenarın üstüne binen bir gölge değil: gölge
+   çerçevenin 1.5 pikseli üstünde ikinci bir çizgi gibi görünüyordu. */
+.yuz-sekmeleri .tamga-tab-folder[data-active="true"] {
+  background: var(--color-band);
+  border-bottom-color: var(--color-band);
+  border-top: 4px solid var(--sekme-renk);
+  padding-top: 5.5px;
+}
+.canli-sekme-karo {
+  align-items: center;
+  background: var(--color-accent-bg);
+  border: 1.5px solid var(--color-edge-strong);
+  border-radius: var(--radius-ctl);
+  color: var(--color-ink);
+  display: inline-flex;
+  flex: none;
+  height: 34px;
+  justify-content: center;
+  width: 34px;
+}
+.tamga-tab-folder[data-active="true"] .canli-sekme-karo {
+  box-shadow: 2px 2px 0 var(--color-edge-strong);
+}
+.canli-sekme-etiket {
+  display: grid;
+  gap: 1px;
+  text-align: start;
+}
+.canli-sekme-etiket strong {
+  font-family: var(--font-display);
+  font-size: var(--text-subhead);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.canli-sekme-etiket code {
+  color: var(--color-ink-faint);
+  font-family: var(--font-mono);
+  font-size: var(--docs-label);
+  font-weight: 500;
+}
+.tamga-tab-folder:not([data-active="true"]) .canli-sekme-etiket strong {
+  color: var(--color-ink-soft);
+}
+/* Site penceresi: site katmanının bölümleri kendi ölçülerini kaptan okuyor (`cqi`); kap bir
+   pencere olduğu için ölçüler burada veriliyor, hepsi kitin token'ı. Sayfa kendi içinde kayıyor:
+   gerçek bir sekme gibi, ve ana sayfayı dokuz ekran uzatmasın diye. */
+.canli-site {
+  --gutter: 32px;
+  --site-wrap: 100%;
+  --text-hero: clamp(30px, 4.4cqi, 48px);
+  --text-section: clamp(24px, 2.8cqi, 36px);
+  --karo: clamp(56px, 7cqi, 92px);
+  background: var(--color-page);
+  color: var(--color-ink);
+  container-type: inline-size;
+  height: 780px;
+  overflow-y: auto;
+}
+.canli-site-logo {
+  display: block;
+  height: 26px;
+  width: auto;
+}
+.canli-site-ad {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 800;
+}
+.canli-site-eyebrow {
+  color: var(--color-mark);
+  font-family: var(--font-mono);
+  font-size: var(--docs-label);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* Açılış: marka zemini, solda söz, sağda üç sütun karo; artılar karonun yarı boyuna hizalı. */
+.canli-site-hero {
+  align-items: center;
+  background: var(--color-accent);
+  border-bottom: 2.5px solid var(--color-edge-strong);
+  color: var(--color-accent-ink);
+  display: grid;
+  gap: 36px;
+  padding: 48px var(--gutter) 56px;
+}
+@container (min-width: 820px) {
+  .canli-site-hero {
+    gap: 48px;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    padding-block: 64px 72px;
+  }
+}
+.canli-site-hero-metin {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+.canli-site-h1 {
+  color: var(--color-accent-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.02;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+.canli-site-lead {
+  color: var(--color-accent-ink-soft);
+  font-size: var(--text-subhead);
+  line-height: 1.5;
+  max-width: 46ch;
+}
+.canli-site-dugmeler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.canli-site-not {
+  color: var(--color-accent-ink-soft);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+.canli-site-karolar {
+  column-gap: 40px;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  row-gap: 28px;
+}
+.canli-site-karo {
+  display: grid;
+  font-size: var(--text-small);
+  font-weight: 700;
+  gap: 10px;
+  justify-items: center;
+  position: relative;
+  text-align: center;
+}
+.canli-site-isaret {
+  color: var(--color-mark);
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1;
+  position: absolute;
+  right: -20px;
+  top: calc(var(--karo) / 2);
+  transform: translate(50%, -50%);
+}
+.canli-site-karo-marka img {
+  border-radius: 24%;
+  height: 100%;
+  object-fit: contain;
+  padding: 12%;
+  width: 100%;
+}
+.canli-site-karo-harf {
+  color: var(--color-accent-ink);
+  font-family: var(--font-display);
+  font-size: calc(var(--karo) * 0.44);
+  font-weight: 900;
+}
+/* Bölümler: sayfa zemini ile lila dönüşümlü; lila üstte ve altta 2.5px mürekkep çizgi. */
+.canli-site-bolum {
+  display: grid;
+  gap: 32px;
+  padding: 56px var(--gutter);
+}
+.canli-site-lila {
+  background: var(--color-accent-bg);
+  border-block: 2.5px solid var(--color-edge-strong);
+}
+.canli-site-sahne {
+  background: var(--color-shell);
+  border: 2.5px solid var(--color-edge-strong);
+  border-radius: var(--radius-panel);
+  box-shadow: 8px 8px 0 var(--color-edge-strong);
+  display: grid;
+  overflow: hidden;
+}
+@container (min-width: 820px) {
+  .canli-site-sahne {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  }
+}
+.canli-site-sahne-sol,
+.canli-site-sahne-sag {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+  padding: 28px;
+}
+.canli-site-sahne-sol {
+  border-bottom: 2.5px solid var(--color-edge-strong);
+}
+@container (min-width: 820px) {
+  .canli-site-sahne-sol {
+    border-bottom: 0;
+    border-right: 2.5px solid var(--color-edge-strong);
+  }
+}
+.canli-site-sahne-sag {
+  align-content: start;
+  justify-items: stretch;
+}
+.canli-site-sahne-baslik,
+.canli-site-adim {
+  align-items: center;
+  display: flex;
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 800;
+  gap: 14px;
+}
+.canli-site-no {
+  background: var(--color-accent);
+  border: 2px solid var(--color-edge-strong);
+  border-radius: var(--radius-ctl);
+  box-shadow: 3px 3px 0 var(--color-edge-strong);
+  color: var(--color-accent-ink);
+  display: grid;
+  font-size: var(--text-subhead);
+  height: 36px;
+  place-items: center;
+  width: 36px;
+}
+.canli-site-ekip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.canli-site-kural {
+  background: #fff6d6;
+  color: var(--color-ink);
+  font-size: var(--text-control);
+  line-height: 1.55;
+  padding: 18px 22px;
+}
+/* Haftanın ızgarası: ilk sütun kişi, yedi sütun gün; dolu hücre pastel blok, boş hücre kesik. */
+.canli-site-haftagrid {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: auto repeat(7, minmax(0, 1fr));
+  width: 100%;
+}
+.canli-site-gun {
+  color: var(--color-ink-faint);
+  font-family: var(--font-mono);
+  font-size: var(--docs-micro);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.canli-site-kisi {
+  align-self: center;
+  font-size: var(--text-small);
+  font-weight: 700;
+  padding-inline-end: 8px;
+}
+.canli-site-hucre {
+  align-items: center;
+  border: 1.5px solid var(--color-edge-strong);
+  border-radius: var(--radius-chip);
+  box-shadow: 2px 2px 0 var(--color-edge-strong);
+  color: var(--color-ink);
+  display: flex;
+  font-size: 10px;
+  font-weight: 800;
+  height: 40px;
+  justify-content: center;
+  overflow: hidden;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.canli-site-hucre[data-bos] {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--color-edge);
+  box-shadow: none;
+}
+.canli-site-lejant {
+  color: var(--color-ink-soft);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--text-small);
+  font-weight: 600;
+  gap: 8px 18px;
+}
+.canli-site-lejant span {
+  align-items: center;
+  display: inline-flex;
+  gap: 8px;
+}
+.canli-site-lejant i {
+  border: 1.5px solid var(--color-edge-strong);
+  border-radius: 3px;
+  display: inline-block;
+  height: 12px;
+  width: 12px;
+}
+/* Mor bant: maskot solda, söz sağda, sarı yuvarlak rozet köşede. */
+.canli-site-band {
+  align-items: center;
+  background: var(--color-accent);
+  border: 2.5px solid var(--color-edge-strong);
+  border-radius: var(--radius-panel);
+  box-shadow: 8px 8px 0 var(--color-edge-strong);
+  color: var(--color-accent-ink);
+  display: grid;
+  gap: 28px;
+  padding: 36px 40px;
+  position: relative;
+}
+@container (min-width: 820px) {
+  .canli-site-band {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+.canli-site-band-maskot {
+  max-width: 150px;
+}
+.canli-site-band-metin {
+  display: grid;
+  gap: 14px;
+}
+.canli-site-band-baslik {
+  color: var(--color-accent-ink);
+  font-family: var(--font-display);
+  font-size: var(--text-section);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+  max-width: 22ch;
+}
+.canli-site-band-govde {
+  color: var(--color-accent-ink-soft);
+  font-size: var(--text-subhead);
+  line-height: 1.5;
+  max-width: 52ch;
+}
+.canli-site-band-alt {
+  border-top: 1.5px solid color-mix(in oklab, var(--color-accent-ink) 30%, transparent);
+  display: grid;
+  gap: 10px;
+  padding-top: 16px;
+}
+.canli-site-haplar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.canli-site-hap {
+  background: var(--color-shell);
+  border: 1.5px solid var(--color-edge-strong);
+  border-radius: var(--radius-chip);
+  box-shadow: 3px 3px 0 var(--color-edge-strong);
+  color: var(--color-ink-faint);
+  display: inline-flex;
+  font-size: var(--text-caption);
+  gap: 6px;
+  padding: 5px 10px;
+}
+.canli-site-hap b {
+  color: var(--color-ink);
+}
+.canli-site-rozet {
+  align-content: center;
+  aspect-ratio: 1;
+  background: #edcb6f;
+  border: 2.5px solid var(--color-edge-strong);
+  border-radius: 999px;
+  box-shadow: 5px 5px 0 var(--color-edge-strong);
+  color: var(--color-ink);
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  position: absolute;
+  right: -14px;
+  top: -26px;
+  transform: rotate(10deg);
+  width: 112px;
+}
+.canli-site-rozet > span:first-child {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.canli-site-rozet > span:last-child {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* Ne yapmaz: maskot solda, sağda iki sütun sarı çıkartma ve altında cümle. */
+.canli-site-yapmaz {
+  align-items: center;
+  display: grid;
+  gap: 28px;
+}
+@container (min-width: 820px) {
+  .canli-site-yapmaz {
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+    gap: 48px;
+  }
+}
+.canli-site-yapmaz-maskot {
+  justify-self: center;
+  max-width: 300px;
+}
+.canli-site-yapmaz-liste {
+  display: grid;
+  gap: 28px 36px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.canli-site-yapmaz-liste li {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.canli-site-yapmaz-liste p {
+  color: var(--color-ink-soft);
+  font-size: var(--text-control);
+  line-height: 1.5;
+  max-width: 38ch;
+}
+.canli-site-yapmaz-etiket {
+  font-family: var(--font-display);
+  font-size: var(--text-title);
+  font-weight: 800;
+  padding: 8px 16px;
+  text-transform: none;
+}
+/* Fiyat kartları: üç panel, ortadaki işaret kenarlı ve etiketli. */
+.canli-site-paketler {
+  display: grid;
+  gap: 24px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  padding-top: 12px;
+}
+.canli-site-paket {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  padding: 26px 24px 24px;
+  position: relative;
+}
+.canli-site-paket-etiket {
+  position: absolute;
+  right: 16px;
+  top: -16px;
+}
+.canli-site-paket-ad {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: var(--docs-label);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.canli-site-paket-fiyat {
+  align-items: baseline;
+  display: flex;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 900;
+  gap: 6px;
+  letter-spacing: -0.02em;
+}
+.canli-site-paket-fiyat small {
+  color: var(--color-ink-faint);
+  font-family: var(--font-sans);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+.canli-site-paket ul {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.canli-site-paket li {
+  align-items: center;
+  display: flex;
+  font-size: var(--text-control);
+  gap: 10px;
+}
+.canli-site-onay {
+  background: var(--color-mark);
+  border: 1.5px solid var(--color-edge-strong);
+  border-radius: 4px;
+  color: var(--color-mark-ink);
+  display: grid;
+  font-size: 11px;
+  font-weight: 900;
+  height: 18px;
+  place-items: center;
+  width: 18px;
+}
+.canli-site-cta-maskot {
+  max-width: 220px;
 }
 .canli-sayfa {
   padding: 18px;
@@ -4542,6 +5653,19 @@ li code {
   justify-content: center;
   margin-inline-start: auto;
   width: 34px;
+}
+/* Genel bakış: iki sütunlu kart satırları; geniş olanı tabloya daha çok yer veriyor. */
+.canli-genel-ikili {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 900px) {
+  .canli-genel-ikili {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .canli-genel-ikili-genis {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
 }
 .canli-ikili {
   display: grid;
@@ -4620,12 +5744,6 @@ li code {
   margin-inline-start: auto;
 }
 
-/* Başlıktaki "Doküman" düğmesi GitHub düğmesiyle aynı yükseklikte: ikisi yan
-   yana duruyor ve iki piksellik fark şeridi eğri gösteriyordu. */
-.docs-header-cta {
-  height: 38px;
-  padding-inline: 14px;
-}
 /* Anahtarın görünür satırı: kitin `Switch`i metin taşımıyor. */
 .canli-anahtar,
 .masa-anahtar {
@@ -4662,4 +5780,14 @@ li code {
    hizalanmazsa karonun tepesinde boşluk, dibinde menü kalıyor. */
 .masa-karo[data-karo="menu"] .masa-karo-govde {
   justify-content: flex-start;
+}
+
+/* LOGO BAĞLANTISININ ODAĞI. Kitin 1 piksellik halkası bir görselin kenarına yapışık kalıyor ve
+   seçilmiyordu; logo metin değil, etrafında nefes alacak bir halka istiyor. */
+.docs-logo-link {
+  border-radius: var(--radius-chip);
+}
+.docs-logo-link:focus-visible {
+  outline-width: 2px;
+  outline-offset: 4px;
 }

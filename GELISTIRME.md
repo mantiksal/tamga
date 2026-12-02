@@ -50,7 +50,9 @@ docs/                   kararlar ve kılavuzlar
 | Kontrol | Neyi garanti ediyor |
 |---|---|
 | `props` | Props tabloları kaynaktan üretiliyor |
-| `check:names` | Kite ürün ya da müşteri adı sızmamış (aranan kelimeler `scripts/urun-adlari.json`, .gitignore'da) |
+| `check:names` | Kite ürün ya da müşteri adı sızmamış (aranan kelimeler `scripts/urun-adlari.json`, .gitignore'da; CI'da `URUN_ADLARI` secret'ından yazılır) |
+| `check:changelog` | Dışa verilen her yeni ad CHANGELOG'un üst bloğunda anılıyor; silinen ad "Breaking" altında (`scripts/api-yuzeyi.json` son yayının yüzeyi) |
+| `check:assets` | Doküman sitesinin her genel dosyasının kaynağı ve izni `apps/docs/public/KAYNAK.md`'de |
 | `check:scale` | Uydurma boyut ya da sabit renk yok |
 | `check:docs-i18n` | Her sayfa iki dilde, sözlükler eşit |
 | `check:prop-coverage` | Her prop seçeneği dokümanda geçiyor |
@@ -61,12 +63,13 @@ docs/                   kararlar ve kılavuzlar
 | `check:durum-hover` | Hover seçili hâlin fiziğini ezmiyor |
 | `check:yuvarlak` | Tam yuvarlak yalnız radyo, skor halkası ve spinner'da |
 | `check:olcu-hizasi` | Sekiz taban kontrolün hepsi `--control` yüksekliğini okuyor |
-| `check:data-props` | Her bileşen `data-*` kabul ediyor ve her `return` dalında köke iletiyor |
+| `check:data-props` | Her bileşen (site katmanı dahil) `data-*` kabul ediyor ve her `return` dalında köke iletiyor |
 | `check:item-hooks` | Liste bileşenlerinin öğeleri de kanca taşıyor |
 | `check:kit-class` | Kullanılan her `tamga-*` sınıfı tanımlı |
 | `check:token-parity` | Her token iki temada da tanımlı |
 | `check:token-contrast` | Varsayılan palet okunurluk eşiklerini geçiyor |
 | `check:tema-cifti` | Sabit bir zeminle temayla dönen bir mürekkep eşleşmiyor |
+| `check:site-katmani` | Site katmanı ADR-0005'e uyuyor: kenar ve gölge aynı renk, işaret rengi yazı olmuyor ve ürün katmanı onu okumuyor, kutlama bir kez oynuyor ve azaltılmış harekette duruyor |
 | `typecheck` | Tipler tutuyor |
 | `tamga-ui build` | Kit derleniyor |
 | `check:palette` | Palet üreticisi 40 tonda, iki temada ölçülüyor |
@@ -74,6 +77,21 @@ docs/                   kararlar ve kılavuzlar
 | `build` | Doküman sitesi derleniyor |
 
 Her kontrolün başında neden var olduğu yazılı; çoğu gerçek bir hatadan doğdu. Seni yakaladıysa önce o yorumu oku.
+
+Commit mesajı da bir kapıdan geçer: `.githooks/commit-msg` ürün ve müşteri adı arar (`pnpm install` kancayı bağlar). Mesaj kimin için yapıldığını değil, kitin ne kazandığını söyler.
+
+## Yayın
+
+Depo ve paket public. Bir sürüm şu sırayla çıkar; biri atlanırsa sürüm çıkmaz.
+
+1. **Dal temiz:** `pnpm verify` yeşil; `git diff main` içinde ürün adı, maskot dışı ürün kimliği, debug artığı, TODO yok (`check:names` gerçek listeyle).
+2. **CHANGELOG:** üst blok `## Unreleased`tan sürüm numarasına döner; ilk satır bir özet cümlesi; her yeni export anılıyor (`check:changelog`), kırıcı değişiklik "Breaking" altında geçiş yoluyla.
+3. **Sürüm numarası** semver: hata düzeltmesi patch, yeni API minor; `0.x`te kırıcı değişiklik minor'a girer ve yazılır. `packages/ui/package.json` tek kaynak; doküman sitesi oradan okur.
+4. **API yüzeyi dondurulur:** `node scripts/check-changelog.mjs --dondur`; `scripts/api-yuzeyi.json` commit'e girer.
+5. **Genel dosyalar:** `apps/docs/public/` altına giren her dosya `KAYNAK.md`de (`check:assets`).
+6. **PR ile main'e:** main'e doğrudan push yok; CI yeşil, gözle iki dilde doküman sitesi (`BUILD_DIR=.next-verify` build'i) ve ana sayfa. Dal merge'den sonra silinir; adı tarihte yalnız merge commit'inde kalır.
+7. **Etiket ve yayın:** `git tag v0.28.0` biçiminde etiket, `packages/ui` içinde `pnpm publish` (prepublishOnly `verify`yi koşar; 2FA tarayıcıdan), GitHub Release notu CHANGELOG bloğunun kendisi.
+8. **Tüketiciler:** kitin yerel paketini (`.pack/*.tgz`) kullanan projeler npm sürümüne döner.
 
 ## Kararlar
 

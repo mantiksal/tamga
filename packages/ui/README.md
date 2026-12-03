@@ -15,6 +15,8 @@ knows no product's name, vocabulary or identity.
 - **Icons** `tamga-ui/icons`
 - **Blocks** `tamga-ui/blocks` — larger than a component, smaller than a screen
 - **Patterns** `tamga-ui/patterns` — the shape of a screen (list, detail, settings, auth, shell)
+- **Site** `tamga-ui/site` — the public faces of a product: marketing site, portal, status page
+- **Palette** `tamga-ui/palette` — both themes from one brand colour
 
 Docs: **[tamga.org.tr](https://tamga.org.tr)** · Changelog: [CHANGELOG.md](./CHANGELOG.md)
 
@@ -74,6 +76,45 @@ import { Plus } from "tamga-ui/icons";
   New record
 </Button>;
 ```
+
+---
+
+## Websites
+
+The site layer is a second entry on the same tokens, for the pages around a product: the
+marketing site, a portal, a status page. A panel never imports it, so a panel never pays for it.
+One rule differs from the panel: on a website a selection fills with the brand's mark colour
+instead of being drawn as an edge.
+
+```css
+@import "tamga-ui/site.css";
+```
+
+```tsx
+import { Hero, Section, Highlight } from "tamga-ui/site";
+
+<Section ground="wash" pad="lg">
+  <Hero
+    eyebrow="For small teams"
+    title={<>Plan the week without <Highlight>five spreadsheets</Highlight>.</>}
+    lead="One board, one calendar, one place to look."
+  />
+</Section>;
+```
+
+A website's palette takes a few colours rather than one, because a site has a mood a panel
+doesn't. You name them by what they do: **action** for the things you click, **mark** for the
+thing that is selected or highlighted, **ground** for the page background if it isn't plain, and
+**swatches** for any extra named colours you use for categories or tiles. The kit derives the
+rest, both themes, and measures every shade for readable text before it is used.
+
+```ts
+import { makeBrandPalette } from "tamga-ui/site";
+
+const palette = makeBrandPalette({ action: "#6D28D9", mark: "#14B8A6" });
+```
+
+Every piece with live examples: [tamga.org.tr/en/site](https://tamga.org.tr/en/site).
 
 ---
 

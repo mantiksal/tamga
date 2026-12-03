@@ -32,7 +32,7 @@ const SCAN = [join(ROOT, "apps/docs/src"), join(ROOT, "docs")];
    kendi belgeleri; oradaki noktalama yazarına ait ve düzeltmek kaynağı
    bozmaktır. Bir referansı kendi üslubumuza çevirirsek artık referans olmaz. */
 const ATLA = [join(ROOT, "docs/ozel/tasarim-dili")];
-const LOOSE = ["README.md", "README.en.md", "CLAUDE.md", "GELISTIRME.md", "CONTRIBUTING.md", "SECURITY.md"].map((f) => join(ROOT, f));
+const LOOSE = ["README.md", "README.tr.md", "CLAUDE.md", "GELISTIRME.md", "CONTRIBUTING.md", "SECURITY.md"].map((f) => join(ROOT, f));
 const EM = "—";
 
 /** Yorum karakterlerini boşluğa çevirir; ofsetler bozulmaz. */

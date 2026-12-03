@@ -1,33 +1,19 @@
 # Katkı · Contributing
 
-**TR.** Teşekkürler. Küçük düzeltmeler için doğrudan PR aç; yeni bir bileşen ya da API değişikliği
-için önce bir issue aç, kararı orada konuşalım. Kit bir tasarım dilidir, her ekleme onun
-yasalarına uyar: fizik ve ölçü [tamga.org.tr/tr/docs/fizik](https://tamga.org.tr/tr/docs/fizik),
-kararlar `docs/adr/`.
+**TR.** Teşekkürler. Şimdilik dışarıdan pull request almıyoruz: kit bir tasarım dilidir ve her
+ekleme bir karardır, kararlar `docs/adr/`de ekip içinde verilir. Bir hata bulduysan ya da bir
+önerin varsa [issue aç](https://github.com/mantiksal/tamga/issues); okuyoruz ve cevaplıyoruz.
+Güvenlik açığı için `SECURITY.md`.
 
-Bir PR'ın kabul şartı:
+Ekipten biriysen: kurulum, komutlar ve yayın sırası `GELISTIRME.md`de; bileşen ekleme
+`docs/02-bilesen-ekleme.md`de. Bir değişikliğin kabul şartı `pnpm verify`nin yeşil olmasıdır;
+kapılar kuralın kendisidir, bir kapıyı gevşetmek ayrı bir karardır ve gerekçesiyle gelir.
 
-1. `pnpm verify` yeşil. Kapılar kuralın kendisidir; bir kapıyı gevşetmek ayrı bir karardır,
-   gerekçesiyle gelir.
-2. Yeni bir dışa aktarım `packages/ui/CHANGELOG.md`'de anılır (`check:changelog` sorar).
-3. Her bileşenin testi ve iki dilde doküman sayfası vardır; prop açıklamaları İngilizce yazılır,
-   Türkçesi `TR:` ile aynı satırda.
-4. Commit mesajı Türkçe, bir ürün ya da müşteri adı geçmez. Kod ve prop adları İngilizce.
+**EN.** Thank you. We don't accept outside pull requests at the moment: the kit is a design
+language, every addition is a decision, and decisions are made within the team in `docs/adr/`.
+If you have found a bug or have an idea, [open an issue](https://github.com/mantiksal/tamga/issues);
+we read and answer. For a security problem, see `SECURITY.md`.
 
-Kurulum ve komutlar: `GELISTIRME.md`. Bileşen ekleme: `docs/02-bilesen-ekleme.md`.
-
-**EN.** Thank you. For small fixes open a PR directly; for a new component or an API change open an
-issue first so the decision is made there. The kit is a design language and every addition
-follows its laws: [tamga.org.tr/en/docs/physics](https://tamga.org.tr/en/docs/physics), decisions
-in `docs/adr/`.
-
-A PR is accepted when:
-
-1. `pnpm verify` is green. The gates are the rules; loosening one is a separate decision with its
-   reasoning.
-2. A new export is mentioned in `packages/ui/CHANGELOG.md` (`check:changelog` asks).
-3. Each component has a test and a docs page in both languages; prop descriptions are written in
-   English with the Turkish after `TR:` on the same line.
-4. Commit messages are in Turkish and name no product or customer. Code and prop names are English.
-
-Setup and commands: `GELISTIRME.md`. Adding a component: `docs/02-bilesen-ekleme.md`.
+On the team? Setup, commands and the release order are in `GELISTIRME.md`; adding a component
+in `docs/02-bilesen-ekleme.md`. A change is accepted when `pnpm verify` is green; the gates are
+the rules, and loosening one is a separate decision with its reasoning.

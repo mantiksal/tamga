@@ -55,7 +55,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
  *
  * Yayınlanan şey artık paket değil DEPO, ve kapının kapsamı onu takip ediyor.
  */
-const SCAN = ["packages", "apps", "docs", "scripts", "README.md", "CLAUDE.md"];
+const SCAN = ["packages", "apps", "docs", "scripts", "README.md", "README.tr.md", "CONTRIBUTING.md", "SECURITY.md", "CLAUDE.md"];
 const SKIP_DIR = new Set(["node_modules", "dist", ".git", ".next", "storybook-static"]);
 const EXT = new Set([".ts", ".tsx", ".css", ".mjs", ".js", ".json", ".md", ".html"]);
 

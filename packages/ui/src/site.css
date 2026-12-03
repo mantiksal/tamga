@@ -641,12 +641,14 @@
   .tamga-site-header[data-tone="accent"] .tamga-site-nav-link[aria-current="page"] {
     color: inherit;
   }
+  /* Çizgi yazının hemen altında, kutunun dibinde değil: dipte yazıdan 11 px uzak kalıyor,
+     ne yazıya ne başlığın kenarına ait görünüyordu. */
   .tamga-site-nav-link[aria-current="page"]::after {
     content: "";
     position: absolute;
     left: 12px;
     right: 12px;
-    bottom: 0;
+    bottom: 6px;
     height: 3px;
     border-radius: 2px;
     background: var(--color-mark);

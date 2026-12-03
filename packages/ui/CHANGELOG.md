@@ -5,6 +5,16 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
 
 > 🇹🇷 Türkçe için [tamga.org.tr/tr](https://tamga.org.tr/tr).
 
+## 0.29.2
+
+> The site header's current-page line sits under the word, not at the foot of the link.
+
+### Fixed
+
+- **`SiteHeader` current-page indicator.** The 3px mark-coloured line was drawn at the bottom of
+  the link's box, 11px below the text, belonging to neither the word nor the header's edge. It now
+  sits 6px under the text.
+
 ## 0.29.1
 
 > A site's own section rhythm wins: the `--site-sec-*` defaults moved to the root.

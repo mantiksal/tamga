@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "robotalp-dashboard-v5",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": ["-c", "cd /Users/berika/Documents/robotalp-cloud/apps/dashboard-v5 && API_URL=http://127.0.0.1:58090 SCAN_API_URL=http://127.0.0.1:58091 exec npx next dev -p 3015"],
+      "port": 3015
+    }
+  ]
+}

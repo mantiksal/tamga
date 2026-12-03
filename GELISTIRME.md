@@ -88,7 +88,7 @@ Depo ve paket public. Bir sürüm şu sırayla çıkar; biri atlanırsa sürüm 
 4. **API yüzeyi dondurulur:** `node scripts/check-changelog.mjs --dondur`; `scripts/api-yuzeyi.json` commit'e girer.
 5. **Genel dosyalar:** `apps/docs/public/` altına giren her dosya `KAYNAK.md`de (`check:assets`).
 6. **main'e:** düzeltme ve küçük ekleme doğrudan main'de, `verify` yeşilken; yeni bir katman ya da kırıcı değişiklik gibi büyük iş dalda, PR ile. Dal merge'den sonra silinir; adı tarihte yalnız merge commit'inde kalır. İki yolda da CI main'de koşar ve gözle iki dilde doküman sitesi (`BUILD_DIR=.next-verify` build'i) ve ana sayfa.
-7. **Etiket ve yayın:** `git tag v0.28.0` biçiminde etiket, `packages/ui` içinde `pnpm publish` (prepublishOnly `verify`yi koşar; 2FA tarayıcıdan), GitHub Release notu CHANGELOG bloğunun kendisi.
+7. **Etiket ve yayın:** sürüm commit'ine `git tag -a v0.29.2 -m "tamga-ui 0.29.2"` biçiminde etiket; push etiketi de götürür. Sonra `packages/ui` içinde `pnpm publish` (prepublishOnly `verify`yi koşar; 2FA tarayıcıdan). GitHub Release sayfası açılmaz; sürüm notu CHANGELOG'dur, etiket onu commit'e bağlar.
 8. **Tüketiciler:** kiti kullanan projeler `package.json`da yeni sürüme geçer ve kurar.
 
 ## Kararlar

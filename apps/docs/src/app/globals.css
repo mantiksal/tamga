@@ -1175,19 +1175,6 @@ li code {
   border-color: var(--color-edge-strong);
   box-shadow: 2px 2px 0 var(--color-edge-strong);
 }
-/* Logonun yanındaki "/ Brand": hangi yerde olduğun, menüye bakmadan. */
-.docs-katman-etiket {
-  align-items: center;
-  color: var(--color-ink);
-  flex: none;
-  font-size: var(--docs-nav);
-  font-weight: 700;
-  gap: 8px;
-}
-.docs-katman-etiket > span {
-  color: var(--color-ink-faint);
-  font-weight: 400;
-}
 .home-etiket {
   color: var(--color-ink-faint);
   font-family: var(--font-mono);

@@ -306,7 +306,6 @@ export function SiteHeader({
         ) : null}
 
         <LogoBaglantisi lang={lang} dict={dict} className="flex-none" />
-        <KatmanEtiketi lang={lang} dict={dict} />
 
         {/* SÜRÜM ETİKETİ MONO VE KUTULU: bir sürüm numarası okunan bir sözcük
             değil, karşılaştırılan bir sayı. Sayı `counts.json`dan geliyor. */}
@@ -411,18 +410,6 @@ function KatmanBaglantilari({
         </Link>
       ))}
     </nav>
-  );
-}
-
-/** Logonun yanında bulunulan katmanın adı ("tamga / Web Siteleri"): hangi yerde olduğun hep görünür. */
-function KatmanEtiketi({ lang, dict }: { lang: Locale; dict: Dictionary }) {
-  const aktif = useKatman(lang);
-  if (!aktif) return null;
-  return (
-    <span className="docs-katman-etiket hidden sm:inline-flex">
-      <span aria-hidden>/</span>
-      {katmanAdi(dict, aktif)}
-    </span>
   );
 }
 

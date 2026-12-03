@@ -18,6 +18,7 @@ bire bir).
 | `mantiksal-mark.svg` | Mantıksal, şirket amblemi | Mantıksal'ın; yalnız atıf için |
 | `og-tr.png` | Mantıksal, Türkçe sosyal önizleme görseli | Mantıksal'ın |
 | `og-en.png` | Mantıksal, İngilizce sosyal önizleme görseli | Mantıksal'ın |
+| `readme-two-faces.png` | Mantıksal, README'nin açılış görseli: bu sitedeki canlı panel ve site örneklerinden çekim, 1600 px, açık tema | Mantıksal'ın; GitHub ve npm README'si buradan okur |
 | `avatar-1.png` | Mantıksal, örnek avatarlar (üretilmiş yüzler, gerçek kişi değil) | Mantıksal'ın |
 | `avatar-2.png` | Mantıksal, örnek avatar | Mantıksal'ın |
 | `avatar-3.png` | Mantıksal, örnek avatar | Mantıksal'ın |

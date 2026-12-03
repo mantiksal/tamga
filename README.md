@@ -23,6 +23,10 @@
   <a href="README.tr.md">Türkçe</a>
 </p>
 
+<p align="center">
+  <a href="https://tamga.org.tr/en"><img src="https://tamga.org.tr/readme-two-faces.png" alt="A product's panel on the left, its website on the right; both built with Tamga" width="100%"></a>
+</p>
+
 Tamga is one visual language for the two faces of a product: the panel people work in every day, and the website that brings them there. Both are built on the same tokens, the same scale and the same shadow, so a product looks like itself everywhere.
 
 ## What's inside

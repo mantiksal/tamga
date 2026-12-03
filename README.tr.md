@@ -23,6 +23,10 @@
   <a href="README.md">English</a>
 </p>
 
+<p align="center">
+  <a href="https://tamga.org.tr/tr"><img src="https://tamga.org.tr/readme-two-faces.png" alt="Solda bir ürünün paneli, sağda web sitesi; ikisi de Tamga ile" width="100%"></a>
+</p>
+
 Tamga, bir ürünün iki yüzü için tek görsel dil: insanların her gün içinde çalıştığı panel ve onları oraya getiren web sitesi. İkisi de aynı token'lar, aynı ölçü ve aynı gölge üstünde kurulur; ürün her yerde kendine benzer.
 
 ## Neler var

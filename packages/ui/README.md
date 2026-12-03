@@ -4,6 +4,8 @@
 
 Mantıksal's shared interface library: tokens, physics and components.
 
+<img src="https://tamga.org.tr/readme-two-faces.png" alt="A product's panel on the left, its website on the right; both built with Tamga" width="100%">
+
 > 🇹🇷 **Türkçe:** the documentation is bilingual and lives at
 > **[tamga.org.tr/tr](https://tamga.org.tr/tr)**. This file is in English because it is the first
 > page an installer sees on npm, and npm is read from everywhere.

@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <a href="https://tamga.org.tr/tr"><img src="https://tamga.org.tr/readme-two-faces.png" alt="Solda bir ürünün paneli, sağda web sitesi; ikisi de Tamga ile" width="100%"></a>
+  <a href="https://tamga.org.tr/tr"><img src="https://tamga.org.tr/readme-panel.png" alt="Tamga ile kurulmuş bir yönetim panelinin genel bakış ekranı" width="100%"></a>
 </p>
 
 Tamga, bir ürünün iki yüzü için tek görsel dil: insanların her gün içinde çalıştığı panel ve onları oraya getiren web sitesi. İkisi de aynı token'lar, aynı ölçü ve aynı gölge üstünde kurulur; ürün her yerde kendine benzer.
@@ -76,6 +76,10 @@ export default function Page() {
 Devamı [dokümanda](https://tamga.org.tr/tr/docs/kurulum).
 
 ## Web siteleri
+
+<p align="center">
+  <a href="https://tamga.org.tr/tr/site"><img src="https://tamga.org.tr/readme-website.png" alt="Tamga'nın site katmanıyla kurulmuş bir web sitesinin başlığı ve açılışı" width="100%"></a>
+</p>
 
 Site katmanı kendi girişinde durur; bir panel onun bedelini ödemez. Stilini bir kez içe aktar:
 

@@ -4,7 +4,7 @@
 
 Mantıksal's shared interface library: tokens, physics and components.
 
-<img src="https://tamga.org.tr/readme-two-faces.png" alt="A product's panel on the left, its website on the right; both built with Tamga" width="100%">
+<img src="https://tamga.org.tr/readme-panel.png" alt="An admin panel's overview screen built with Tamga" width="100%">
 
 > 🇹🇷 **Türkçe:** the documentation is bilingual and lives at
 > **[tamga.org.tr/tr](https://tamga.org.tr/tr)**. This file is in English because it is the first
@@ -82,6 +82,8 @@ import { Plus } from "tamga-ui/icons";
 ---
 
 ## Websites
+
+<img src="https://tamga.org.tr/readme-website.png" alt="A website's header and opening built with Tamga's site layer" width="100%">
 
 The site layer is a second entry on the same tokens, for the pages around a product: the
 marketing site, a portal, a status page. A panel never imports it, so a panel never pays for it.

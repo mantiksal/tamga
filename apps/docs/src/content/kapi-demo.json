@@ -112,17 +112,13 @@
       "tr": "Tipler tutuyor",
       "en": "The types hold"
     },
-    "ui:build": {
-      "tr": "Kit derleniyor",
-      "en": "The kit builds"
-    },
     "test": {
       "tr": "Saf mantık sınanıyor",
       "en": "Pure logic is tested"
     },
     "build": {
-      "tr": "Doküman sitesi derleniyor",
-      "en": "The docs site builds"
+      "tr": "Kit ve doküman sitesi derleniyor",
+      "en": "The kit and the docs site build"
     },
     "check:changelog": {
       "tr": "Her yeni ad sürüm notunda",
@@ -154,7 +150,6 @@
     "check:tema-cifti": "urun",
     "check:site-katmani": "site",
     "typecheck": "derleme",
-    "ui:build": "derleme",
     "check:palette": "urun",
     "test": "derleme",
     "build": "derleme",

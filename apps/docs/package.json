@@ -8,8 +8,8 @@
     "build": "next build",
     "start": "next start -p 6070",
     "typecheck": "tsc --noEmit",
-    "predev": "node ../../scripts/extract-props.mjs && node ../../scripts/extract-tokens.mjs && node ../../scripts/extract-icons.mjs && node ../../scripts/extract-counts.mjs",
-    "prebuild": "pnpm --filter tamga-ui build && node ../../scripts/extract-props.mjs && node ../../scripts/extract-tokens.mjs && node ../../scripts/extract-icons.mjs && node ../../scripts/extract-counts.mjs"
+    "predev": "pnpm -w run props",
+    "prebuild": "pnpm --filter tamga-ui build && pnpm -w run props"
   },
   "dependencies": {
     "next": "16.3.8",

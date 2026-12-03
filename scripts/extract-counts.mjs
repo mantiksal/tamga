@@ -41,8 +41,7 @@ const adimlar = pkg.scripts.verify.split("&&").map((s) => s.trim()).filter(Boole
 const zincir = adimlar.map((a) =>
   a
     .replace(/^BUILD_DIR=\S+\s+/, "")
-    .replace(/^pnpm run /, "")
-    .replace(/^pnpm --filter tamga-ui /, "ui:"),
+    .replace(/^pnpm run /, ""),
 );
 const kapilar = zincir.length;
 
@@ -127,10 +126,8 @@ const demo = JSON.parse(oku("apps", "docs", "src", "content", "kapi-demo.json"))
    kaynaktan denetlenmeli. */
 const readme = oku("GELISTIRME.md");
 const tabloda = [...readme.matchAll(/^\| `([^`]+)` \|/gm)].map((m) => m[1]);
-/* Tek takma ad: zincirde `ui:build`, README'de insanın okuduğu hâli. */
-const ayni = (a) => (a === "ui:build" ? "tamga-ui build" : a);
-const readmeEksik = zincir.map(ayni).filter((a) => !tabloda.includes(a));
-const readmeFazla = tabloda.filter((a) => !zincir.map(ayni).includes(a));
+const readmeEksik = zincir.filter((a) => !tabloda.includes(a));
+const readmeFazla = tabloda.filter((a) => !zincir.includes(a));
 if (readmeEksik.length || readmeFazla.length) {
   console.error(
     "✗ GELISTIRME.md'nin kontrol tablosu zincirle uyuşmuyor:\n" +

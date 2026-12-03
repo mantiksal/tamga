@@ -70,10 +70,9 @@ docs/                   kararlar ve kılavuzlar
 | `check:tema-cifti` | Sabit bir zeminle temayla dönen bir mürekkep eşleşmiyor |
 | `check:site-katmani` | Site katmanı ADR-0005'e uyuyor: kenar ve gölge aynı renk, işaret rengi yazı olmuyor ve ürün katmanı onu okumuyor, kutlama bir kez oynuyor ve azaltılmış harekette duruyor |
 | `typecheck` | Tipler tutuyor |
-| `tamga-ui build` | Kit derleniyor |
-| `check:palette` | Palet üreticisi 40 tonda, iki temada ölçülüyor |
 | `test` | Saf mantık sınanıyor |
-| `build` | Doküman sitesi derleniyor |
+| `build` | Kit bir kez, doküman sitesi onun üstüne derleniyor |
+| `check:palette` | Palet üreticisi 40 tonda, iki temada ölçülüyor |
 
 Her kontrolün başında neden var olduğu yazılı; çoğu gerçek bir hatadan doğdu. Seni yakaladıysa önce o yorumu oku.
 

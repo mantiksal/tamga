@@ -15,6 +15,7 @@ adlandırılması, dağıtım modelinin değişmesi) **implementasyondan önce**
 | [0002](0002-css-oneki.md) | CSS sınıf öneki `tamga-` (K6) | ✅ Kabul edildi |
 | [0003](../ozel/0003-uc-katman-ve-musteri-panelleri.md) | Üç katman ve müşteri panelleri (K10, K12) | ✅ Kabul edildi · **iç** |
 | [0004](0004-sablon-katmani.md) | Şablon katmanı: bir ekranın şekli bir nesne | ✅ Kabul edildi |
+| [0005](0005-brand-katmani.md) | Site katmanı: kamuya açık yüzeyler için ikinci giriş, seçim işaret rengiyle dolar | ✅ Kabul edildi |
 
 **İki kayıt bu klasörde değil, `docs/ozel/`de.** 0001 ve 0003 kararlarını müşteri adlarıyla,
 onların bugünkü teknoloji yığınlarıyla ve iç değerlendirmelerle gerekçelendiriyor; `ozel/`

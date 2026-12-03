@@ -920,7 +920,7 @@ uyarısı gerçek uyarıların arasında gürültü.
 `.card-surface`, `.sunk-surface`, `.app-surface`, `.gutter`, `.rail-link`, artı iskelet
 ve işaret nefesinin ikinci kopyası (`@keyframes skeleton-breath` · `beacon-breath` ve
 `.animate-*` sınıfları). Gerçek fizik `kit.css`in `.tamga-*` ailesinde; bunların
-hiçbirine kit, doküman sitesi, dashboard-v5 ya da gevrek paneli dokunmuyordu. Yanındaki
+hiçbirine kit, doküman sitesi ya da kiti kullanan iki panel dokunmuyordu. Yanındaki
 bir yorum "bu blok silindi" diyordu ve blok sekiz satır aşağıda duruyordu.
 
 **3. 19 ölü `@theme inline` köprüsü.** `--color-background`, `--color-foreground`,

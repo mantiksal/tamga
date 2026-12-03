@@ -32,7 +32,7 @@ kendi hover/basılma/seçili fiziği varsa, kendi dosyasında olmalı. `RailLink
 yüzden ayrı dosyada.
 
 > **Bu kuralın kapısı YOK, ve olmadığı yazılı olsun.** Ölçüt bir zamanlar `check-states-stories`
-> idi ve dashboard-v5'in Storybook'una bakıyordu; Storybook söküldüğünde o kapı da gitti
+> idi ve kiti kullanan panelin Storybook'una bakıyordu; Storybook söküldüğünde o kapı da gitti
 > (`check-physics`in başındaki not bunu anlatıyor). Kapı gitti, kurala yapılan üç atıf kaldı ve
 > aylarca var olmayan bir guard'a işaret etti. Kural hâlâ doğru; onu tutan şey artık gözden
 > geçirme, bir script değil.

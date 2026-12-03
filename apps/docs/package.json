@@ -12,17 +12,17 @@
     "prebuild": "pnpm --filter tamga-ui build && node ../../scripts/extract-props.mjs && node ../../scripts/extract-tokens.mjs && node ../../scripts/extract-icons.mjs && node ../../scripts/extract-counts.mjs"
   },
   "dependencies": {
-    "next": "~16.3.8",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8",
+    "next": "16.3.8",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
     "tamga-ui": "workspace:*"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.3",
-    "@types/node": "^26.4.1",
-    "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.7",
-    "tailwindcss": "^4.3.3",
-    "typescript": "^7.0.2"
+    "@tailwindcss/postcss": "4.3.3",
+    "@types/node": "26.4.1",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.7",
+    "tailwindcss": "4.3.3",
+    "typescript": "7.0.2"
   }
 }

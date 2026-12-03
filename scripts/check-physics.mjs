@@ -8,7 +8,7 @@
  * token'ıyla yapan hatayla aynı sınıf: sessiz, ve ancak gözle ya da bir kapıyla
  * bulunuyor.
  *
- * BU ÖLÇÜM BİR YERDEN TAŞINDI. Önceden dashboard-v5'te iki Playwright testi
+ * BU ÖLÇÜM BİR YERDEN TAŞINDI. Önceden kiti kullanan panelde iki Playwright testi
  * vardı ve Storybook'un sayfalarını açıp gerçek fareyle ölçüyordu. Ürün deposu
  * yanlış yerdi: yasa kitin malı, ölçümü de burada olmalı. Storybook söküldü,
  * ölçüm buraya geldi. Değiş tokuş bilinçli — tarayıcı testi dört düğme

@@ -10,7 +10,7 @@ import { genelSegment, icSlug } from "@/content/yollar";
  * dil adresin parçası olmalı. Slack'e yapıştırılan bir link, yazıldığı dilde
  * açılmalı — okuyanın tarayıcı ayarında değil. (Bu, oturum arkasındaki bir
  * ÜRÜNÜN tersidir: orada dil hesabın kararıdır ve önek ikinci bir doğruluk
- * kaynağı olur. dashboard-v5 Karar #5 · 5f tam olarak bu ayrımı yapıyor.)
+ * kaynağı olur. Kiti kullanan panel tam olarak bu ayrımı yapıyor.)
  *
  * NEDEN KÜTÜPHANE YOK. Resmî örnek `negotiator` + `@formatjs/intl-localematcher`
  * kullanıyor. Burada iki dil var ve tek yapılan iş `Accept-Language`'ın ilk

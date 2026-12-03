@@ -75,7 +75,7 @@ const T = {
     ),
     twice: (
       <>
-        <strong>Bu bileşen iki yerde birden yazılmıştı</strong>: dashboard-v5&apos;te ve bu kitin
+        <strong>Bu bileşen iki yerde birden yazılmıştı</strong>: bir ürünün panelinde ve bu kitin
         doküman sitesinde, birbirinden habersizce. İkisi de aynı kararları vermek zorunda kaldı.
         Bir mekanizmanın kite ait olduğunun en güçlü kanıtı budur: iki proje onu yeniden icat
         etmişse, o mekanizma ikisinin de altındadır.
@@ -135,7 +135,7 @@ const T = {
     ),
     twice: (
       <>
-        <strong>This component had been written in two places</strong>: in dashboard-v5 and in
+        <strong>This component had been written in two places</strong>: in a product's dashboard and in
         this kit&apos;s own docs site, independently. Both had to make the same decisions. That is
         the strongest evidence a mechanism belongs in the kit: if two projects reinvented it, it
         sits underneath both.

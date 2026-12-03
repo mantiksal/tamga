@@ -6,7 +6,7 @@ import { katmanOf, type Katman } from "@/content/yollar";
  * Sitenin haritası, veri olarak — ve iki dilli.
  *
  * Neden JSX değil: menü tek kaynaktan gelmezse bir sayfa eklenir ve menüye
- * yazılmayı unutur, ya da tersi. dashboard-v5'in `config/ia.ts`'i tam bu
+ * yazılmayı unutur, ya da tersi. Kiti kullanan panelin bilgi mimarisi de tam bu
  * sebeple veri; aynı disiplin.
  *
  * Buradaki `slug` İÇ addır ve çevrilmez: `<Xref to="icons">`, `findPage("icons")`.
@@ -34,7 +34,7 @@ export type DocPage = {
  * bloğu değil, bir menü — ve deve harfi bir menü satırında okumayı yavaşlatır,
  * göz kelime sınırını harf büyüklüğünden çıkarmak zorunda kalır. Sembolün tam
  * hâli sayfanın içinde, örnek kodda duruyor; zaten kopyalanacak yer orası.
- * (dashboard-v5'in Storybook'u da aynısını yapıyor: "Icon button", "Radio group".)
+ * (Kiti kullanan panelin Storybook'u da aynısını yapıyor: "Icon button", "Radio group".)
  */
 const c = (slug: string, name: string, tr: string, en: string): DocPage => ({
   slug,
@@ -268,7 +268,7 @@ export function grupAdi(lang: Locale, slug: string): string | undefined {
  * içinde Input · Textarea · Field · Select otururdu. Dördü ayrı bileşen; ortak
  * yanları yalnız aynı formda kullanılmaları. `Textarea`'yı arayan kişi menüde
  * onu göremiyor, "Form"a girip sayfanın ortasını bulmak zorunda kalıyordu.
- * dashboard-v5'in Storybook'u aynı ayrımı yapıyor: her bileşen kendi satırı.
+ * Kiti kullanan panelin Storybook'u aynı ayrımı yapıyor: her bileşen kendi satırı.
  *
  * SINIR: ayrı sayfa = ayrı bileşen. Aynı bileşenin VARYANTI sayfayı bölmez —
  * `Button`'ın altı varyantı, `StatusChip`'in altı rolü, `Skeleton`'ın hazır

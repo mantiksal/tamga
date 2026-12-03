@@ -2,7 +2,7 @@
 /**
  * Ölçek kontrolü — kitin ve doküman sitesinin kendi ölçeğine uyup uymadığı.
  *
- * NEDEN VAR. Ürün (`dashboard-v5`) bu guard'ı yıllardır taşıyor ve gerekçesi
+ * NEDEN VAR. Kiti kullanan panel bu guard'ı yıllardır taşıyor ve gerekçesi
  * orada yazılı: aynı ihlal incelemede dört kez elle yakalandı (`p-[10px]`,
  * `p-[8px]`, `w-[76px]`, `text-[11px]`) ve her seferinde başka bir dosyaya
  * yayılmış hâlde bulundu.

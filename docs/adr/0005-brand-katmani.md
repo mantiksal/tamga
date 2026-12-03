@@ -15,7 +15,7 @@ aynı biçimde esnetti:
 - **Bir geri bildirim portalı** (tasarım v23): kiremit eylem, lacivert seçim ve bilgi; sıralama
   sekmesi ve durum çipi lacivertle dolar.
 
-İkisi de bunu kitin dışında, kendi bileşenleriyle yaptı. Momentum açık kaynak olacak; kuran kişi
+İkisi de bunu kitin dışında, kendi bileşenleriyle yaptı. Portal açık kaynak olacak; kuran kişi
 kitin üstüne yazılmış ikinci bir bileşen setiyle uğraşmamalı. Doküman sitesi de kendi şerit
 kontrollerini kitin dışında yazıyor ve gerekçesi aynı yere işaret ediyor: "ölçü farkı bir
 varyant değil bir katman farkı".
@@ -25,10 +25,14 @@ varyant değil bir katman farkı".
 Bir **brand katmanı** var: `tamga-ui/brand`, aynı paketin alt girişi. Stilleri ayrı dosyada
 (`tamga-ui/brand.css`), yalnız onu kullanan proje içe aktarır.
 
+> Uygulamada girişin adı **`site`** oldu (`tamga-ui/site`, `tamga-ui/site.css`, sınıf öneki
+> `tamga-site-`), 2026-11: "brand" bir markanın kimliğini, "site" katmanın kapsamını söylüyor.
+> Karar aynı; metindeki `brand` adı tarihtir.
+
 1. **Kapsam.** Kamuya açık yüzeyler: pazarlama siteleri, portallar, durum sayfaları. Panel
    ekranları ürün katmanında kalır; bir panel brand bileşeni kullanmaz.
    2026-12-02, tek istisna: panel, bir şeyin **sitedeki görünüşünü** gösteren yerde o görünüşü çizen
-   site bileşenini kullanabilir (örnek: Momentum › Ayarlar › Kategoriler, kategori satırı ve "sitede
+   site bileşenini kullanabilir (örnek: portalın Ayarlar › Kategoriler ekranı, kategori satırı ve "sitede
    böyle görünür" önizlemesi, `ColorLabel`). Panelin kendi işini anlatan yerlerde site bileşeni yok.
 2. **Aynı kalanlar.** Token adları, Yasa 1 (kenar ve sert gölge aynı renk), Yasa 3 (renk sapma
    ve etkileşim içindir), yazı ölçeği, erişilebilirlik kuralları, kitin çeviri yapmaması.
@@ -64,7 +68,7 @@ Bir **brand katmanı** var: `tamga-ui/brand`, aynı paketin alt girişi. Stiller
 
 Üçüncü parti: `Highlight` (başlık işaretleyicisi) · `HoverMenu` (üstüne gelince açılan panel) ·
 `SiteHeader`'ın marka zeminli hâli (`tone`, `solidOnScroll`), mega menüsü (`menu`), işaretleyicili
-bağlantıları (`indicator="highlight"`) ve telefon menüsü (`mobileMenu`). Momentum'un kullanımı
+bağlantıları (`indicator="highlight"`) ve telefon menüsü (`mobileMenu`). Portalın kullanımı
 değişmedi: yeni seçeneklerin hepsi isteğe bağlı.
 
 Dördüncü parti (tanıtım sitesinin kalan tekrar eden parçaları): `Hero` (sayfa açılışı) ·

@@ -117,7 +117,7 @@ sekmede açılabilen ölü bir adres de bırakmıyor.
 ### Kabuk parçaları.
 
 BU DOSYA BİR KANITIN SONUCU. Aşağıdaki üç şey bağımsız iki projede ·
-dashboard-v5 ve bu kitin doküman sitesinde · AYRI AYRI yazılmıştı. İkisi de
+kiti kullanan panelde ve bu kitin doküman sitesinde · AYRI AYRI yazılmıştı. İkisi de
 aynı kararları vermek zorunda kaldı: tercih nerede saklanır, `aria-label`
 nasıl kurulur, sunucuda bilinmeyen bir tercih ilk boyamada nasıl davranır.
 
@@ -208,7 +208,7 @@ Besteci bileşenlerle (var olan kontrolleri birleştirenlerle) aynı dosyada
 durursa ikisi ayırt edilemez hâle geliyor.
 
 Bunu bir zamanlar `check-states-stories` guard'ı dosya bazında ölçüyordu;
-Storybook dashboard-v5'ten sökülünce o kapı da gitti ve kural kapısız kaldı.
+Storybook o panelden sökülünce o kapı da gitti ve kural kapısız kaldı.
 Kuralın kendisi değişmedi, onu tutan şey değişti: artık gözden geçirme.
 
 ### İkon raylı gezinme öğesi.

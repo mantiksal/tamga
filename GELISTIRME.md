@@ -19,7 +19,6 @@ pnpm --filter tamga-docs dev      # doküman sitesi → localhost:6070
 pnpm verify                       # bütün kontroller · commit'ten önce
 pnpm --filter tamga-ui build      # yalnız kit
 pnpm props                        # props tablolarını yeniden üret
-pnpm changeset                    # sürüm notu
 ```
 
 Bu depoda yalnız pnpm. Kiti kullanan projeler npm de kullanabilir.

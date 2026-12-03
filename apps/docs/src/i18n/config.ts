@@ -3,7 +3,7 @@
  *
  * v1'in i18n'i kendisiyle çelişiyordu: bir dosya sekiz dil diyordu, provider
  * sekizini import ediyordu, layout ikisini sabitliyordu — üç ayrı doğruluk
- * kaynağı (dashboard-v5 `docs/08`). Middleware, sözlük yükleyici, dil
+ * kaynağı (kiti kullanan panelin i18n belgesi). Middleware, sözlük yükleyici, dil
  * değiştirici ve `generateStaticParams` hepsi BURAYI import eder.
  */
 export const locales = ["tr", "en"] as const;

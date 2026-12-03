@@ -140,6 +140,8 @@ oraya serbest bir anahtar koymak, veri mi kanca mı olduğunu belirsiz yapardı.
 
 ## 8 · Sürüm
 
-Changesets. `pnpm release` derler ve yayınlar. Tüketiciler **tam sürüm sabitlemesi** kullanıyor
+Sürüm notu elle yazılır, `packages/ui/CHANGELOG.md`; `check:changelog` her yeni dışa aktarımın
+notta anıldığını tutar (`scripts/api-yuzeyi.json`). Yayın sırası `GELISTIRME.md › Yayın`.
+Tüketiciler **tam sürüm sabitlemesi** kullanıyor
 (`"tamga-ui": "1.4.2"`, `^` yok), bir yamanın on projeye habersizce girmemesi için; Renovate
 yükseltmeyi PR olarak açıyor.

@@ -51,7 +51,7 @@ gör, sonra geri al. Yakalamadığını görmediğin bir guard, yakalamıyor ola
   yaşandı: 11 e2e testi birden düştü, sebep dev sunucusuydu. Süreci **bir kez** öldür.
 - **Kit değişirse dev sunucusunu yeniden başlat.** Doküman sitesi kiti `dist`'ten okuyor;
   `pnpm --filter tamga-ui build` yeter sanma, Next modülü önbelleğe almış olabilir.
-- Portlar: doküman **6070**. dashboard-v5 ayrı bir depoda ve **3005** kullanıyor.
+- Portlar: doküman **6070**. Kiti kullanan panel ayrı bir depoda ve **3005** kullanıyor.
 
 ## Tarayıcı ölçümü
 

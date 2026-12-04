@@ -5,7 +5,7 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
 
 > 🇹🇷 Türkçe için [tamga.org.tr/tr](https://tamga.org.tr/tr).
 
-## Unreleased
+## 0.30.0
 
 > The phone field says when a number does not fit its country, and offers the country it does fit.
 

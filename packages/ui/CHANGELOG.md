@@ -24,6 +24,12 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
   a button under the error, `labels.suggest` and `labels.switchTo`; the button switches the
   country and keeps the national part. The field never switches on its own. Both labels optional.
 
+### Fixed
+
+- **A field's error line keeps its glyph on the first line.** When the error wrapped to two or
+  three lines under a narrow box, the warning glyph was centred on the block and sat beside the
+  middle line; it now aligns with the first line.
+
 ## 0.29.3
 
 > A phone number pasted with its country code no longer gets the code twice.

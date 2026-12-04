@@ -3063,12 +3063,17 @@
   }
   /* TEK HATA SATIRI · Field, RadioGroup ve Checkbox'ın altındaki aynı çizim:
      glif + metin, küçük boy, etiket ağırlığı. Rengi bileşen tondan veriyor. */
+  /* Hata birden çok satıra kırılınca işaret ilk satırın hizasında kalıyor: ortalama, satır
+     sayısıyla kayıyordu. İşaretin payı satır yüksekliğinden hesaplanıyor (1lh eksi 14 px, bölü iki). */
   .tamga-field-hata {
-    align-items: center;
+    align-items: start;
     display: flex;
     font-size: var(--text-small);
     font-weight: var(--weight-label);
     gap: 6px;
+  }
+  .tamga-field-hata > svg {
+    margin-top: calc((1lh - 14px) / 2);
   }
   /* ONAY KUTUSUNUN NOTU: ızgaranın ikinci sütununda, yani etiketle hizalı;
      düğmenin içinde olduğu için ağırlığı ve rengi kendisi taşıyor. */

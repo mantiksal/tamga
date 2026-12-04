@@ -5,6 +5,21 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
 
 > 🇹🇷 Türkçe için [tamga.org.tr/tr](https://tamga.org.tr/tr).
 
+## Unreleased
+
+### Fixed
+
+- **`PhoneField` no longer doubles the country code.** A number typed or pasted with a "+" or
+  "00" ("+90 555 123 45 67") was read as a national number, so the field put the country's code in
+  front of it a second time and stored `+90905551234567`; the box looked right while typing, and
+  the wrong number showed only on the next visit. Such a number is now read as international: the
+  country list switches to its country, the box keeps the national part, and spaces, dashes and
+  brackets are dropped. Typing by hand, "+49" stays in the box; with the first digit after the
+  code the country moves to the list and that digit stays in the box. Where countries share a code
+  (+1), the selected country comes first, then `defaultCountry`, then the code's owner. Plain
+  digits without a "+" or "00" are still a national number; there is no guessing from a leading
+  905.
+
 ## 0.29.2
 
 > The site header's current-page line sits under the word, not at the foot of the link.

@@ -40,6 +40,83 @@ describe("PhoneField", () => {
     rerender(<PhoneField value="+12685551234" onChange={vi.fn()} defaultCountry="CA" locale="en-US" labels={ETIKET} />);
     expect(screen.getByRole("combobox", { name: "Ülke" }).getAttribute("placeholder")).toBe("Antigua & Barbuda +1268");
   });
+  /* "+" YA DA "00" İLE YAZILAN NUMARA ULUSLARARASI: ülke kodu bir daha eklenmiyor, ülke numaradan
+     seçiliyor; "+" olmadan bugünkü davranış, tahmin yok. */
+  function Sahip({ ilk, onChange }: { ilk: string; onChange: (v: string) => void }) {
+    const [v, setV] = useState("");
+    return <PhoneField value={v} onChange={(n) => { setV(n); onChange(n); }} defaultCountry={ilk} locale="en-US" labels={ETIKET} />;
+  }
+  const ulke = () => screen.getByRole("combobox", { name: "Ülke" }).getAttribute("placeholder");
+  it("\"+90…\" yazınca kod iki kez eklenmiyor; kutuda ulusal kısım kalıyor", () => {
+    const onChange = vi.fn();
+    render(<Sahip ilk="TR" onChange={onChange} />);
+    const numara = screen.getByRole("textbox", { name: "Numara" });
+    fireEvent.change(numara, { target: { value: "+905551234567" } });
+    expect(onChange).toHaveBeenLastCalledWith("+905551234567");
+    expect(numara).toHaveValue("5551234567");
+    expect(ulke()).toBe("Türkiye +90");
+  });
+  it("\"0090…\" de uluslararası", () => {
+    const onChange = vi.fn();
+    render(<Sahip ilk="TR" onChange={onChange} />);
+    fireEvent.change(screen.getByRole("textbox", { name: "Numara" }), { target: { value: "0090 555 123 45 67" } });
+    expect(onChange).toHaveBeenLastCalledWith("+905551234567");
+    expect(screen.getByRole("textbox", { name: "Numara" })).toHaveValue("5551234567");
+  });
+  it("başka ülkenin numarası yapıştırılınca ülke değişiyor; boşluk, tire, parantez temizleniyor", () => {
+    const onChange = vi.fn();
+    render(<Sahip ilk="TR" onChange={onChange} />);
+    const numara = screen.getByRole("textbox", { name: "Numara" });
+    fireEvent.change(numara, { target: { value: "+49 (30) 1234-567" } });
+    expect(ulke()).toBe("Germany +49");
+    expect(numara).toHaveValue("301234567");
+    expect(onChange).toHaveBeenLastCalledWith("+49301234567");
+    fireEvent.change(numara, { target: { value: "+90 (555) 123-45-67" } });
+    expect(ulke()).toBe("Türkiye +90");
+    expect(onChange).toHaveBeenLastCalledWith("+905551234567");
+  });
+  it("\"+\" olmadan tahmin yok: 905… ulusal numara sayılıyor", () => {
+    const onChange = vi.fn();
+    render(<Sahip ilk="TR" onChange={onChange} />);
+    fireEvent.change(screen.getByRole("textbox", { name: "Numara" }), { target: { value: "905551234567" } });
+    expect(onChange).toHaveBeenLastCalledWith("+90905551234567");
+    expect(ulke()).toBe("Türkiye +90");
+  });
+  it("yarım \"+49\" kutuda duruyor; ilk ulusal rakamla ülke listeye geçiyor, kutuda o rakam kalıyor", () => {
+    const onChange = vi.fn();
+    render(<Sahip ilk="TR" onChange={onChange} />);
+    const numara = screen.getByRole("textbox", { name: "Numara" });
+    fireEvent.change(numara, { target: { value: "+" } });
+    expect(numara).toHaveValue("+");
+    expect(onChange).toHaveBeenLastCalledWith("");
+    fireEvent.change(numara, { target: { value: "+49" } });
+    expect(numara).toHaveValue("+49");
+    expect(ulke()).toBe("Türkiye +90");
+    fireEvent.change(numara, { target: { value: "+493" } });
+    expect(ulke()).toBe("Germany +49");
+    expect(numara).toHaveValue("3");
+    expect(onChange).toHaveBeenLastCalledWith("+493");
+    fireEvent.change(numara, { target: { value: "301234567" } });
+    expect(onChange).toHaveBeenLastCalledWith("+49301234567");
+  });
+  it("paylaşılan kodda (+1) daha uzun kod mümkünken bekliyor; çözülünce önce seçili ülke, sonra varsayılan", () => {
+    const onChange = vi.fn();
+    render(<Sahip ilk="US" onChange={onChange} />);
+    const numara = screen.getByRole("textbox", { name: "Numara" });
+    fireEvent.change(numara, { target: { value: "+1" } });
+    expect(numara).toHaveValue("+1");
+    fireEvent.change(numara, { target: { value: "+12125551234" } });
+    expect(ulke()).toBe("United States +1");
+    /* Kanada seçiliyken "+1…" yapıştıran Kanada'da kalıyor. */
+    fireEvent.change(screen.getByRole("combobox", { name: "Ülke" }), { target: { value: "Canada" } });
+    fireEvent.click(screen.getByRole("option", { name: "Canada +1" }));
+    fireEvent.change(numara, { target: { value: "+1 416 555 1234" } });
+    expect(ulke()).toBe("Canada +1");
+    expect(onChange).toHaveBeenLastCalledWith("+14165551234");
+    fireEvent.change(numara, { target: { value: "+1268 555 1234" } });
+    expect(ulke()).toBe("Antigua & Barbuda +1268");
+    expect(onChange).toHaveBeenLastCalledWith("+12685551234");
+  });
   it("ülke listesi boşaltılamıyor (× yok); id ve aria-describedby numara kutusuna", () => {
     render(<PhoneField id="tel" value="+905550000000" onChange={vi.fn()} aria-describedby="not" locale="en-US" labels={ETIKET} />);
     expect(screen.queryByRole("button", { name: "Temizle" })).toBeNull();

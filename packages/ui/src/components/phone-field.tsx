@@ -26,17 +26,20 @@ export function countryForTimeZone(timeZone: string | null | undefined): string 
 
 /*
  * NUMARAYI ÜLKEYE AYIRMAK. En uzun ülke kodu kazanıyor (+1268 Antigua, +1 değil); bir kod birden çok
- * ülkenin ise (+1, +7) önce alanın kendi ülkesi, sonra kodun sahibi. Başında "+" olmayan bir değer
- * de uluslararası okunuyor: eski kayıtlar numarayı yalnız rakamla tutuyordu ("905550000000").
+ * ülkenin ise (+1, +7) `oncelik` sırası (o an seçili ülke, sonra alanın varsayılanı), sonra kodun
+ * sahibi. Başında "+" olmayan bir değer de uluslararası okunuyor: eski kayıtlar numarayı yalnız
+ * rakamla tutuyordu ("905550000000").
  */
-function coz(deger: string, varsayilan: string): { iso: string; ulusal: string } {
+function coz(deger: string, oncelik: string[]): { iso: string; ulusal: string } {
+  const varsayilan = oncelik[0] ?? "TR";
   const rakam = deger.replace(/\D/g, "");
   if (!rakam) return { iso: varsayilan, ulusal: "" };
   const adaylar = ULKELER.filter((u) => rakam.startsWith(u.kod));
   const uzun = Math.max(0, ...adaylar.map((u) => u.kod.length));
   const enUzun = adaylar.filter((u) => u.kod.length === uzun);
   const secilen =
-    enUzun.find((u) => u.iso === varsayilan) ?? [...enUzun].sort((a, b) => a.sira - b.sira)[0];
+    oncelik.map((iso) => enUzun.find((u) => u.iso === iso)).find(Boolean) ??
+    [...enUzun].sort((a, b) => a.sira - b.sira)[0];
   return secilen
     ? { iso: secilen.iso, ulusal: rakam.slice(secilen.kod.length) }
     : { iso: varsayilan, ulusal: rakam };
@@ -49,10 +52,31 @@ function birlestir(iso: string, ulusal: string): string {
   return rakam && ulke ? `+${ulke.kod}${rakam}` : "";
 }
 
+/*
+ * KUTUYA "+" YA DA "00" İLE BAŞLAYAN YAZI ULUSLARARASI: insanlar numarayı çoğu zaman bir yerden
+ * "+90 555 123 45 67" diye yapıştırıyor; ülke kodunu ulusal numara sayıp önüne bir daha kod koymak
+ * (+90905…) sessiz bir yanlış kayıttı. Yazı, koddan sonraki ilk ulusal rakama kadar olduğu gibi
+ * bekliyor ("+49" kutuda duruyor, "+1" henüz +1268 de olabilir); o rakam gelince ülke listeye
+ * geçiyor, kutuda ulusal kısım kalıyor: kod silinmiş değil taşınmış okunuyor. "+" ya da "00" yoksa
+ * tahmin yok: "905…" yazan gerçekten öyle bir ulusal numara yazıyor olabilir.
+ */
+function uluslararasi(ham: string): { kesin: boolean; rakam: string } | null {
+  const es = /^\s*(?:\+|00)(.*)$/s.exec(ham);
+  if (!es) return null;
+  const rakam = (es[1] ?? "").replace(/\D/g, "");
+  const kodlar = ULKELER.filter((u) => rakam.startsWith(u.kod)).map((u) => u.kod.length);
+  const uzayabilir = ULKELER.some((u) => u.kod.length > rakam.length && u.kod.startsWith(rakam));
+  const ulusalVar = kodlar.length > 0 && rakam.length > Math.max(...kodlar);
+  return { kesin: ulusalVar && !uzayabilir, rakam };
+}
+
 /**
  * A phone number as a country and the number within it. The value is E.164 ("+905551234567") or
- * empty; the person never types the "+" or the country code. TR: Bir telefon numarası, ülke ve o
- * ülkedeki numara olarak. Değer E.164 ya da boş; kişi "+" işaretini ve ülke kodunu hiç yazmıyor.
+ * empty. The person picks the country and types the national number; a number typed or pasted
+ * with a "+" or "00" is read as international and sets the country itself. TR: Bir telefon
+ * numarası, ülke ve o ülkedeki numara olarak. Değer E.164 ya da boş. Kişi ülkeyi seçip ulusal
+ * numarayı yazar; "+" ya da "00" ile yazılan ya da yapıştırılan numara uluslararası okunur, ülkeyi
+ * kendisi seçer.
  *
  * WHY A COUNTRY LIST, NOT ONE BOX WITH A HINT: a hint can only show one country's example, and a
  * reader from elsewhere is left to know their own code and the "+". The list names the country in
@@ -102,13 +126,13 @@ export function PhoneField({
   [k: `data-${string}`]: unknown;
 }) {
   const ilk = ISO.has(defaultCountry) ? defaultCountry : "TR";
-  const [hal, setHal] = useState(() => coz(value, ilk));
+  const [hal, setHal] = useState(() => coz(value, [ilk]));
   /* DIŞARIDAN GELEN DEĞER: kendi yazdığımızın aynısı değilse (kayıt yüklendi, form sıfırlandı)
      yeniden çözülüyor. Aynısıysa dokunulmuyor, yoksa yazılan boşluklar her tuşta siliniyordu. */
   const son = useRef(value);
   if (value !== son.current) {
     son.current = value;
-    if (value !== birlestir(hal.iso, hal.ulusal)) setHal(coz(value, ilk));
+    if (value !== birlestir(hal.iso, hal.ulusal)) setHal(coz(value, [ilk]));
   }
 
   const secenekler = useMemo(() => {
@@ -129,6 +153,20 @@ export function PhoneField({
     const yeni = birlestir(iso, ulusal);
     son.current = yeni;
     onChange(yeni);
+  }
+
+  function numaraYaz(ham: string) {
+    const ulus = uluslararasi(ham);
+    if (!ulus) return yaz(hal.iso, ham);
+    if (!ulus.kesin) {
+      /* Yarım kalmış "+49": yazı kutuda duruyor, değer henüz yok. */
+      setHal({ iso: hal.iso, ulusal: ham });
+      son.current = "";
+      onChange("");
+      return;
+    }
+    const cozum = coz(ulus.rakam, [hal.iso, ilk]);
+    yaz(cozum.iso, cozum.ulusal);
   }
 
   return (
@@ -160,7 +198,7 @@ export function PhoneField({
         invalid={invalid}
         disabled={disabled}
         value={hal.ulusal}
-        onChange={(e) => yaz(hal.iso, e.target.value)}
+        onChange={(e) => numaraYaz(e.target.value)}
         className="min-w-0 flex-1"
       />
     </span>

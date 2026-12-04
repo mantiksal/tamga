@@ -17,9 +17,10 @@ const T = {
   tr: {
     lead: (
       <>
-        Telefon numarası iki parça: <strong>ülke</strong> ve o ülkedeki numara. Kişi &quot;+&quot;
-        işaretini ve ülke kodunu yazmaz; listeden ülkesini seçer, numarasını yazar. Kaydedilen
-        değer <code>value</code>: E.164 (<code>+905551234567</code>) ya da boş.
+        Telefon numarası iki parça: <strong>ülke</strong> ve o ülkedeki numara. Kişi listeden
+        ülkesini seçer, numarasını yazar; &quot;+&quot; ya da &quot;00&quot; ile yapıştırılan bir
+        numara ülkesini kendisi seçer. Kaydedilen değer <code>value</code>: E.164
+        (<code>+905551234567</code>) ya da boş.
       </>
     ),
     guess: (
@@ -45,6 +46,17 @@ const T = {
         yazan +90555 kaydeder.
       </>
     ),
+    paste: (
+      <>
+        <strong>&quot;+&quot; ile yapıştırılan numara ülkesini kendisi seçer.</strong> Kutuya
+        &quot;+49 30 1234567&quot; ya da &quot;0049 …&quot; yapıştıran kişi için ülke Almanya olur,
+        kutuda <code>301234567</code> kalır, değer <code>+49301234567</code>. Boşluk, tire ve
+        parantez temizlenir. &quot;+&quot; ya da &quot;00&quot; yoksa tahmin yok: 905 ile başlayan
+        düz rakamlar o ülkedeki numaradır. Elle yazarken &quot;+49&quot; kutuda durur; koddan sonraki
+        ilk rakamla ülke listeye geçer, kutuda o rakam kalır. Aynı kodu paylaşan ülkelerde
+        (+1) önce o an seçili ülke, sonra <code>defaultCountry</code>, sonra kodun sahibi.
+      </>
+    ),
     states: (
       <>
         <code>disabled</code> ikisini birden kapatır; <code>invalid</code> ikisini birden işaretler
@@ -66,9 +78,10 @@ const T = {
   en: {
     lead: (
       <>
-        A phone number is two parts: the <strong>country</strong> and the number within it. Nobody
-        types the &quot;+&quot; or the country code; they pick their country and type their number.
-        The stored <code>value</code> is E.164 (<code>+905551234567</code>) or empty.
+        A phone number is two parts: the <strong>country</strong> and the number within it. The
+        person picks their country and types their number; a number pasted with a &quot;+&quot; or
+        &quot;00&quot; picks its own country. The stored <code>value</code> is E.164
+        (<code>+905551234567</code>) or empty.
       </>
     ),
     guess: (
@@ -92,6 +105,18 @@ const T = {
         <strong>A value without the &quot;+&quot; is read too.</strong> An old number stored as
         digits only (<code>905551234567</code>) opens with the right country. A leading zero is
         dropped: typing 0555 stores +90555.
+      </>
+    ),
+    paste: (
+      <>
+        <strong>A number pasted with a &quot;+&quot; picks its own country.</strong> Paste
+        &quot;+49 30 1234567&quot; or &quot;0049 …&quot; and the country becomes Germany, the box
+        keeps <code>301234567</code>, the value is <code>+49301234567</code>. Spaces, dashes and
+        brackets are dropped. Without a &quot;+&quot; or &quot;00&quot; there is no guessing: plain
+        digits starting with 905 are a number in the chosen country. Typing by hand, &quot;+49&quot;
+        stays in the box; with the first digit after the code the country moves to the list and
+        that digit stays in the box. Where countries share a code (+1), the selected country comes
+        first, then <code>defaultCountry</code>, then the code&apos;s owner.
       </>
     ),
     states: (
@@ -137,6 +162,7 @@ export default async function Page({ params }: { params: Promise<{ lang: Locale 
       <H2>{t.rules}</H2>
       <Note>{t.one}</Note>
       <Note>{t.old}</Note>
+      <Note>{t.paste}</Note>
       <P>{t.states}</P>
       <Demo labels={dict.demo} align="start" code={`<PhoneField disabled … />`}>
         <PhoneFieldDemo lang={lang} disabled />

@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { Combobox } from "./combobox.js";
-import { PhoneField, countryForTimeZone } from "./phone-field.js";
+import { PhoneField, UZUNLUK, countryForTimeZone } from "./phone-field.js";
+import { KODLAR } from "./phone-data.js";
 
 /* Seçili ülke kutunun yer tutucusunda yazılı (Combobox böyle gösteriyor), değerinde değil. */
 /* TELEFON ALANI: ülke listeden, numara kutudan; değer E.164 ya da boş. Kayıtlı bir numara kendi
@@ -116,6 +117,88 @@ describe("PhoneField", () => {
     fireEvent.change(numara, { target: { value: "+1268 555 1234" } });
     expect(ulke()).toBe("Antigua & Barbuda +1268");
     expect(onChange).toHaveBeenLastCalledWith("+12685551234");
+  });
+  /* UYMAYAN NUMARA SÖYLENİYOR: ülke başına uzunluk libphonenumber'dan; kontrol kutudan çıkınca ya da
+     yapıştırınca, yazarken değil; uymayan ama başka ülkeye uyan rakamlara öneri, düğmeyle seçim. */
+  const UYUM = {
+    ...ETIKET,
+    tooShort: (c: string) => `${c} için kısa`,
+    tooLong: (c: string) => `${c} için uzun`,
+    errorPrefix: "Hata:",
+    suggest: (c: string) => `${c} numarası mı?`,
+    switchTo: (c: string) => `${c}'yi seç`,
+  };
+  function Uyumlu({ ilk, onChange, onCheck }: { ilk: string; onChange?: (v: string) => void; onCheck: (s: string) => void }) {
+    const [v, setV] = useState("");
+    return <PhoneField value={v} onChange={(n) => { setV(n); onChange?.(n); }} onCheck={onCheck} defaultCountry={ilk} locale="en-US" labels={UYUM} />;
+  }
+  it("listedeki her ülkenin bir uzunluk değeri var", () => {
+    for (const parca of KODLAR.split(" ")) {
+      const iso = parca.slice(0, 2);
+      expect(UZUNLUK.get(iso)?.length, iso).toBeGreaterThan(0);
+    }
+    expect(UZUNLUK.get("TR")).toContain(10);
+    expect(UZUNLUK.get("US")).toEqual([10]);
+  });
+  it("ABD + 12 hane: kutudan çıkınca uzun; kutu invalid, hata satırı okunuyor; onCheck 'long'", () => {
+    const onCheck = vi.fn();
+    render(<Uyumlu ilk="US" onCheck={onCheck} />);
+    expect(onCheck).toHaveBeenLastCalledWith("ok");
+    const numara = screen.getByRole("textbox", { name: "Numara" });
+    fireEvent.change(numara, { target: { value: "212555123456" } });
+    expect(onCheck).toHaveBeenLastCalledWith("long");
+    expect(numara.getAttribute("aria-invalid")).toBeNull();
+    fireEvent.blur(numara);
+    expect(numara.getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByText("United States için uzun")).toBeTruthy();
+    expect(numara.getAttribute("aria-describedby")).toContain("-error");
+  });
+  it("TR + 9 hane: yazarken hata yok, kutudan çıkınca kısa; uyan numarada hata ve öneri yok; boş geçerli", () => {
+    const onCheck = vi.fn();
+    render(<Uyumlu ilk="TR" onCheck={onCheck} />);
+    const numara = screen.getByRole("textbox", { name: "Numara" });
+    fireEvent.change(numara, { target: { value: "555123456" } });
+    expect(screen.queryByText("Türkiye için kısa")).toBeNull();
+    fireEvent.blur(numara);
+    expect(screen.getByText("Türkiye için kısa")).toBeTruthy();
+    expect(onCheck).toHaveBeenLastCalledWith("short");
+    fireEvent.change(numara, { target: { value: "5551234567" } });
+    fireEvent.blur(numara);
+    expect(screen.queryByText("Türkiye için kısa")).toBeNull();
+    expect(screen.queryByRole("button", { name: /seç$/ })).toBeNull();
+    expect(onCheck).toHaveBeenLastCalledWith("ok");
+    fireEvent.change(numara, { target: { value: "" } });
+    fireEvent.blur(numara);
+    expect(onCheck).toHaveBeenLastCalledWith("ok");
+    expect(numara.getAttribute("aria-invalid")).toBeNull();
+  });
+  it("ABD + 905510792673: Türkiye önerisi; düğme ülkeyi değiştiriyor, kutuda 5510792673, değer +905510792673", () => {
+    const onChange = vi.fn();
+    const onCheck = vi.fn();
+    render(<Uyumlu ilk="US" onChange={onChange} onCheck={onCheck} />);
+    const numara = screen.getByRole("textbox", { name: "Numara" });
+    fireEvent.change(numara, { target: { value: "905510792673" } });
+    expect(onChange).toHaveBeenLastCalledWith("+1905510792673");
+    fireEvent.blur(numara);
+    expect(screen.getByText("Türkiye numarası mı?")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Türkiye'yi seç" }));
+    expect(ulke()).toBe("Türkiye +90");
+    expect(numara).toHaveValue("5510792673");
+    expect(onChange).toHaveBeenLastCalledWith("+905510792673");
+    expect(onCheck).toHaveBeenLastCalledWith("ok");
+    expect(screen.queryByText("Türkiye numarası mı?")).toBeNull();
+  });
+  it("yapıştırınca kontrol hemen; etiket verilmeyince alan susuyor ama onCheck konuşuyor", () => {
+    const onCheck = vi.fn();
+    render(<Uyumlu ilk="US" onCheck={onCheck} />);
+    const numara = screen.getByRole("textbox", { name: "Numara" });
+    fireEvent.paste(numara);
+    fireEvent.change(numara, { target: { value: "212 555 12" } });
+    expect(screen.getByText("United States için kısa")).toBeTruthy();
+    const sessiz = vi.fn();
+    render(<PhoneField value="+1905510792673" onChange={vi.fn()} onCheck={sessiz} defaultCountry="US" locale="en-US" labels={ETIKET} />);
+    expect(sessiz).toHaveBeenLastCalledWith("long");
+    expect(screen.queryByText(/için uzun/)).toBeNull();
   });
   it("ülke listesi boşaltılamıyor (× yok); id ve aria-describedby numara kutusuna", () => {
     render(<PhoneField id="tel" value="+905550000000" onChange={vi.fn()} aria-describedby="not" locale="en-US" labels={ETIKET} />);

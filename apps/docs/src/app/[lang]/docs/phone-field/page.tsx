@@ -57,6 +57,31 @@ const T = {
         (+1) önce o an seçili ülke, sonra <code>defaultCountry</code>, sonra kodun sahibi.
       </>
     ),
+    fit: (
+      <>
+        <strong>Uymayan numarayı söyler, yazarken değil.</strong> Her ülkenin ulusal numara
+        uzunlukları kitte (Google libphonenumber verisinden üretilmiş, çalışma zamanında paket yok).
+        Numara seçili ülke için kısa ya da uzunsa kutu <code>invalid</code> görünümüne geçer ve
+        altında <code>labels.tooShort</code> ya da <code>labels.tooLong</code> satırı çıkar; kontrol
+        kutudan çıkınca ya da yapıştırınca yapılır, yarım yazılmış numara kızarmaz. Etiketler
+        verilmezse alan susar. <code>onCheck</code> her değişimde forma söyler:{" "}
+        <code>&quot;ok&quot;</code> (uyuyor ya da boş), <code>&quot;short&quot;</code>,{" "}
+        <code>&quot;long&quot;</code>; form <code>short</code> ve <code>long</code>da kaydetmeyi
+        durdurur. ABD seçiliyken 12 haneli bir numara &quot;uzun&quot;dur.
+      </>
+    ),
+    suggest: (
+      <>
+        <strong>Öneri, tahmin değil.</strong> &quot;+&quot; olmadan yazılan numara seçili ülkeye
+        uymuyor ama başı başka bir ülkenin koduyla başlıyor ve kalanı o ülkenin uzunluğuna uyuyorsa
+        (90 + 10 hane) hatanın altında <code>labels.suggest</code> sorusu ve{" "}
+        <code>labels.switchTo</code> düğmesi çıkar: &quot;Türkiye numarası mı?&quot; ve &quot;Türkiye
+        seç&quot;. Düğme ülkeyi değiştirir, kutuda ulusal kısım kalır. Alan kendiliğinden
+        değiştirmez. Birden çok ülke uyuyorsa en uzun kod, sonra <code>defaultCountry</code>, sonra
+        kodun sahibi; öneri tek ülkedir. Deneyin: ülke ABD iken <code>905510792673</code> yazıp
+        kutudan çıkın.
+      </>
+    ),
     states: (
       <>
         <code>disabled</code> ikisini birden kapatır; <code>invalid</code> ikisini birden işaretler
@@ -119,6 +144,33 @@ const T = {
         first, then <code>defaultCountry</code>, then the code&apos;s owner.
       </>
     ),
+    fit: (
+      <>
+        <strong>It says when the number does not fit, never while typing.</strong> Each
+        country&apos;s national number lengths ship with the kit (generated from Google&apos;s
+        libphonenumber data, no package at runtime). A number too short or too long for the chosen
+        country turns the box <code>invalid</code> and shows <code>labels.tooShort</code> or{" "}
+        <code>labels.tooLong</code> under it; the check runs on leaving the box or on paste, so a
+        half-typed number never reddens. Without the labels the field stays quiet.{" "}
+        <code>onCheck</code> tells the form on every change: <code>&quot;ok&quot;</code> (fits or
+        empty), <code>&quot;short&quot;</code>, <code>&quot;long&quot;</code>; a form holds the save
+        on <code>short</code> and <code>long</code>. With the United States chosen, a 12-digit number
+        is &quot;long&quot;.
+      </>
+    ),
+    suggest: (
+      <>
+        <strong>A suggestion, not a guess.</strong> When a number typed without a &quot;+&quot;
+        does not fit the chosen country but starts with another country&apos;s code and the rest
+        fits that country&apos;s length (90 + 10 digits), the error is followed by the{" "}
+        <code>labels.suggest</code> question and the <code>labels.switchTo</code> button: &quot;A
+        Türkiye number?&quot; and &quot;Switch to Türkiye&quot;. The button changes the country and
+        keeps the national part in the box. The field never switches on its own. Where several
+        countries fit, the longest code wins, then <code>defaultCountry</code>, then the code&apos;s
+        owner; one suggestion only. Try it: with the United States chosen, type{" "}
+        <code>905510792673</code> and leave the box.
+      </>
+    ),
     states: (
       <>
         <code>disabled</code> closes both parts; <code>invalid</code> marks both (the server
@@ -163,6 +215,8 @@ export default async function Page({ params }: { params: Promise<{ lang: Locale 
       <Note>{t.one}</Note>
       <Note>{t.old}</Note>
       <Note>{t.paste}</Note>
+      <Note>{t.fit}</Note>
+      <Note>{t.suggest}</Note>
       <P>{t.states}</P>
       <Demo labels={dict.demo} align="start" code={`<PhoneField disabled … />`}>
         <PhoneFieldDemo lang={lang} disabled />

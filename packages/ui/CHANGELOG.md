@@ -5,6 +5,25 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
 
 > 🇹🇷 Türkçe için [tamga.org.tr/tr](https://tamga.org.tr/tr).
 
+## Unreleased
+
+> The phone field says when a number does not fit its country, and offers the country it does fit.
+
+### Added
+
+- **`PhoneField` checks the number against the country.** Each country's possible national
+  lengths now ship with the kit (`UZUNLUKLAR` in `phone-data.ts`, generated from Google's
+  libphonenumber v9.0.45 by `scripts/uret-telefon-uzunluk.mjs`; nothing new at runtime). A number
+  too short or too long for the chosen country turns the box invalid and shows an error line; the
+  check runs on leaving the box or on paste, never while typing. The new `labels.tooShort`,
+  `labels.tooLong` and `labels.errorPrefix` are optional: without them the field looks as before.
+  `onCheck` reports `"ok"`, `"short"` or `"long"` on every change so a form can hold the save;
+  an empty number is `"ok"`; the `PhoneCheck` type names the three states.
+- **`PhoneField` suggests the country a number does fit.** Digits typed without a "+" that do not
+  fit the chosen country but read as another country's number (90 + 10 digits) get a question and
+  a button under the error, `labels.suggest` and `labels.switchTo`; the button switches the
+  country and keeps the national part. The field never switches on its own. Both labels optional.
+
 ## 0.29.3
 
 > A phone number pasted with its country code no longer gets the code twice.

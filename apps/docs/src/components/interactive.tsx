@@ -158,6 +158,11 @@ const D = {
     phoneNumber: "Telefon numarası",
     phoneNoCountry: "Eşleşen ülke yok",
     phoneSaved: "Kaydedilecek değer",
+    phoneTooShort: "{c} için kısa bir numara",
+    phoneTooLong: "{c} için uzun bir numara",
+    phoneErrorPrefix: "Hata:",
+    phoneSuggest: "{c} numarası mı?",
+    phoneSwitchTo: "{c} seç",
     noResult: "Sonuç yok",
     openList: "Listeyi aç",
     pickDate: "Tarih seç",
@@ -253,6 +258,11 @@ const D = {
     phoneNumber: "Phone number",
     phoneNoCountry: "No matching country",
     phoneSaved: "Value to save",
+    phoneTooShort: "Too short for {c}",
+    phoneTooLong: "Too long for {c}",
+    phoneErrorPrefix: "Error:",
+    phoneSuggest: "A {c} number?",
+    phoneSwitchTo: "Switch to {c}",
     noResult: "No results",
     openList: "Open the list",
     pickDate: "Pick a date",
@@ -1238,7 +1248,9 @@ export function ComboboxDemo({ lang }: L) {
 export function PhoneFieldDemo({ lang, disabled = false, invalid = false }: L & { disabled?: boolean; invalid?: boolean }) {
   const d = D[lang];
   const [v, setV] = useState("");
+  const [uyum, setUyum] = useState("ok");
   const [ulke, setUlke] = useState("TR");
+  const doldur = (metin: string) => (c: string) => metin.replace("{c}", c);
   useEffect(() => {
     setUlke(countryForTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone) ?? "TR");
   }, []);
@@ -1248,6 +1260,7 @@ export function PhoneFieldDemo({ lang, disabled = false, invalid = false }: L & 
         key={ulke}
         value={v}
         onChange={setV}
+        onCheck={setUyum}
         defaultCountry={ulke}
         locale={lang === "tr" ? "tr-TR" : "en-US"}
         disabled={disabled}
@@ -1258,11 +1271,16 @@ export function PhoneFieldDemo({ lang, disabled = false, invalid = false }: L & 
           empty: d.phoneNoCountry,
           clear: d.clearSelection,
           open: d.openList,
+          tooShort: doldur(d.phoneTooShort),
+          tooLong: doldur(d.phoneTooLong),
+          errorPrefix: d.phoneErrorPrefix,
+          suggest: doldur(d.phoneSuggest),
+          switchTo: doldur(d.phoneSwitchTo),
         }}
       />
       {!disabled && !invalid ? (
         <span className="text-small text-ink-soft">
-          {d.phoneSaved}: <code>{v || "\"\""}</code>
+          {d.phoneSaved}: <code>{v || "\"\""}</code> · onCheck: <code>{uyum}</code>
         </span>
       ) : null}
     </div>

@@ -1,19 +1,34 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { cn } from "../lib/cn.js";
 import { dataProps } from "../lib/data-props.js";
 import { Combobox } from "./combobox.js";
+import { FieldNote } from "./field-note.js";
 import { Input } from "./input.js";
-import { DILIMLER, KODLAR } from "./phone-data.js";
+import { DILIMLER, KODLAR, UZUNLUKLAR } from "./phone-data.js";
 
 type Ulke = { iso: string; kod: string; sira: number };
+/** What the number box holds against the chosen country. TR: Kutudaki numaranın seçili ülkeye göre hâli. */
+export type PhoneCheck = "ok" | "short" | "long";
 
 const ULKELER: Ulke[] = KODLAR.split(" ").map((parca) => {
   const [, iso = "", kod = "", sira = "0"] = /^([A-Z]{2})(\d+)(?:\/(\d+))?$/.exec(parca) ?? [];
   return { iso, kod, sira: Number(sira) };
 });
 const ISO = new Map(ULKELER.map((u) => [u.iso, u]));
+
+/* "TR7,10,12-13" → ülke başına olası ulusal uzunluklar (phone-data.ts'teki üretilmiş veri). */
+export const UZUNLUK = new Map<string, number[]>(
+  UZUNLUKLAR.split(" ").map((parca) => {
+    const [, iso = "", liste = ""] = /^([A-Z]{2})(.*)$/.exec(parca) ?? [];
+    const sayilar = liste.split(",").flatMap((p) => {
+      const [bas, son] = p.split("-").map(Number);
+      return son === undefined ? [bas!] : Array.from({ length: son - bas! + 1 }, (_, i) => bas! + i);
+    });
+    return [iso, sayilar];
+  }),
+);
 
 /**
  * The country a time zone sits in ("Europe/Istanbul" → "TR"), for a phone field's first guess.
@@ -52,6 +67,33 @@ function birlestir(iso: string, ulusal: string): string {
   return rakam && ulke ? `+${ulke.kod}${rakam}` : "";
 }
 
+/* Numara seçili ülkenin uzunluklarına uyuyor mu: boş ya da bilinmeyen ülke "ok", yarım "+49" da. */
+function denetle(iso: string, ulusal: string): PhoneCheck {
+  if (uluslararasi(ulusal)) return "ok";
+  const uzunluk = ulusal.replace(/\D/g, "").replace(/^0+/, "").length;
+  const olasi = UZUNLUK.get(iso);
+  if (!uzunluk || !olasi?.length) return "ok";
+  if (olasi.includes(uzunluk)) return "ok";
+  return uzunluk > Math.max(...olasi) ? "long" : "short";
+}
+
+/*
+ * ÖNERİ, TAHMİN DEĞİL: "+" olmadan yazılmış numara seçili ülkeye uymuyor ama başı başka bir
+ * ülkenin koduyla başlıyor ve kalanı o ülkenin uzunluğuna uyuyorsa (90 + 10 hane = Türkiye) o
+ * ülke öneriliyor; kişi düğmeyle seçiyor, alan kendiliğinden değiştirmiyor. Birden çok ülke
+ * uyuyorsa en uzun kod, sonra alanın varsayılanı, sonra kodun sahibi.
+ */
+function oner(iso: string, ulusal: string, ilk: string): { iso: string; ulusal: string } | null {
+  const rakam = ulusal.replace(/\D/g, "");
+  const uyan = ULKELER.filter(
+    (u) => u.iso !== iso && rakam.startsWith(u.kod) && UZUNLUK.get(u.iso)?.includes(rakam.length - u.kod.length),
+  );
+  const uzun = Math.max(0, ...uyan.map((u) => u.kod.length));
+  const enUzun = uyan.filter((u) => u.kod.length === uzun);
+  const secilen = enUzun.find((u) => u.iso === ilk) ?? [...enUzun].sort((a, b) => a.sira - b.sira)[0];
+  return secilen ? { iso: secilen.iso, ulusal: rakam.slice(secilen.kod.length) } : null;
+}
+
 /*
  * KUTUYA "+" YA DA "00" İLE BAŞLAYAN YAZI ULUSLARARASI: insanlar numarayı çoğu zaman bir yerden
  * "+90 555 123 45 67" diye yapıştırıyor; ülke kodunu ulusal numara sayıp önüne bir daha kod koymak
@@ -87,10 +129,16 @@ function uluslararasi(ham: string): { kesin: boolean; rakam: string } | null {
  * THE FIRST GUESS IS THE CALLER'S (`defaultCountry`), usually from the person's time zone through
  * `countryForTimeZone`. A stored number decides its own country. TR: İLK TAHMİN ÇAĞIRANIN; çoğu
  * zaman kişinin saat diliminden. Kayıtlı bir numara kendi ülkesini kendisi söylüyor.
+ *
+ * THE FIELD SAYS WHEN THE NUMBER DOES NOT FIT THE COUNTRY: too short or too long for it, checked
+ * on leaving the box or on paste, never while typing. The words come through `labels`; `onCheck`
+ * tells the form so it can hold the save. TR: NUMARA ÜLKEYE UYMUYORSA ALAN SÖYLER: kutudan çıkınca
+ * ya da yapıştırınca, yazarken değil. Sözcükler `labels`tan; `onCheck` forma haber verir.
  */
 export function PhoneField({
   value,
   onChange,
+  onCheck,
   defaultCountry = "TR",
   locale,
   labels,
@@ -104,6 +152,8 @@ export function PhoneField({
   /** E.164 ("+905551234567") or "". TR: E.164 ya da boş. */
   value: string;
   onChange: (value: string) => void;
+  /** Called when the number's fit changes: `ok` fits or empty · `short` fewer digits than the country allows · `long` more. A form holds the save on `short` or `long`. TR: Numaranın uyumu değişince: `ok` uyuyor ya da boş · `short` ülkenin izin verdiğinden az hane · `long` fazla. Form `short` ve `long`da kaydetmeyi durdurur. */
+  onCheck?: (state: PhoneCheck) => void;
   /** ISO 3166 code of the first guess. TR: İlk tahminin ISO 3166 kodu. */
   defaultCountry?: string;
   /** Language the country names are written in; the browser's when omitted. TR: Ülke adlarının dili. */
@@ -116,6 +166,16 @@ export function PhoneField({
     empty: string;
     clear: string;
     open: string;
+    /** The error under the box when the number is too short for the country; the country's name comes in. Without it the field stays quiet. TR: Numara ülke için kısaysa kutunun altındaki hata; ülkenin adı gelir. Verilmezse alan susar. */
+    tooShort?: (country: string) => string;
+    /** The error when the number is too long for the country. TR: Numara ülke için uzunsa hata. */
+    tooLong?: (country: string) => string;
+    /** The invisible word a screen reader says before the error: "Error:". TR: Ekran okuyucunun hatadan önce dediği görünmez sözcük: "Hata:". */
+    errorPrefix?: string;
+    /** The question under the error when the digits read as another country's number: "A Türkiye number?". TR: Rakamlar başka ülkenin numarası gibi okunuyorsa hatanın altındaki soru: "Türkiye numarası mı?". */
+    suggest?: (country: string) => string;
+    /** The button that switches to that country: "Switch to Türkiye". Shown with `suggest`. TR: O ülkeye geçiren düğme: "Türkiye'yi seç". `suggest` ile birlikte görünür. */
+    switchTo?: (country: string) => string;
   };
   disabled?: boolean;
   invalid?: boolean;
@@ -135,18 +195,36 @@ export function PhoneField({
     if (value !== birlestir(hal.iso, hal.ulusal)) setHal(coz(value, [ilk]));
   }
 
-  const secenekler = useMemo(() => {
+  const { secenekler, adi } = useMemo(() => {
     let adlar: Intl.DisplayNames | null = null;
     try {
       adlar = new Intl.DisplayNames(locale ? [locale] : undefined, { type: "region" });
     } catch {
       adlar = null;
     }
-    return ULKELER.map((u) => ({
-      value: u.iso,
-      label: `${adlar?.of(u.iso) ?? u.iso} +${u.kod}`,
-    })).sort((a, b) => a.label.localeCompare(b.label, locale));
+    const adi = (iso: string) => adlar?.of(iso) ?? iso;
+    const secenekler = ULKELER.map((u) => ({ value: u.iso, label: `${adi(u.iso)} +${u.kod}` })).sort((a, b) =>
+      a.label.localeCompare(b.label, locale),
+    );
+    return { secenekler, adi };
   }, [locale]);
+
+  /* Uyum her an hesaplanıyor ve forma söyleniyor; ekranda ise yalnız kutudan çıkınca ya da
+     yapıştırınca gösteriliyor, yazarken yarım numara "kısa" diye kızarmasın. */
+  const durum = denetle(hal.iso, hal.ulusal);
+  const [goster, setGoster] = useState(false);
+  const yapistirildi = useRef(false);
+  const sonDurum = useRef<PhoneCheck | null>(null);
+  useEffect(() => {
+    if (sonDurum.current !== durum) {
+      sonDurum.current = durum;
+      onCheck?.(durum);
+    }
+  });
+  const hataMetni = goster && durum === "short" ? labels.tooShort?.(adi(hal.iso)) : goster && durum === "long" ? labels.tooLong?.(adi(hal.iso)) : undefined;
+  const oneri = hataMetni && labels.suggest && labels.switchTo && !uluslararasi(hal.ulusal) ? oner(hal.iso, hal.ulusal, ilk) : null;
+  const kimlik = useId();
+  const hataId = hataMetni ? `${kimlik}-error` : undefined;
 
   function yaz(iso: string, ulusal: string) {
     setHal({ iso, ulusal });
@@ -156,6 +234,8 @@ export function PhoneField({
   }
 
   function numaraYaz(ham: string) {
+    setGoster(yapistirildi.current);
+    yapistirildi.current = false;
     const ulus = uluslararasi(ham);
     if (!ulus) return yaz(hal.iso, ham);
     if (!ulus.kesin) {
@@ -187,20 +267,33 @@ export function PhoneField({
         clearable={false}
         className="shrink-0 sm:w-56"
       />
-      <Input
-        id={id}
-        type="tel"
-        inputMode="tel"
-        autoComplete="tel-national"
-        aria-label={labels.number}
-        aria-describedby={tarif}
-        aria-invalid={invalid || undefined}
-        invalid={invalid}
-        disabled={disabled}
-        value={hal.ulusal}
-        onChange={(e) => numaraYaz(e.target.value)}
-        className="min-w-0 flex-1"
-      />
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <Input
+          id={id}
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel-national"
+          aria-label={labels.number}
+          aria-describedby={[tarif, hataId].filter(Boolean).join(" ") || undefined}
+          aria-invalid={invalid || !!hataMetni || undefined}
+          invalid={invalid || !!hataMetni}
+          disabled={disabled}
+          value={hal.ulusal}
+          onChange={(e) => numaraYaz(e.target.value)}
+          onPaste={() => (yapistirildi.current = true)}
+          onBlur={() => setGoster(true)}
+          className="min-w-0"
+        />
+        <FieldNote id={hataId} error={hataMetni} errorPrefix={labels.errorPrefix} />
+        {oneri ? (
+          <span className="flex flex-wrap items-center gap-2 text-small text-ink-soft" data-suggest={oneri.iso}>
+            {labels.suggest!(adi(oneri.iso))}
+            <button type="button" className="tamga-btn tamga-btn-sm" onClick={() => yaz(oneri.iso, oneri.ulusal)}>
+              {labels.switchTo!(adi(oneri.iso))}
+            </button>
+          </span>
+        ) : null}
+      </span>
     </span>
   );
 }

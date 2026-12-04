@@ -5,7 +5,9 @@ Versions follow [semver](https://semver.org/). Through `0.x`, breaking changes m
 
 > 🇹🇷 Türkçe için [tamga.org.tr/tr](https://tamga.org.tr/tr).
 
-## Unreleased
+## 0.29.3
+
+> A phone number pasted with its country code no longer gets the code twice.
 
 ### Fixed
 
